@@ -75,6 +75,7 @@ describe('import archiwum', () => {
     expect(book.data.sources).toHaveLength(2);
     expect(book.data.needsReview.length).toBeGreaterThan(0);
     expect(book.body).toContain('#książki \\*gwiazdki\\* zostają');
+    expect(book.data.tags).toEqual(['książki']);
     // niekompletne dane: brak tytułu, nic nie zostało wymyślone
     expect(entries.filter((e) => !e.data.title)).toHaveLength(2);
     expect(first.reportFile && existsSync(first.reportFile)).toBe(true);
@@ -140,6 +141,8 @@ describe('format opisów Czytelniczego Ultrasa', () => {
     ]);
     expect(parts.review).toBe('Bardzo ciekawa książka, wypatrzone przez @kolega.');
     expect(parts.handles).toEqual(['@wydawnictwo.testowe']);
+    expect(parts.tags).toEqual(['instabook', 'czytam', 'wydawnictwo']);
+    expect(splitCaption('Tekst #Książka.\n#książka #błędyWksiążkach').tags).toEqual(['Książka', 'błędyWksiążkach']);
     const listed = splitCaption('Strony:\n50: „dla dziewczyn w jej wieku”\n205: zjedzone „od”\n\nRecenzja.');
     expect(listed.errors.map((e) => e.page)).toEqual(['50', '205']);
     expect(listed.review).toBe('Recenzja.');

@@ -95,6 +95,17 @@ export interface CaptionParts {
   review: string;
   /** Oznaczone konta (np. wydawnictwa) z bloku hashtagów — tylko jako wskazówka. */
   handles: string[];
+  /** Hashtagi z całego opisu (bez „#”, w pisowni autora, bez powtórzeń) — trafiają do tagów wpisu. */
+  tags: string[];
+}
+
+const HASHTAG = /#([\p{L}\p{N}_]+)/gu;
+
+/** Hashtagi w kolejności wystąpienia; powtórzenia różniące się wielkością liter liczą się raz. */
+export function captionTags(caption: string): string[] {
+  const seen = new Map<string, string>();
+  for (const [, tag] of caption.matchAll(HASHTAG)) if (!seen.has(tag!.toLowerCase())) seen.set(tag!.toLowerCase(), tag!);
+  return [...seen.values()];
 }
 
 const PAGES = String.raw`\d{1,4}(?:\s*(?:[-–]|oraz|i|&&|,)\s*\d{1,4})*`;
@@ -133,5 +144,5 @@ export function splitCaption(caption: string): CaptionParts {
     kept.push(raw.replace(TRAILING_TAGS, ''));
   }
   const review = kept.join('\n').replace(/\n{3,}/g, '\n\n').trim();
-  return { errors, review, handles: [...handles] };
+  return { errors, review, handles: [...handles], tags: captionTags(caption) };
 }

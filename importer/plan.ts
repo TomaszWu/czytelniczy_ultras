@@ -132,7 +132,7 @@ async function propose(raw: RawPost, source: Source, state: ImportState, ai?: Ai
   return {
     post: {
       id: raw.id, timestamp: raw.timestamp, caption: raw.caption, role, media, imported: importedAs,
-      errors: parts.errors, review: parts.review,
+      errors: parts.errors, review: parts.review, tags: parts.tags,
     },
     meta,
     flags,

@@ -155,6 +155,7 @@ export async function applyPlan(
       if (p.role === 'errata' && !commented.has(p.id) && p.caption.trim()) notes.push(`Opis posta ${p.id} nie trafił do wpisu (brak zdjęcia błędu) — jest w raporcie.`);
     }
 
+    book.tags = mergeTags(book.tags, posts.flatMap((p) => p.tags ?? []));
     book.sources = [...book.sources, ...posts.map((p) => ({ platform: 'instagram' as const, id: p.id, timestamp: p.timestamp }))];
     book.needsReview = [...new Set([...book.needsReview, ...group.flags, created ? 'Wpis z importu Instagrama' : 'Dodano materiały z Instagrama'])];
     await store.save(entry.slug, book, body, (await store.get(entry.slug)).revision);
@@ -167,6 +168,14 @@ export async function applyPlan(
     await writeAtomic(stateFile(store), JSON.stringify(current, null, 2));
     return result;
   }
+}
+
+/** Dokleja nowe tagi, pomijając te, które już są (bez względu na wielkość liter). */
+export function mergeTags(current: string[], incoming: string[]): string[] {
+  const seen = new Set(current.map((t) => t.toLowerCase()));
+  const out = [...current];
+  for (const tag of incoming) if (!seen.has(tag.toLowerCase())) (seen.add(tag.toLowerCase()), out.push(tag));
+  return out;
 }
 
 export function report(plan: ImportPlan, groups: PlanGroup[], results: ApplyResult[]): string {

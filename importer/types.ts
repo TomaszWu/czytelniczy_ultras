@@ -19,6 +19,8 @@ export interface PlanPost {
   errors?: { page: string; comment: string }[];
   /** Opis bez listy błędów i hashtagów — trafia do recenzji. */
   review?: string;
+  /** Hashtagi z opisu posta. */
+  tags?: string[];
   /** Ustawione, gdy post był już zaimportowany. */
   imported?: string;
 }
