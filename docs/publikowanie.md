@@ -28,7 +28,7 @@ Panel nigdy sam niczego nie wysyła i nigdy nie używa „force push”.
    git push -u origin main
    ```
 4. W repozytorium na GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-5. Po pierwszym przebiegu strona będzie pod adresem `https://TWOJA-NAZWA.github.io/czytelniczy-ultras/`. Wpisz go w panelu w **Ustawienia → Adres opublikowanej strony**.
+5. Po pierwszym przebiegu strona będzie pod adresem `https://TWOJA-NAZWA.github.io/NAZWA-REPOZYTORIUM/`. Wpisz go w panelu w **Ustawienia → Adres opublikowanej strony** (albo podepnij własną domenę — niżej).
 
 Workflow (`.github/workflows/deploy.yml`):
 1. instaluje zależności,
@@ -40,7 +40,17 @@ Workflow (`.github/workflows/deploy.yml`):
 
 ### Własna domena
 
-W **Settings → Pages → Custom domain** wpisz domenę i ustaw rekordy DNS zgodnie z instrukcją GitHub. Workflow sam przełączy adresy na nową domenę. Potem zaktualizuj adres w Ustawieniach panelu.
+Strona działa pod adresem **https://czytelniczyultras.pl** (repozytorium `TomaszWu/czytelniczy_ultras`).
+
+1. **DNS u rejestratora domeny:**
+   - cztery rekordy `A` dla domeny głównej (`@`): `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`;
+   - opcjonalnie rekordy `AAAA`: `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`;
+   - rekord `CNAME` dla `www` → `tomaszwu.github.io`.
+   Usuń wcześniejsze rekordy `A`/`AAAA`/`CNAME` ustawione przez rejestratora (np. stronę „domena zaparkowana”).
+2. **GitHub:** Settings → Pages → Custom domain → `czytelniczyultras.pl` → Save. Gdy GitHub potwierdzi DNS i wystawi certyfikat (do ~24 h), zaznacz **Enforce HTTPS**.
+3. **Ponowna publikacja:** Actions → ostatni przebieg → **Re-run all jobs** (albo dowolna nowa publikacja). Workflow pobiera adres z ustawień Pages, więc linki, RSS, mapa strony i obrazki Open Graph przełączą się na domenę same; stary adres `tomaszwu.github.io/czytelniczy_ultras/` przekierowuje na nową domenę.
+
+Adres w panelu (**Ustawienia → Adres opublikowanej strony**, `siteUrl` w `src/data/settings.yaml`) jest ustawiony na `https://czytelniczyultras.pl`.
 
 ## Wycofanie i usuwanie
 
