@@ -234,6 +234,12 @@ export function ImportView({ reload }: { reload: () => Promise<void> }) {
                       </li>
                     ))}
                   </ul>
+                  {post.role === 'review' && (post.errors?.length ?? 0) > 0 && (
+                    <div class="muted">
+                      Błędy rozpoznane w opisie (trafią kolejno do zdjęć błędów):
+                      <ol>{post.errors!.map((e) => <li>s. {e.page}{e.comment && ` — ${e.comment}`}</li>)}</ol>
+                    </div>
+                  )}
                   <details>
                     <summary>{post.caption.split('\n')[0]?.slice(0, 120) || '(post bez opisu)'}</summary>
                     <pre>{post.caption}</pre>

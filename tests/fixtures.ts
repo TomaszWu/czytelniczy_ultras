@@ -67,6 +67,8 @@ export async function instagramExport(file: string, { extraPost = false } = {}) 
   zip.addBuffer(Buffer.from('nie-film'), `${media}/klip.mp4`);
   if (extraPost) posts.push({ creation_timestamp: at('2024-04-01T09:00:00Z'), title: mojibake('Inny Autor – „Nowa rzecz”'), media: [item('f.jpg', at('2024-04-01T09:00:00Z'))] });
   zip.addBuffer(Buffer.from(JSON.stringify(posts)), 'your_instagram_activity/content/posts_1.json');
+  // Nowszy plik „etykiet” z danymi prywatnymi (GPS, urządzenie) — importer nie może go czytać.
+  zip.addBuffer(Buffer.from(JSON.stringify([{ timestamp: 1, media: [], label_values: [{ label: 'Szerokość geograficzna', value: SECRET }] }])), 'your_instagram_activity/content/posts.json');
   zip.addBuffer(Buffer.from(JSON.stringify({ messages: [{ content: SECRET }] })), 'your_instagram_activity/messages/inbox/ktos/message_1.json');
   zip.addBuffer(Buffer.from(JSON.stringify([{ string_list_data: [{ value: SECRET }] }])), 'connections/followers_and_following/followers_1.json');
   zip.end();

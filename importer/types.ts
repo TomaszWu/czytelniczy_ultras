@@ -15,6 +15,10 @@ export interface PlanPost {
   /** review = opis staje się recenzją, errata = opis staje się komentarzem do błędu */
   role: 'review' | 'errata' | 'skip';
   media: PlanMedia[];
+  /** Błędy rozpoznane w opisie (strona + komentarz) — łączone kolejno ze zdjęciami błędów. */
+  errors?: { page: string; comment: string }[];
+  /** Opis bez listy błędów i hashtagów — trafia do recenzji. */
+  review?: string;
   /** Ustawione, gdy post był już zaimportowany. */
   imported?: string;
 }

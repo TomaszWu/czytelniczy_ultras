@@ -105,6 +105,8 @@ export async function applyPlan(
     const extras: Book['photos'] = [];
     const commented = new Set<string>();
 
+    // Błędy wyliczone w opisie łączymy kolejno ze zdjęciami błędów z tego samego posta.
+    const listed = new Map(posts.map((p) => [p.id, [...(p.role === 'review' ? (p.errors ?? []) : [])]]));
     for (const item of media) {
       const added = await store.addPhoto(entry.slug, await source.read(item.name!), item.kind === 'error' ? 'error' : 'cover');
       if (known.has(added.file)) {
@@ -117,12 +119,22 @@ export async function applyPlan(
       else if (item.kind === 'extra') extras.push(photo);
       else {
         const post = item.post;
-        // Opis posta o błędach trafia jako komentarz do pierwszego błędu z tego posta.
-        const comment = post.role === 'errata' && !commented.has(post.id) ? post.caption.trim() || undefined : undefined;
+        const line = listed.get(post.id)?.shift();
+        // Opis posta o błędach (bez listy stron) trafia jako komentarz do pierwszego błędu z tego posta.
+        const comment = line?.comment || (post.role === 'errata' && !commented.has(post.id) ? post.caption.trim() || undefined : undefined);
         commented.add(post.id);
         book.errors.push({
-          id: newId('e'), edition, photos: [photo], page: item.page || undefined, category: undefined,
+          id: newId('e'), edition, photos: [photo], page: item.page || line?.page || undefined, category: undefined,
           wrong: undefined, correct: undefined, comment, addedAt: today(new Date(post.timestamp)),
+        });
+      }
+    }
+    // Błędy opisane bez zdjęcia też trafiają do wpisu — tekst autora nie może zginąć.
+    for (const post of posts) {
+      for (const line of listed.get(post.id) ?? []) {
+        book.errors.push({
+          id: newId('e'), edition, photos: [], page: line.page || undefined, category: undefined,
+          wrong: undefined, correct: undefined, comment: line.comment || `Błąd na stronie ${line.page}`, addedAt: today(new Date(post.timestamp)),
         });
       }
     }
@@ -130,7 +142,7 @@ export async function applyPlan(
     book.photos = book.photos.length ? [...book.photos, ...covers, ...extras] : [...covers, ...extras];
     if (book.errors.length) for (const e of book.editions) if (e.id === edition) e.errataStatus = 'unknown';
 
-    const text = (p: PlanPost) => (p.role === 'review' ? captionToMarkdown(p.caption) : '');
+    const text = (p: PlanPost) => (p.role === 'review' ? captionToMarkdown(p.review ?? p.caption) : '');
     const incoming = posts.map(text).filter(Boolean).join(SEPARATOR);
     let body = entry.body;
     if (incoming) {

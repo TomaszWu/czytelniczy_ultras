@@ -125,3 +125,23 @@ describe('import archiwum', () => {
     await expect(scan(store, [path.join(root, 'zly.zip')])).rejects.toThrow(/archiwum/);
   });
 });
+
+describe('format opisów Czytelniczego Ultrasa', () => {
+  it('rozdziela listę błędów, recenzję i hashtagi', async () => {
+    const { splitCaption } = await import('../importer/extract.ts');
+    const parts = splitCaption(
+      'str. 31 - na początek: nawias z kosmosu\nStr. 27-28: „rok później”;\nstr. 32 oraz 36 : dwa długie słowa\nStr. 92 klasyczna literówka\n\nBardzo ciekawa książka, wypatrzone przez @kolega.\n#instabook #czytam\n@wydawnictwo.testowe #wydawnictwo',
+    );
+    expect(parts.errors).toEqual([
+      { page: '31', comment: 'na początek: nawias z kosmosu' },
+      { page: '27–28', comment: '„rok później”' },
+      { page: '32, 36', comment: 'dwa długie słowa' },
+      { page: '92', comment: 'klasyczna literówka' },
+    ]);
+    expect(parts.review).toBe('Bardzo ciekawa książka, wypatrzone przez @kolega.');
+    expect(parts.handles).toEqual(['@wydawnictwo.testowe']);
+    const listed = splitCaption('Strony:\n50: „dla dziewczyn w jej wieku”\n205: zjedzone „od”\n\nRecenzja.');
+    expect(listed.errors.map((e) => e.page)).toEqual(['50', '205']);
+    expect(listed.review).toBe('Recenzja.');
+  });
+});

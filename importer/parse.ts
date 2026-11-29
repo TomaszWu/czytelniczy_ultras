@@ -33,6 +33,10 @@ function postId(timestamp: number, uri: string): string {
 export async function readPosts(source: Source): Promise<{ posts: RawPost[]; files: string[]; warnings: string[] }> {
   const warnings: string[] = [];
   let files = source.names.filter((n) => POSTS_RE.test(n)).sort();
+  // Nowsze eksporty mają obok posts_1.json także posts.json z „etykietami” — z GPS, nazwą urządzenia
+  // i folderami telefonu. Nie czytamy go, jeśli jest plik w zwykłym formacie.
+  const numbered = files.filter((n) => /posts_\d+\.json$/.test(n));
+  if (numbered.length) files = numbered;
   const legacy = !files.length;
   if (legacy) files = source.names.filter((n) => LEGACY_RE.test(n)).sort();
   if (!files.length) {
@@ -63,6 +67,7 @@ export async function readPosts(source: Source): Promise<{ posts: RawPost[]; fil
     if (!items.length) warnings.push(`Plik ${file} nie zawiera publikacji w rozpoznawanym układzie.`);
 
     for (const item of items) {
+      if (Array.isArray(item?.label_values)) continue; // format „etykiet” — bez plików zdjęć, z danymi prywatnymi
       const media: any[] = Array.isArray(item?.media) ? item.media.filter((m: any) => typeof m?.uri === 'string') : [];
       const seconds = Number(item?.creation_timestamp ?? media[0]?.creation_timestamp);
       if (!media.length || !Number.isFinite(seconds) || seconds <= 0) {

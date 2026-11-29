@@ -35,7 +35,9 @@ export function extract(caption: string): Extracted {
     title = titleFirst[1]!.trim();
     authors = [titleFirst[2]!.replace(/\.$/, '').trim()];
   } else {
-    title = new RegExp(QUOTED, 'u').exec(head)?.[1]?.trim() ?? '';
+    // Sam tytuł w cudzysłowie w pierwszej linii. Cytatów z wnętrza zdania nie bierzemy za tytuł —
+    // to zwykle przytoczone błędne słowa.
+    title = new RegExp(`^${QUOTED}\\s*[.!]?$`, 'u').exec(head)?.[1]?.trim() ?? '';
   }
 
   let publisher = /(?:\bwydawnictwo|\bwyd\.)\s*:?[ \t]*([^\n,.;#|()@]{2,60})/iu.exec(caption)?.[1]?.trim() ?? '';
@@ -79,4 +81,57 @@ export function captionToMarkdown(caption: string): string {
         .join('\\\n'),
     )
     .join('\n\n');
+}
+
+export interface CaptionError {
+  page: string;
+  comment: string;
+}
+
+export interface CaptionParts {
+  /** Linie w rodzaju „str. 31 - nawias z kosmosu” — każda to osobny błąd. */
+  errors: CaptionError[];
+  /** Pozostały tekst (recenzja) bez bloku hashtagów; treść linii bez zmian. */
+  review: string;
+  /** Oznaczone konta (np. wydawnictwa) z bloku hashtagów — tylko jako wskazówka. */
+  handles: string[];
+}
+
+const PAGES = String.raw`\d{1,4}(?:\s*(?:[-–]|oraz|i|&&|,)\s*\d{1,4})*`;
+const ERROR_LINE = new RegExp(String.raw`^(?:str(?:ona|ony)?\.?|s\.)\s*(${PAGES})\s*(?:[-–—:;]+\s*)?(.*)$`, 'iu');
+const LISTED_LINE = new RegExp(String.raw`^(${PAGES})\s*[-–—:]\s*(.+)$`, 'u');
+const TAG_LINE = /^(?:[#@][\p{L}\p{N}_.]+[\s,]*)+$/u;
+const TRAILING_TAGS = /(?:\s+#[\p{L}\p{N}_]+)+\s*$/u;
+
+const normalizePage = (pages: string) =>
+  pages.replace(/\s*(?:oraz|i|&&|,)\s*/g, ', ').replace(/\s*[-–]\s*/g, '–').trim();
+
+/** Rozdziela opis posta na błędy (strona + komentarz autora) i recenzję. Niczego nie przeredagowuje. */
+export function splitCaption(caption: string): CaptionParts {
+  const errors: CaptionError[] = [];
+  const handles = new Set<string>();
+  const kept: string[] = [];
+  let listing = false;
+  for (const raw of caption.replace(/\r\n?/g, '\n').split('\n')) {
+    const line = raw.trim();
+    if (/^stron[ya]?\s*:?\s*$/iu.test(line)) {
+      listing = true;
+      continue;
+    }
+    const direct = ERROR_LINE.exec(line);
+    const listed = listing ? LISTED_LINE.exec(line) : null;
+    const match = direct ?? listed;
+    if (match && (match[2]!.trim() || direct)) {
+      errors.push({ page: normalizePage(match[1]!), comment: match[2]!.trim().replace(/[;,]\s*$/, '') });
+      continue;
+    }
+    if (line) listing = false;
+    if (TAG_LINE.test(line)) {
+      for (const handle of line.match(/@[\p{L}\p{N}_.]+/gu) ?? []) handles.add(handle.replace(/\.$/, ''));
+      continue;
+    }
+    kept.push(raw.replace(TRAILING_TAGS, ''));
+  }
+  const review = kept.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return { errors, review, handles: [...handles] };
 }

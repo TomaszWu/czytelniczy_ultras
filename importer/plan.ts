@@ -6,10 +6,14 @@ import { slugify } from '../core/slug.ts';
 import { writeAtomic, type Entry, type Store } from '../core/store.ts';
 import type { AiClassifier } from './ai.ts';
 import { lookAt } from './classify.ts';
-import { extract } from './extract.ts';
+import { extract, splitCaption } from './extract.ts';
 import { readPosts, type RawPost } from './parse.ts';
 import { openSource, type Source } from './source.ts';
 import type { ImportPlan, ImportState, MediaKind, PlanGroup, PlanMedia, PlanPost } from './types.ts';
+
+/** Progi „podobieństwa do strony z tekstem” (0–1), dobrane na rzeczywistym eksporcie. */
+const TEXT_LIKE = 0.6;
+const PAGE_LIKE = 0.25;
 
 export const planFile = (store: Store) => path.join(store.ws.dirs.import, 'plan.json');
 export const stateFile = (store: Store) => path.join(store.ws.dirs.import, 'state.json');
@@ -40,14 +44,14 @@ async function propose(raw: RawPost, source: Source, state: ImportState, ai?: Ai
   const flags: string[] = [];
   const meta = extract(raw.caption);
   const media: PlanMedia[] = [];
-  const looks: boolean[] = [];
+  const looks: number[] = [];
   const images: { index: number; data: Buffer }[] = [];
   let importedAs: string | undefined = state.posts[raw.id]?.slug;
 
   for (const [index, item] of raw.media.entries()) {
     const entry: PlanMedia = { key: `${raw.id}-${index}`, name: item.name, sha: '', kind: 'skip', page: '' };
     media.push(entry);
-    looks.push(false);
+    looks.push(0);
     if (item.video) {
       entry.name = null;
       flags.push('Post zawiera film — pominięto (strona obsługuje tylko zdjęcia).');
@@ -60,7 +64,7 @@ async function propose(raw: RawPost, source: Source, state: ImportState, ai?: Ai
     try {
       const data = await source.read(item.name);
       entry.sha = sha256(data);
-      looks[index] = (await lookAt(data)).textLike;
+      looks[index] = (await lookAt(data)).score;
       images.push({ index, data });
       entry.kind = 'extra';
     } catch {
@@ -98,25 +102,38 @@ async function propose(raw: RawPost, source: Source, state: ImportState, ai?: Ai
   }
 
   if (!aiDone && usable.length) {
-    const first = media.indexOf(usable[0]!);
-    const errorOnly = meta.mentionsErrors && looks[first];
-    if (!errorOnly) usable[0]!.kind = 'cover';
-    for (const item of usable.slice(errorOnly ? 0 : 1)) {
-      const textLike = looks[media.indexOf(item)];
-      item.kind = textLike || errorOnly ? 'error' : 'extra';
+    // Reguła z rzeczywistych eksportów: karuzela zaczyna się od okładki, dalej są zdjęcia stron z błędami.
+    // Wyjątek: pojedyncze zdjęcie strony w poście o błędzie.
+    const score = (m: PlanMedia) => looks[media.indexOf(m)]!;
+    const errorOnly = usable.length === 1 && meta.mentionsErrors && score(usable[0]!) > TEXT_LIKE;
+    if (!errorOnly) {
+      usable[0]!.kind = 'cover';
+      if (score(usable[0]!) > TEXT_LIKE) flags.push('Pierwsze zdjęcie wygląda na stronę z tekstem, a uznano je za okładkę — sprawdź.');
     }
-    flags.push('Rodzaj zdjęć (książka / błąd) przypisany automatycznie — sprawdź.');
+    for (const item of usable.slice(errorOnly ? 0 : 1)) item.kind = errorOnly || score(item) >= PAGE_LIKE ? 'error' : 'extra';
+    flags.push('Rodzaj zdjęć (okładka / błąd) przypisany automatycznie — sprawdź.');
   }
 
+  const parts = splitCaption(raw.caption);
   const errors = media.filter((m) => m.kind === 'error');
-  if (errors.length && pages.length === errors.length) {
+  if (parts.errors.length) {
+    // Opis wylicza błędy („str. 31 - …”): łączymy je kolejno ze zdjęciami błędów.
+    errors.forEach((m, i) => (m.page ||= parts.errors[i]?.page ?? ''));
+    if (parts.errors.length !== errors.length) {
+      flags.push(`Opis wymienia ${parts.errors.length} błędów, a zdjęć błędów jest ${errors.length} — sprawdź przypisanie.`);
+    } else if (errors.length > 1) flags.push('Błędy z opisu połączone ze zdjęciami według kolejności — sprawdź.');
+  } else if (errors.length && pages.length === errors.length) {
     errors.forEach((m, i) => (m.page ||= pages[i]!));
     if (errors.length > 1) flags.push('Numery stron przypisane do zdjęć według kolejności — sprawdź.');
   } else if (pages.length && errors.length) flags.push(`W opisie są numery stron (${pages.join(', ')}) — przypisz je ręcznie.`);
+  if (parts.handles.length) flags.push(`Oznaczone konta w opisie: ${parts.handles.join(', ')} (np. wydawnictwo) — uzupełnij dane wydania.`);
 
-  const role = errors.length && !media.some((m) => m.kind === 'cover') ? 'errata' : 'review';
+  const role = errors.length && !media.some((m) => m.kind === 'cover') && !parts.errors.length ? 'errata' : 'review';
   return {
-    post: { id: raw.id, timestamp: raw.timestamp, caption: raw.caption, role, media, imported: importedAs },
+    post: {
+      id: raw.id, timestamp: raw.timestamp, caption: raw.caption, role, media, imported: importedAs,
+      errors: parts.errors, review: parts.review,
+    },
     meta,
     flags,
   };
