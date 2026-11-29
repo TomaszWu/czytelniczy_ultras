@@ -1,0 +1,68 @@
+---
+id: b_eanx4hv9sd
+title: Dzika droga. Jak odnalazłam siebie
+authors:
+  - Cheryl Strayed
+tags:
+  - znakliteranova
+  - wędrówka
+  - podróż
+  - psychologia
+  - droga
+  - cherylstrayed
+  - książka
+  - literatura
+  - dzikadroga
+  - dzikadrogajakodnalazłamasiebie
+  - samorozwój
+  - błedywksiążkach
+publishedAt: "2024-03-17"
+createdAt: "2024-03-17T18:00:56.000Z"
+updatedAt: "2026-11-29T20:07:13.221Z"
+urlLocked: true
+editions:
+  - id: w1
+    errataStatus: unknown
+photos:
+  - file: ./foto-ff9f0aaeb0a1.webp
+    fit: auto
+errors:
+  - id: e_4978b4hec7
+    edition: w1
+    photos:
+      - file: ./blad-c73bac5bb0e3.webp
+        fit: auto
+    page: "123"
+    comment: Zagospodarowan-i-a, zgubione „i”, przymiotnik zamiast rzeczownika w dopełniaczu
+    addedAt: "2024-03-17"
+  - id: e_bgbhwv4zzx
+    edition: w1
+    photos:
+      - file: ./blad-9715ff306068.webp
+        fit: auto
+    page: "184"
+    comment: śnieg-u,  zgubione „u”, mianownik zamiast dopełniacza
+    addedAt: "2024-03-17"
+  - id: e_taq4544425
+    edition: w1
+    photos:
+      - file: ./blad-00f02b08b98e.webp
+        fit: auto
+    page: "275"
+    comment: zawierająca, ogonek od „ą” się zgubił i nie znalazł
+    addedAt: "2024-03-17"
+  - id: e_1thwdew18w
+    edition: w1
+    photos:
+      - file: ./blad-9d9cfb2a33fa.webp
+        fit: auto
+    page: "247"
+    comment: „Towarzysze! Szarpniecie?!” A tutaj raczej szarpnięcie
+    addedAt: "2024-03-17"
+sources:
+  - platform: instagram
+    id: ig_8c5dd3d61f2bdf16
+    timestamp: "2024-03-17T18:00:56.000Z"
+---
+
+Garść błędów od czujnej @lulabajek 🔎

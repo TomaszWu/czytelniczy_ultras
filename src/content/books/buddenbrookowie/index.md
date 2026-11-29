@@ -1,0 +1,50 @@
+---
+id: b_2zxxpbp059
+title: Buddenbrookowie
+authors:
+  - Thomas Mann
+tags:
+  - wab
+  - tomaszmann
+  - jerzykoch
+  - boodenbrookowie
+publishedAt: "2026-08-10"
+createdAt: "2026-08-10T16:40:46.000Z"
+updatedAt: "2026-11-29T20:07:13.085Z"
+urlLocked: true
+editions:
+  - id: w1
+    errataStatus: unknown
+photos:
+  - file: ./foto-699edc83caf1.webp
+    fit: auto
+errors:
+  - id: e_nthkvzjdmh
+    edition: w1
+    photos:
+      - file: ./blad-336ab5cc058b.webp
+        fit: auto
+    page: "548"
+    comment: scena śmierci jednej z bohaterek, za oknem rok 1871. Z ust jednego z bohaterów pada sformułowanie „odruchy bezwarunkowe”. Pojęcie to zostało jednak zdefiniowane przez Iwana Pawłowa dopiero na początku XX wieku. Tak więc bohater tej sceny posługuje się terminologią z przyszłości.
+    addedAt: "2026-08-10"
+  - id: e_7qcrpjkghh
+    edition: w1
+    photos:
+      - file: ./blad-f52411e22eb2.webp
+        fit: auto
+    page: "631"
+    comment: Thomas Buddenbrook zostaje opisany jako „wypalony mężczyzna”. Moim zdaniem narzuca to interpretację stanu tej postaci. Wypalenie kojarzy się bowiem obecnie z wypaleniem zawodowym, a to spłaszcza opis stanu, w którym znajdował się bohater.
+    addedAt: "2026-08-10"
+sources:
+  - platform: instagram
+    id: ig_795a41e6a1a80fe6
+    timestamp: "2026-08-10T16:40:46.000Z"
+---
+
+Błędów jako takich w tej książce nie ma, ale ponieważ liczy ona ponad 700 stron, pozwolę sobie przyczepić się do dwóch rozwiązań translatorskich:
+
+Napisana ponad 100 lat temu pozostaje książka niezwykle świeża, a obserwacje społeczne wcale się nie zestarzały. Autorowi udało się odtworzyć głębokie zanurzenie XIX w. rzeczywistości w religii chrześcijańskiej. Prawdziwa siła sprawcza leży jednak gdzie indziej. Książka stanowi świetny klucz do rozszyfrowania, wtedy kiełkującej a dziś dominującej, kapitalistycznej rzeczywistości. Prócz tego jest w niej podjęty wątek emancypacji kobiet, jak i osób nieheteronormatywnych. Nie brakuje tu wreszcie humoru, wyrafinowanego i subtelnego. Jeśli ktoś boi się długich, szczegółowych opisów, to spieszę z informacją, że takowych w tej książce dużo nie ma. Mimo rozmiarów samej książki jej lektura się nie dłuży.
+
+Cd w komentarzu 💬
+
+#wab #tomaszmann #jerzykoch#boodenbrookowie błędywksiążkac

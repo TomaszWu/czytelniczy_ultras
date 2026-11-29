@@ -1,0 +1,63 @@
+---
+id: b_mbf5h9mab9
+title: Pani Bovary
+authors:
+  - Gustaw Flaubert
+tags:
+  - panibovary
+  - gustaveflaubert
+  - flaubert
+  - bledywksiazkach
+  - błędywksiążkach
+publishedAt: "2026-01-04"
+createdAt: "2026-01-04T10:53:30.000Z"
+updatedAt: "2026-11-29T20:07:13.535Z"
+urlLocked: true
+editions:
+  - id: w1
+    errataStatus: unknown
+photos:
+  - file: ./foto-c8a6aa631530.webp
+    fit: auto
+errors:
+  - id: e_k1258eg7a8
+    edition: w1
+    photos:
+      - file: ./blad-24870a404128.webp
+        fit: auto
+    page: "184"
+    comment: dodatkowy tab
+    addedAt: "2026-01-04"
+  - id: e_4x5nxkzkwx
+    edition: w1
+    photos:
+      - file: ./blad-79ac885e1e33.webp
+        fit: auto
+    page: "226"
+    comment: wypowiedź przerwana łamaniem wiersza
+    addedAt: "2026-01-04"
+  - id: e_rbknwpgxzc
+    edition: w1
+    photos:
+      - file: ./blad-7afb88c1439e.webp
+        fit: auto
+    page: "260"
+    comment: brak zamknięcia cudzysłowu
+    addedAt: "2026-01-04"
+  - id: e_rf6d6yen5c
+    edition: w1
+    photos:
+      - file: ./blad-211e820f718b.webp
+        fit: auto
+    page: "311"
+    comment: literówka, brak “n”
+    addedAt: "2026-01-04"
+sources:
+  - platform: instagram
+    id: ig_812295fc58b95592
+    timestamp: "2026-01-04T10:53:30.000Z"
+---
+
+Chyba najbardziej XXI-wieczna książka napisana w wieku XIX.
+
+#panibovary #gustaveflaubert #flaubert #bledywksiazkach #błędywksiążkach 🧊🧊🧊
