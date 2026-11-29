@@ -1,0 +1,32 @@
+---
+import iconBook from '../assets/brand/icon-book.webp';
+import iconError from '../assets/brand/icon-error.webp';
+import iconPublishers from '../assets/brand/icon-publishers.webp';
+import { FORMS, plural } from '../../core/plural.ts';
+
+interface Props {
+  books: number;
+  errors: number;
+  publishers: number;
+}
+const { books, errors, publishers } = Astro.props;
+const items = [
+  { icon: iconBook, n: books, label: plural(books, FORMS.lektura) },
+  { icon: iconError, n: errors, label: plural(errors, FORMS.blad) },
+  { icon: iconPublishers, n: publishers, label: plural(publishers, FORMS.wydawnictwo) },
+];
+---
+
+<section class="stats" aria-label="Statystyki">
+  <ul class="wrap stats__list">
+    {
+      items.map((item) => (
+        <li class="stats__item">
+          <img src={item.icon.src} width={item.icon.width} height={item.icon.height} alt="" />
+          <span class="stats__number" aria-hidden="true">{String(item.n).padStart(3, '0')}</span>
+          <span class="visually-hidden">{item.n}</span> <span class="stats__label">{item.label}</span>
+        </li>
+      ))
+    }
+  </ul>
+</section>

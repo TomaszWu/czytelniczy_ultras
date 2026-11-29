@@ -1,0 +1,32 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import mascot from '../assets/brand/ultras-reading.webp';
+import { getSettings, href, isPreview } from '../lib/site.ts';
+
+const page = (await getEntry('pages', 'o-ultrasie'))!;
+const { Content } = await render(page);
+const settings = getSettings();
+---
+
+<Base title={page.data.title} section="o-ultrasie" description={page.data.lead}>
+  <div class="wrap page">
+    <nav class="crumbs" aria-label="Okruszki"><a href={href()}>Strona główna</a> <span aria-hidden="true">›</span> <span>{page.data.title}</span></nav>
+    <div class="about">
+      <figure class="about__figure">
+        <img src={mascot.src} width={mascot.width} height={mascot.height} alt="Pikselowy Ultras w niebieskim dresie i zielono-białej kominiarce czyta książkę" />
+        <figcaption>{settings.siteName} · {settings.tagline.toLowerCase()}</figcaption>
+      </figure>
+      <div class="about__text" data-pagefind-body>
+        <h1 class="page__title page__title--italic" data-pagefind-meta="title">{page.data.title}</h1>
+        {page.data.lead && <p class="about__lead">{page.data.lead}</p>}
+        <div class="prose"><Content /></div>
+        {!page.data.approved && isPreview && <p class="notice">Tekst roboczy — do akceptacji w panelu (Ustawienia).</p>}
+        <p class="about__links">
+          <a class="button" href={settings.instagramUrl} rel="me noopener">Instagram ↗</a>
+          <a class="button button--ghost" href={settings.youtubeUrl} rel="noopener">Materiał źródłowy (YouTube) ↗</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</Base>

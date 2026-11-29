@@ -1,0 +1,34 @@
+---
+import type { ErrataItem } from '../lib/errata.ts';
+
+interface Props {
+  item?: ErrataItem;
+}
+// Bez `item` komponent renderuje pusty szablon, który wypełnia skrypt filtrów —
+// dzięki temu jest jedna definicja wyglądu karty.
+const { item } = Astro.props;
+const excerpt = item?.comment || item?.wrong || '';
+---
+
+<li class="erratum">
+  <a class="erratum__link" href={item?.url ?? '#'}>
+    <span class="erratum__photo">
+      {
+        item?.image ? (
+          <img data-f="image" src={item.image.src} width={item.image.width} height={item.image.height} alt={item.image.alt || `Błąd w książce „${item.title}”`} loading="lazy" decoding="async" />
+        ) : (
+          !item && <img data-f="image" alt="" loading="lazy" decoding="async" />
+        )
+      }
+      <span class="erratum__nophoto" data-f="nophoto" hidden={!item || Boolean(item.image)}>Bez fotografii</span>
+    </span>
+    <span class="erratum__title" data-f="title">{item?.title}</span>
+    <span class="erratum__meta" data-f="authors">{item?.authors.join(', ')}</span>
+    <span class="erratum__meta" data-f="publisher">{item && [item.publisher, item.year].filter(Boolean).join(' · ')}</span>
+    <span class="erratum__comment" data-f="comment" hidden={Boolean(item) && !excerpt}>{excerpt}</span>
+    <span class="erratum__foot">
+      <span class="chip chip--category" data-f="category" hidden={Boolean(item) && !item?.category}>{item?.category}</span>
+      <span class="erratum__page" data-f="page">{item?.page ? `s. ${item.page}` : ''}</span>
+    </span>
+  </a>
+</li>

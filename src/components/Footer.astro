@@ -1,0 +1,21 @@
+---
+import scene from '../assets/brand/footer-scene.webp';
+import { getSettings, href } from '../lib/site.ts';
+const settings = getSettings();
+---
+
+<footer class="footer">
+  <div class="footer__scene">
+    <img src={scene.src} width={scene.width} height={scene.height} alt="" loading="lazy" />
+  </div>
+  <div class="footer__text">
+    <p class="footer__name">{settings.siteName} <span aria-hidden="true">///</span></p>
+    <p class="footer__topics">Recenzje / Błędy / Literatura</p>
+    <ul class="footer__links">
+      <li><a href={settings.instagramUrl} rel="me noopener">Instagram ↗</a></li>
+      <li><a href={href('rss.xml')}>RSS ↗</a></li>
+      <li><a href={href('archiwum/')}>Archiwum</a></li>
+      <li><a href={href('o-ultrasie/')}>O Ultrasie</a></li>
+    </ul>
+  </div>
+</footer>

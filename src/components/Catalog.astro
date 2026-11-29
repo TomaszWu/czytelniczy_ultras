@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import BookCard from './BookCard.astro';
+import Pagination from './Pagination.astro';
+import Stats from './Stats.astro';
+import { stats } from '../../core/catalog.ts';
+import { getBooks, href, PAGE_SIZE } from '../lib/site.ts';
+
+interface Props {
+  page: number;
+  order: 'newest' | 'oldest';
+}
+const { page, order } = Astro.props;
+const all = await getBooks();
+const sorted = order === 'oldest' ? [...all].reverse() : all;
+const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+const visible = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+const totals = stats(all);
+const root = order === 'oldest' ? 'najstarsze/' : '';
+const urlFor = (n: number) => href(n === 1 ? root : `${root}strona/${n}/`);
+const heading = order === 'oldest' ? 'Od początku' : 'Ostatnie lektury';
+const isHome = page === 1 && order === 'newest';
+---
+
+<Base
+  title={isHome ? undefined : `${heading}, strona ${page}`}
+  section="lektury"
+  header={isHome ? 'home' : 'compact'}
+>
+  <Stats books={totals.books} errors={totals.errors} publishers={totals.publishers} />
+  <section class="wrap catalog" aria-labelledby="katalog">
+    <div class="section-head">
+      <h1 class="section-head__title" id="katalog">{heading}</h1>
+      <span class="section-head__rule" aria-hidden="true"></span>
+      <a class="section-head__link" href={href('archiwum/')}>Archiwum →</a>
+    </div>
+    {
+      visible.length ? (
+        <>
+          <ul class="sort" aria-label="Sortowanie">
+            <li><a href={href()} aria-current={order === 'newest' ? 'true' : undefined}>Od najnowszych</a></li>
+            <li><a href={href('najstarsze/')} aria-current={order === 'oldest' ? 'true' : undefined}>Od najstarszych</a></li>
+          </ul>
+          <ul class="grid">
+            {visible.map((book, i) => (
+              <li><BookCard book={book} eager={i < 4} /></li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p class="empty">Pierwsza lektura jest w przygotowaniu.</p>
+      )
+    }
+    <Pagination current={page} total={totalPages} urlFor={urlFor} />
+  </section>
+</Base>

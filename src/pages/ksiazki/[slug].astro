@@ -1,0 +1,160 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ErrorEntry from '../../components/ErrorEntry.astro';
+import Verdict from '../../components/Verdict.astro';
+import { publishersOf } from '../../../core/catalog.ts';
+import { bookHref, excerpt, formatDate, getBooks, getCategories, href } from '../../lib/site.ts';
+
+export async function getStaticPaths() {
+  const books = await getBooks();
+  // Lista jest od najnowszej: „następna” to nowsza lektura, „poprzednia” — starsza.
+  return books.map((book, i) => ({
+    params: { slug: book.slug },
+    props: { book, newer: books[i - 1], older: books[i + 1] },
+  }));
+}
+
+const { book, newer, older } = Astro.props;
+const { data } = book;
+const { Content } = await render(book.entry);
+const categories = new Map(getCategories().map((c) => [c.id, c.label]));
+const cover = data.photos[0];
+const extra = data.photos.slice(1);
+const body = book.entry.body ?? '';
+const description = excerpt(body) || `${data.authors.join(', ')} — ${data.title}`;
+const editionLabel = (id: string) => {
+  const edition = data.editions.find((e) => e.id === id);
+  return [edition?.publisher, edition?.year].filter(Boolean).join(' ') || `wydanie ${data.editions.findIndex((e) => e.id === id) + 1}`;
+};
+const editionRows = data.editions.map((e) =>
+  [
+    ['Wydawnictwo', e.publisher],
+    ['Rok wydania', e.year],
+    [e.translators.length > 1 ? 'Tłumacze' : 'Tłumaczenie', e.translators.join(', ')],
+    ['ISBN', e.isbn],
+    ['Liczba stron', e.pages],
+  ].filter(([, value]) => value),
+);
+const dates = [
+  ['Przeczytana', formatDate(data.readAt)],
+  ['Wpis', formatDate(data.publishedAt)],
+].filter(([, value]) => value);
+---
+
+<Base title={`${data.title} — ${data.authors.join(', ')}`} description={description} image={href(`og/${book.slug}.jpg`)} type="article" section="lektury">
+  <article class="wrap book" data-pagefind-body>
+    <nav class="crumbs" aria-label="Okruszki" data-pagefind-ignore>
+      <a href={href()}>Lektury</a> <span aria-hidden="true">›</span> <span>{data.title}</span>
+    </nav>
+    {book.isDraft && <p class="notice" data-pagefind-ignore>Podgląd szkicu — ta strona nie jest opublikowana.</p>}
+
+    <div class="book__main">
+    <header class="book__head">
+      <p class="book__author" data-pagefind-meta="author">{data.authors.join(', ')}</p>
+      <h1 class="book__title" data-pagefind-meta="title">{data.title || 'Bez tytułu'}</h1>
+      <p class="book__verdict" data-pagefind-ignore>
+        <Verdict data={data} />
+        {data.errors.length > 0 && <a href="#bledy">Przejdź do błędów ↓</a>}
+      </p>
+    </header>
+
+    <div class="book__side" data-gallery>
+      {
+        cover && (
+          <a class="book__cover" href={cover.file.src} data-pswp-width={cover.file.width} data-pswp-height={cover.file.height} data-lightbox target="_blank" rel="noopener">
+            <Image
+              src={cover.file}
+              alt={cover.alt || `Fotografia książki „${data.title}”`}
+              widths={[400, 600, 800, 1100]}
+              sizes="(min-width: 860px) 395px, 92vw"
+              loading="eager"
+              fetchpriority="high"
+              data-pagefind-meta="image[src]"
+            />
+          </a>
+        )
+      }
+      {
+        extra.length > 0 && (
+          <ul class="book__thumbs">
+            {extra.map((photo, i) => (
+              <li>
+                <a href={photo.file.src} data-pswp-width={photo.file.width} data-pswp-height={photo.file.height} data-lightbox target="_blank" rel="noopener">
+                  <Image src={photo.file} alt={photo.alt || `${data.title} — zdjęcie ${i + 2}`} widths={[160, 320]} sizes="120px" loading="lazy" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <div class="metrics">
+        {
+          editionRows.map((rows, i) =>
+            rows.length > 0 ? (
+              <>
+                {data.editions.length > 1 && <h2 class="metrics__edition">Wydanie {i + 1}</h2>}
+                <dl>
+                  {rows.map(([label, value]) => (<><dt>{label}</dt><dd>{value}</dd></>))}
+                </dl>
+              </>
+            ) : null,
+          )
+        }
+        {dates.length > 0 && <dl>{dates.map(([label, value]) => (<><dt>{label}</dt><dd>{value}</dd></>))}</dl>}
+        {data.tags.length > 0 && <p class="metrics__tags">{data.tags.map((tag) => <span>#{tag}</span>)}</p>}
+      </div>
+    </div>
+
+    <div class="book__review prose">
+      {body.trim() ? <Content /> : <p class="empty">Ten wpis nie ma recenzji tekstowej.</p>}
+    </div>
+    </div>
+
+    {
+      data.errors.length > 0 && (
+        <section class="book__errors" id="bledy" aria-labelledby="bledy-naglowek" data-gallery>
+          <div class="section-head">
+            <h2 class="section-head__title" id="bledy-naglowek">Znalezione błędy</h2>
+            <span class="section-head__rule" aria-hidden="true" />
+          </div>
+          <ol class="errors">
+            {data.errors.map((error, i) => (
+              <ErrorEntry
+                error={error}
+                number={i + 1}
+                bookTitle={data.title}
+                category={error.category ? (categories.get(error.category) ?? error.category) : undefined}
+                edition={data.editions.length > 1 ? editionLabel(error.edition) : undefined}
+              />
+            ))}
+          </ol>
+        </section>
+      )
+    }
+    <span class="visually-hidden" data-pagefind-meta={`publisher:${publishersOf(data).join(', ')}`}>{publishersOf(data).join(', ')}</span>
+
+    <nav class="neighbors" aria-label="Sąsiednie lektury" data-pagefind-ignore>
+      {
+        older ? (
+          <a class="neighbors__prev" href={bookHref(older.slug)} rel="prev">
+            <span class="neighbors__label">◀ Poprzednia lektura</span>
+            <span class="neighbors__title">{older.data.title}</span>
+          </a>
+        ) : <span />
+      }
+      {
+        newer && (
+          <a class="neighbors__next" href={bookHref(newer.slug)} rel="next">
+            <span class="neighbors__label">Następna lektura ▶</span>
+            <span class="neighbors__title">{newer.data.title}</span>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+  <script>
+    import '../../scripts/lightbox.ts';
+  </script>
+</Base>

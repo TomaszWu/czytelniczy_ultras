@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets';
+import type { SiteBook } from '../lib/site.ts';
+
+interface Props {
+  error: SiteBook['data']['errors'][number];
+  number: number;
+  category?: string;
+  edition?: string;
+  bookTitle: string;
+}
+const { error, number, category, edition, bookTitle } = Astro.props;
+const name = [`Błąd ${number}`, error.page && `strona ${error.page}`, category].filter(Boolean).join(', ');
+---
+
+<li class="error" id={`blad-${error.id}`}>
+  {
+    error.photos.length > 0 && (
+      <div class="error__photos">
+        {error.photos.map((photo, i) => (
+          <a
+            href={photo.file.src}
+            data-pswp-width={photo.file.width}
+            data-pswp-height={photo.file.height}
+            data-lightbox
+            target="_blank"
+            rel="noopener"
+          >
+            <Image
+              src={photo.file}
+              alt={photo.alt || `${name} — „${bookTitle}”, zdjęcie ${i + 1}`}
+              widths={[360, 540, 720, 1080]}
+              sizes="(min-width: 860px) 480px, 92vw"
+              loading="lazy"
+            />
+            <span class="visually-hidden">Powiększ zdjęcie</span>
+          </a>
+        ))}
+      </div>
+    )
+  }
+  <div class="error__body">
+    <h3 class="visually-hidden">{name}</h3>
+    <p class="error__chips">
+      {error.page && <span class="chip chip--page">s. {error.page}</span>}
+      {category && <span class="chip chip--category">{category}</span>}
+      {edition && <span class="chip chip--edition">{edition}</span>}
+    </p>
+    {
+      (error.wrong || error.correct || error.comment) && (
+        <dl class="error__facts">
+          {error.wrong && (<><dt>Zapis w książce:</dt><dd><q>{error.wrong}</q></dd></>)}
+          {error.correct && (<><dt>Poprawnie:</dt><dd><q>{error.correct}</q></dd></>)}
+          {error.comment && (<><dt>Komentarz:</dt><dd class="pre">{error.comment}</dd></>)}
+        </dl>
+      )
+    }
+  </div>
+</li>

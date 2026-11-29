@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/site.ts';
+---
+
+<Base title="Szukaj" section="szukaj" noindex>
+  <div class="wrap page search" data-search data-bundle={href('pagefind/pagefind.js')}>
+    <h1 class="page__title">Szukaj</h1>
+    <form role="search" action={href('szukaj/')}>
+      <label for="q">Szukaj w recenzjach, tytułach, autorach i erracie</label>
+      <div class="search__row">
+        <input id="q" name="q" type="search" autocomplete="off" />
+        <button class="button" type="submit">Szukaj</button>
+      </div>
+    </form>
+    <p class="search__status" role="status"></p>
+    <ol class="search__results"></ol>
+    <button type="button" class="button button--ghost search__more" hidden>Pokaż więcej</button>
+    <noscript><p class="notice">Wyszukiwarka wymaga włączonego JavaScriptu.</p></noscript>
+  </div>
+  <script>
+    import '../scripts/search.ts';
+  </script>
+</Base>

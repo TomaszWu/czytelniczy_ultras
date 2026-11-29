@@ -1,0 +1,52 @@
+---
+import logo from '../assets/brand/logo.webp';
+import mascot from '../assets/brand/ultras-reading.webp';
+import { getSettings, href } from '../lib/site.ts';
+
+interface Props {
+  variant: 'home' | 'compact';
+  section: string | null;
+}
+const { variant, section } = Astro.props;
+const settings = getSettings();
+const nav = [
+  { id: 'lektury', label: 'Lektury', url: href() },
+  { id: 'errata', label: 'Errata', url: href('errata/') },
+  { id: 'o-ultrasie', label: 'O Ultrasie', url: href('o-ultrasie/') },
+];
+---
+
+<div class:list={['top', `top--${variant}`]}>
+  <header class="masthead">
+    <div class="wrap masthead__inner">
+      <p class="masthead__kicker">{settings.kicker}</p>
+      <a class="masthead__ig" href={settings.instagramUrl} rel="me noopener">IG<span class="visually-hidden"> — Instagram</span> <span aria-hidden="true">↗</span></a>
+      <a class="masthead__brand" href={href()}>
+        <img src={logo.src} width={logo.width} height={logo.height} alt={settings.siteName} />
+        <span class="masthead__tagline">{settings.tagline}</span>
+      </a>
+      <img class="masthead__mascot" src={mascot.src} width={mascot.width} height={mascot.height} alt="" />
+      {settings.speech && <p class="speech">{settings.speech}<span aria-hidden="true"> ▸</span></p>}
+    </div>
+  </header>
+  <nav class="mainnav" aria-label="Główna nawigacja">
+    <div class="wrap mainnav__inner">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.url} aria-current={section === item.id ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="mainnav__search" href={href('szukaj/')} aria-label="Szukaj" aria-current={section === 'szukaj' ? 'page' : undefined}>
+        <svg viewBox="0 0 12 12" width="26" height="26" shape-rendering="crispEdges" aria-hidden="true">
+          <path fill="currentColor" d="M3 0h4v1H3zM2 1h1v1H2zM7 1h1v1H7zM1 2h1v1H1zM8 2h1v1H8zM0 3h1v4H0zM9 3h1v4H9zM1 7h1v1H1zM8 7h1v1H8zM2 8h1v1H2zM7 8h2v1H7zM3 9h4v1H3zM8 9h2v1H8zM9 10h2v1H9zM10 11h2v1h-2z"></path>
+        </svg>
+      </a>
+    </div>
+  </nav>
+</div>

@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import ErrataCard from './ErrataCard.astro';
+import Pagination from './Pagination.astro';
+import { compareText } from '../../core/catalog.ts';
+import { FORMS, plural } from '../../core/plural.ts';
+import { getErrata } from '../lib/errata.ts';
+import { ERRATA_PAGE_SIZE, href } from '../lib/site.ts';
+
+interface Props {
+  page: number;
+}
+const { page } = Astro.props;
+const all = await getErrata();
+const totalPages = Math.max(1, Math.ceil(all.length / ERRATA_PAGE_SIZE));
+const visible = all.slice((page - 1) * ERRATA_PAGE_SIZE, page * ERRATA_PAGE_SIZE);
+const urlFor = (n: number) => href(n === 1 ? 'errata/' : `errata/strona/${n}/`);
+const options = (values: string[]) => [...new Set(values.filter(Boolean))].sort(compareText);
+const filters = [
+  { name: 'typ', label: 'Typ błędu', all: 'Wszystkie typy', values: options(all.map((e) => e.category)) },
+  { name: 'wydawnictwo', label: 'Wydawnictwo', all: 'Wszystkie wydawnictwa', values: options(all.map((e) => e.publisher)) },
+  { name: 'autor', label: 'Autor', all: 'Wszyscy autorzy', values: options(all.flatMap((e) => e.authors)) },
+  { name: 'ksiazka', label: 'Książka', all: 'Wszystkie książki', values: options(all.map((e) => e.title)) },
+];
+---
+
+<Base title={page === 1 ? 'Errata' : `Errata, strona ${page}`} section="errata" description="Archiwum literówek, błędów redakcyjnych i innych usterek znalezionych w książkach.">
+  <div class="wrap page errata" data-errata data-src={href('errata.json')} data-size={ERRATA_PAGE_SIZE} data-page={page}>
+    <nav class="crumbs" aria-label="Okruszki"><a href={href()}>Strona główna</a> <span aria-hidden="true">›</span> <span>Errata</span></nav>
+    <div class="errata__head">
+      <h1 class="page__title">Errata</h1>
+      <p class="page__lead">Archiwum literówek, błędów redakcyjnych i innych usterek znalezionych w książkach.</p>
+      <p class="errata__total">Łącznie: {all.length} {plural(all.length, FORMS.blad)}</p>
+    </div>
+
+    {
+      all.length === 0 ? (
+        <p class="empty">W archiwum nie ma jeszcze żadnych błędów.</p>
+      ) : (
+        <>
+          <details class="filters" data-filters open hidden>
+            <summary>Filtry</summary>
+            <form>
+              {filters.map((filter) => (
+                <label>
+                  <span>{filter.label}</span>
+                  <select name={filter.name}>
+                    <option value="">{filter.all}</option>
+                    {filter.values.map((value) => <option value={value}>{value}</option>)}
+                  </select>
+                </label>
+              ))}
+              <button type="reset" class="button button--ghost">Wyczyść filtry</button>
+            </form>
+          </details>
+          <noscript><p class="notice">Filtrowanie i sortowanie wymaga włączonego JavaScriptu. Pełna lista jest dostępna poniżej.</p></noscript>
+
+          <div class="section-head">
+            <h2 class="section-head__title">Znalezione błędy</h2>
+            <span class="section-head__rule" aria-hidden="true" />
+            <label class="errata__sort" data-sort hidden>
+              <span>Sortuj:</span>
+              <select name="sort">
+                <option value="najnowsze">Najnowsze</option>
+                <option value="najstarsze">Najstarsze</option>
+                <option value="ksiazka">Tytuł książki</option>
+                <option value="autor">Autor</option>
+                <option value="wydawnictwo">Wydawnictwo</option>
+              </select>
+            </label>
+          </div>
+          <p class="errata__count" data-count role="status" />
+          <ul class="errata__grid" data-grid>
+            {visible.map((item) => <ErrataCard item={item} />)}
+          </ul>
+          <div class="empty" data-empty hidden>
+            <p>Żaden błąd nie pasuje do wybranych filtrów.</p>
+            <button type="button" class="button" data-clear>Wyczyść filtry</button>
+          </div>
+          <div data-static-pagination>
+            <Pagination current={page} total={totalPages} urlFor={urlFor} />
+          </div>
+          <nav class="pagination" aria-label="Paginacja wyników" data-dynamic-pagination hidden />
+          <template data-template>
+            <ErrataCard />
+          </template>
+        </>
+      )
+    }
+  </div>
+  <script>
+    import '../scripts/errata.ts';
+  </script>
+</Base>

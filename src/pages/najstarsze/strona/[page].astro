@@ -1,0 +1,11 @@
+---
+import Catalog from '../../../components/Catalog.astro';
+import { getBooks, PAGE_SIZE } from '../../../lib/site.ts';
+
+export async function getStaticPaths() {
+  const total = Math.ceil((await getBooks()).length / PAGE_SIZE);
+  return Array.from({ length: Math.max(0, total - 1) }, (_, i) => ({ params: { page: String(i + 2) } }));
+}
+---
+
+<Catalog page={Number(Astro.params.page)} order="oldest" />

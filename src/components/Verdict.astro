@@ -1,0 +1,24 @@
+---
+import { verdict } from '../../core/catalog.ts';
+import { FORMS, plural } from '../../core/plural.ts';
+import type { Edition } from '../../core/schema.ts';
+
+interface Props {
+  data: { errors: unknown[]; editions: Edition[] };
+}
+const result = verdict(Astro.props.data);
+---
+
+{
+  result.kind === 'errors' ? (
+    <span class="badge badge--error">
+      <span aria-hidden="true">×</span> {String(result.count).padStart(2, '0')} {plural(result.count, FORMS.blad)}
+    </span>
+  ) : result.kind === 'clean' ? (
+    <span class="badge badge--clean">
+      <span aria-hidden="true">✓</span> Czyste konto
+    </span>
+  ) : (
+    <span class="badge badge--unknown">Brak danych</span>
+  )
+}

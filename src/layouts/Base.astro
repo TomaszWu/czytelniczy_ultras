@@ -1,0 +1,78 @@
+---
+import '@fontsource/literata/latin-400.css';
+import '@fontsource/literata/latin-ext-400.css';
+import '@fontsource/literata/latin-400-italic.css';
+import '@fontsource/literata/latin-ext-400-italic.css';
+import '@fontsource/literata/latin-700.css';
+import '@fontsource/literata/latin-ext-700.css';
+import '@fontsource/literata/latin-700-italic.css';
+import '@fontsource/literata/latin-ext-700-italic.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-ext-400.css';
+import '@fontsource/ibm-plex-mono/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-ext-600.css';
+import '@fontsource/tiny5/latin-400.css';
+import '@fontsource/tiny5/latin-ext-400.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { absolute, getSettings, href, isPreview } from '../lib/site.ts';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  section?: 'lektury' | 'errata' | 'o-ultrasie' | 'szukaj' | null;
+  header?: 'home' | 'compact';
+  noindex?: boolean;
+}
+
+const settings = getSettings();
+const {
+  title,
+  description = settings.description,
+  image = href('og/default.jpg'),
+  type = 'website',
+  section = null,
+  header = 'compact',
+  noindex = false,
+} = Astro.props;
+const fullTitle = title ? `${title} — ${settings.siteName}` : settings.siteName;
+const canonical = absolute(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#101C20" />
+    {noindex || isPreview ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content={settings.siteName} />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title ?? settings.siteName} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={absolute(image, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" sizes="32x32" href={href('favicon-32.png')} />
+    <link rel="icon" type="image/png" sizes="64x64" href={href('favicon.png')} />
+    <link rel="alternate" type="application/rss+xml" title={settings.siteName} href={href('rss.xml')} />
+    <link rel="sitemap" href={href('sitemap-index.xml')} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#tresc">Przejdź do treści</a>
+    <Header variant={header} section={section} />
+    <main id="tresc" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

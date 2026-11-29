@@ -1,0 +1,12 @@
+---
+import ErrataView from '../../../components/ErrataView.astro';
+import { errata } from '../../../../core/catalog.ts';
+import { ERRATA_PAGE_SIZE, getBooks, getCategories } from '../../../lib/site.ts';
+
+export async function getStaticPaths() {
+  const total = Math.ceil(errata(await getBooks(), getCategories()).length / ERRATA_PAGE_SIZE);
+  return Array.from({ length: Math.max(0, total - 1) }, (_, i) => ({ params: { page: String(i + 2) } }));
+}
+---
+
+<ErrataView page={Number(Astro.params.page)} />

@@ -1,0 +1,46 @@
+---
+import { pageList } from '../lib/pagination.ts';
+
+interface Props {
+  current: number;
+  total: number;
+  urlFor: (page: number) => string;
+  id?: string;
+}
+const { current, total, urlFor, id } = Astro.props;
+const label = (n: number) => String(n).padStart(2, '0');
+---
+
+{
+  total > 1 && (
+    <nav class="pagination" aria-label="Paginacja" id={id}>
+      <ul>
+        <li>
+          {current > 1 ? (
+            <a class="pagination__arrow" href={urlFor(current - 1)} rel="prev" aria-label="Poprzednia strona">◀</a>
+          ) : (
+            <span class="pagination__arrow pagination__off" aria-hidden="true">◀</span>
+          )}
+        </li>
+        {pageList(current, total).map((page) => (
+          <li>
+            {page === null ? (
+              <span class="pagination__gap">…</span>
+            ) : (
+              <a href={urlFor(page)} aria-current={page === current ? 'page' : undefined}>
+                <span class="visually-hidden">Strona </span>{label(page)}
+              </a>
+            )}
+          </li>
+        ))}
+        <li>
+          {current < total ? (
+            <a class="pagination__arrow" href={urlFor(current + 1)} rel="next" aria-label="Następna strona">▶</a>
+          ) : (
+            <span class="pagination__arrow pagination__off" aria-hidden="true">▶</span>
+          )}
+        </li>
+      </ul>
+    </nav>
+  )
+}

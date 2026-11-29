@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import { stats } from '../../core/catalog.ts';
+import { count, FORMS } from '../../core/plural.ts';
+import { bookHref, getBooks, href } from '../lib/site.ts';
+
+const books = await getBooks();
+const years = new Map<string, typeof books>();
+for (const book of books) {
+  const year = book.data.publishedAt?.slice(0, 4) ?? 'Bez daty';
+  years.set(year, [...(years.get(year) ?? []), book]);
+}
+const totals = stats(books);
+const tables = [
+  { title: 'Według autorów', head: 'Autor', rows: totals.byAuthor },
+  { title: 'Według wydawnictw', head: 'Wydawnictwo', rows: totals.byPublisher },
+];
+---
+
+<Base title="Archiwum" section="lektury">
+  <div class="wrap page">
+    <nav class="crumbs" aria-label="Okruszki"><a href={href()}>Lektury</a> <span aria-hidden="true">›</span> <span>Archiwum</span></nav>
+    <h1 class="page__title">Archiwum</h1>
+    <p class="page__lead">{count(books.length, FORMS.lektura)} w porządku chronologicznym.</p>
+    {
+      [...years].map(([year, list]) => (
+        <section class="archive">
+          <h2>{year}</h2>
+          <ul>
+            {list.map((book) => (
+              <li>
+                <a href={bookHref(book.slug)}>
+                  <span class="archive__title">{book.data.title}</span>
+                  <span class="archive__author">{book.data.authors.join(', ')}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+    {
+      books.length > 0 &&
+        tables.map((table) => (
+          <details class="archive-stats">
+            <summary>{table.title}</summary>
+            <table>
+              <thead>
+                <tr><th scope="col">{table.head}</th><th scope="col">Lektury</th><th scope="col">Błędy</th></tr>
+              </thead>
+              <tbody>
+                {table.rows.map((row) => (
+                  <tr><th scope="row">{row.name}</th><td>{row.books}</td><td>{row.errors}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        ))
+    }
+  </div>
+</Base>

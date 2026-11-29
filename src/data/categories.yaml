@@ -1,0 +1,20 @@
+- id: literowka
+  label: Literówka
+- id: interpunkcja
+  label: Interpunkcja
+- id: ortografia
+  label: Ortografia
+- id: blad-jezykowy
+  label: Błąd językowy
+- id: redakcja
+  label: Redakcja
+- id: korekta
+  label: Korekta
+- id: przeklad
+  label: Przekład
+- id: sklad
+  label: Skład
+- id: wydanie
+  label: Jakość wydania
+- id: inne
+  label: Inne

@@ -1,0 +1,30 @@
+# Zależności i wyniki budowania
+node_modules
+dist/
+.astro/
+.cache/
+
+# PRYWATNE — szkice, archiwum, kosz, oryginały zdjęć, import
+content-private/
+
+# Treści demonstracyjne (generowane lokalnie)
+demo/
+
+# Surowe eksporty Instagrama i archiwa — nigdy w repozytorium
+*.zip
+instagram-*/
+*instagram-export*/
+your_instagram_activity/
+
+# Materiały referencyjne z pakietu wizualnego (zawierają kadr TV i zrzuty — nie publikować)
+czytelniczy-ultras-visual/references/
+
+# Sekrety
+.env
+.env.*
+!.env.example
+
+# Testy i system
+test-results/
+screenshots/
+.DS_Store

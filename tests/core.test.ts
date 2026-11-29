@@ -1,0 +1,175 @@
+import { existsSync } from 'node:fs';
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { Marked } from 'marked';
+import sharp from 'sharp';
+import { describe, expect, it } from 'vitest';
+import { errata, stats, verdict } from '../core/catalog.ts';
+import { parseDocument, serializeDocument } from '../core/frontmatter.ts';
+import { hasPrivateMetadata, processImage } from '../core/images.ts';
+import { isValidIsbn } from '../core/isbn.ts';
+import { parseMarc } from '../core/isbn-lookup.ts';
+import { inside } from '../core/paths.ts';
+import { count, FORMS, plural } from '../core/plural.ts';
+import { storedBookSchema } from '../core/schema.ts';
+import { slugify } from '../core/slug.ts';
+import { ConflictError } from '../core/store.ts';
+import { publicationIssues, validateSite } from '../core/validate.ts';
+import { filterErrata } from '../src/lib/errata-filter.ts';
+import { pageList } from '../src/lib/pagination.ts';
+import { photo, tempStore } from './fixtures.ts';
+
+describe('polszczyzna', () => {
+  it('odmienia liczebniki', () => {
+    const got = [0, 1, 2, 4, 5, 12, 14, 21, 22, 25, 101, 104, 112].map((n) => plural(n, FORMS.blad));
+    expect(got).toEqual(['błędów', 'błąd', 'błędy', 'błędy', 'błędów', 'błędów', 'błędów', 'błędów', 'błędy', 'błędów', 'błędów', 'błędy', 'błędów']);
+    expect(count(3, FORMS.wydawnictwo)).toBe('3 wydawnictwa');
+  });
+  it('tworzy adresy z polskich i obcych znaków', () => {
+    expect(slugify('Zażółć GĘŚLĄ jaźń — Łódź!')).toBe('zazolc-gesla-jazn-lodz');
+    expect(slugify('Szatańskie tango')).toBe('szatanskie-tango');
+    expect(slugify('Linda Boström Knausgård')).toBe('linda-bostrom-knausgard');
+    expect(slugify('???')).toBe('');
+  });
+});
+
+describe('drobne funkcje', () => {
+  it('sprawdza ISBN', () => {
+    expect(isValidIsbn('978-83-08-06411-5')).toBe(true);
+    expect(isValidIsbn('9788308064116')).toBe(false);
+  });
+  it('numeruje strony z wielokropkami', () => {
+    expect(pageList(1, 8)).toEqual([1, 2, 3, 4, null, 8]);
+    expect(pageList(5, 10)).toEqual([1, null, 4, 5, 6, null, 10]);
+    expect(pageList(1, 1)).toEqual([1]);
+  });
+  it('czyta rekord MARC z Biblioteki Narodowej', () => {
+    const result = parseMarc([
+      { '100': { subfields: [{ a: 'Kowalska, Anna' }, { d: '(1970- )' }] } },
+      { '245': { subfields: [{ a: 'Tytuł :' }, { b: 'podtytuł /' }] } },
+      { '260': { subfields: [{ a: 'Kraków :' }, { b: 'Wydawnictwo Testowe,' }, { c: 'cop. 2018.' }] } },
+      { '300': { subfields: [{ a: '382, [2] s. ;' }] } },
+      { '700': { subfields: [{ a: 'Nowak, Jan' }, { e: 'Tłumaczenie' }] } },
+      { '700': { subfields: [{ a: 'Lektor, Ewa' }, { e: 'Lektor' }] } },
+    ]);
+    expect(result).toMatchObject({ title: 'Tytuł: podtytuł', authors: ['Anna Kowalska'], translators: ['Jan Nowak'], publisher: 'Wydawnictwo Testowe', year: 2018, pages: 382 });
+  });
+  it('nie pozwala wyjść poza katalog', () => {
+    expect(() => inside('/a/b', '../c')).toThrow();
+    expect(() => inside('/a/b', '/etc/passwd')).toThrow();
+    expect(() => inside('/a/b', '..')).toThrow();
+    expect(inside('/a/b', 'c.webp')).toBe(path.resolve('/a/b/c.webp'));
+  });
+  it('filtruje całą erratę, nie tylko stronę', () => {
+    const items = Array.from({ length: 60 }, (_, i) => ({ title: `T${i}`, authors: [i % 2 ? 'A' : 'B'], publisher: 'W', category: i > 50 ? 'Skład' : 'Inne', date: '' }));
+    const query = { typ: '', wydawnictwo: '', autor: '', ksiazka: '', sort: 'najnowsze' };
+    expect(filterErrata([...items], { ...query, typ: 'Skład' })).toHaveLength(9);
+    expect(filterErrata([...items], { ...query, autor: 'A' })).toHaveLength(30);
+    expect(filterErrata([...items], { ...query, sort: 'najstarsze' })[0]!.title).toBe('T59');
+  });
+});
+
+describe('treść', () => {
+  it('zachowuje recenzję co do znaku', () => {
+    const body = '„Cytat” -- i... trzy kropki\n\n- [link](https://example.com)\n\n---\n\ntytuł: nie jest nagłówkiem\n';
+    const data = { id: 'b_1', title: 'Tytuł: z dwukropkiem', publishedAt: '2026-01-02', editions: [{ id: 'w1', isbn: '9788308064115' }] };
+    const parsed = parseDocument(serializeDocument(data, body));
+    expect(parsed.body).toBe(body);
+    const book = storedBookSchema.parse(parsed.data);
+    expect(book.publishedAt).toBe('2026-01-02');
+    expect(book.editions[0]!.isbn).toBe('9788308064115');
+    expect(new Marked().parse(parsed.body)).toContain('„Cytat” -- i... trzy kropki');
+  });
+  it('odrzuca złe daty i niebezpieczne nazwy plików', () => {
+    expect(() => storedBookSchema.parse({ id: 'b', publishedAt: '2026-02-31' })).toThrow();
+    expect(() => storedBookSchema.parse({ id: 'b', photos: [{ file: '../x.webp' }] })).toThrow();
+    expect(() => storedBookSchema.parse({ id: 'b', photos: [{ file: './a/b.webp' }] })).toThrow();
+  });
+  it('wymaga tylko pól podstawowych; opcjonalne nie blokują', () => {
+    const book = storedBookSchema.parse({ id: 'b', title: 'T', authors: ['A'], photos: [{ file: './a.webp', alt: 'x' }], editions: [{ id: 'w1' }] });
+    expect(publicationIssues(book, 'tekst', []).filter((i) => i.level === 'error')).toEqual([]);
+    const bad = storedBookSchema.parse({ id: 'b', editions: [{ id: 'w1', errataStatus: 'clean' }], errors: [{ id: 'e', edition: 'w2' }, { id: 'f', edition: 'w1', wrong: 'x' }] });
+    const messages = publicationIssues(bad, '', []).map((i) => i.message).join(' ');
+    for (const part of ['tytułu', 'autora', 'fotografii', 'nieistniejące wydanie', 'czyste konto']) expect(messages).toContain(part);
+  });
+  it('nie uznaje braku błędów za czyste konto', () => {
+    const edition = { id: 'w1', translators: [], errataStatus: 'unknown' as const };
+    expect(verdict({ errors: [], editions: [edition] }).kind).toBe('unknown');
+    expect(verdict({ errors: [], editions: [{ ...edition, errataStatus: 'clean' }] }).kind).toBe('clean');
+    expect(verdict({ errors: [1], editions: [edition] })).toEqual({ kind: 'errors', count: 1 });
+  });
+  it('liczy statystyki i erratę z rekordów', () => {
+    const make = (slug: string, publisher: string, n: number, date: string) => ({
+      slug,
+      data: storedBookSchema.parse({ id: slug, title: slug, authors: ['A'], publishedAt: date, editions: [{ id: 'w1', publisher }], errors: Array.from({ length: n }, (_, i) => ({ id: `e${i}`, edition: 'w1', wrong: 'x', category: 'k' })) }),
+    });
+    const items = [make('stara', 'Czarne', 2, '2025-01-01'), make('nowa', 'czarne', 1, '2026-01-01')];
+    expect(stats(items)).toMatchObject({ books: 2, errors: 3, publishers: 1 });
+    expect(errata(items, [{ id: 'k', label: 'Kat' }]).map((e) => [e.slug, e.categoryLabel])).toEqual([['nowa', 'Kat'], ['stara', 'Kat'], ['stara', 'Kat']]);
+  });
+});
+
+describe('zdjęcia', () => {
+  it('usuwa EXIF z GPS, zmniejsza i zapisuje WebP bez przycinania', async () => {
+    const input = await photo(1, 4000, 3000, true);
+    expect(await hasPrivateMetadata(input)).toBe(true);
+    const result = await processImage(input, 'cover');
+    expect(await hasPrivateMetadata(result.data)).toBe(false);
+    expect(result).toMatchObject({ width: 2400, height: 1800 });
+    expect((await sharp(result.data).metadata()).format).toBe('webp');
+    expect(result.filename).toMatch(/^foto-[0-9a-f]{12}\.webp$/);
+  });
+  it('odrzuca pliki, które nie są zdjęciami', async () => {
+    await expect(processImage(Buffer.from('<svg onload="alert(1)"></svg>'), 'cover')).rejects.toThrow();
+    await expect(processImage(Buffer.from('MZ program udający zdjęcie'), 'error')).rejects.toThrow();
+  });
+});
+
+describe('magazyn wpisów', () => {
+  it('prowadzi wpis przez szkic, publikację, kosz i przywrócenie', async () => {
+    const { store, ws } = await tempStore();
+    let entry = await store.create();
+    expect(entry.slug).toMatch(/^szkic-/);
+    const image = await store.addPhoto(entry.slug, await photo(2, 800, 1000, true), 'cover');
+    await store.addPhoto(entry.slug, await photo(3), 'cover'); // wgrane, ale nieużyte
+    await expect(store.save(entry.slug, entry.data, 'x', 'zła-rewizja')).rejects.toThrow(ConflictError);
+    entry = await store.save(entry.slug, { ...entry.data, title: 'Łąka', authors: ['A'], photos: [{ file: image.file, alt: 'a', fit: 'auto' }] }, 'Recenzja', entry.revision);
+
+    const published = await store.setStatus(entry.slug, 'published');
+    expect(published).toMatchObject({ slug: 'laka', status: 'published' });
+    expect(published.data.publishedAt).toMatch(/^\d{4}-\d\d-\d\d$/);
+    expect((await readdir(published.dir)).sort()).toEqual([image.file.slice(2), 'index.md'].sort());
+    // Oryginał zostaje tylko w katalogu prywatnym.
+    expect((await readdir(path.join(ws.dirs.originals, 'laka'))).length).toBe(2);
+    expect((await validateSite(store)).filter((i) => i.level === 'error')).toEqual([]);
+
+    // Zmiana tytułu nie zmienia adresu.
+    await store.save('laka', { ...published.data, title: 'Zupełnie inny tytuł' }, 'Recenzja', published.revision);
+    const draft = await store.setStatus('laka', 'draft');
+    expect(draft.slug).toBe('laka');
+    await expect(store.renameSlug('laka', 'nowy')).rejects.toThrow(/stały/);
+
+    await store.remove('laka');
+    expect(existsSync(path.join(ws.dirs.draft, 'laka'))).toBe(false);
+    const [item] = await store.listTrash();
+    expect((await store.restore(item!.name)).status).toBe('draft');
+    await expect(store.get('../x')).rejects.toThrow();
+  });
+
+  it('wykrywa brakujące pliki i duplikaty adresów zdjęć', async () => {
+    const { store, ws } = await tempStore();
+    const make = async (title: string) => {
+      const e = await store.create({ title, authors: ['A'] }, 'r');
+      const image = await store.addPhoto(e.slug, await photo(5), 'cover');
+      await store.save(e.slug, { ...e.data, photos: [{ file: image.file, alt: 'a', fit: 'auto' }] }, 'r');
+      return (await store.setStatus(e.slug, 'published'));
+    };
+    await make('Jeden');
+    const second = await make('Dwa');
+    expect((await validateSite(store)).some((i) => i.message.includes('duplikat'))).toBe(true);
+    await readFile(path.join(ws.dirs.published, 'dwa/index.md'), 'utf8');
+    const { unlink } = await import('node:fs/promises');
+    await unlink(path.join(second.dir, second.data.photos[0]!.file));
+    expect((await validateSite(store)).some((i) => i.level === 'error' && i.message.includes('Brakuje pliku'))).toBe(true);
+  });
+});

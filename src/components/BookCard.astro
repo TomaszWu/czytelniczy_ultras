@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import Verdict from './Verdict.astro';
+import { bookHref, type SiteBook } from '../lib/site.ts';
+
+interface Props {
+  book: SiteBook;
+  eager?: boolean;
+}
+const { book, eager = false } = Astro.props;
+const photo = book.data.photos[0];
+// „auto”: przycinamy tylko wtedy, gdy zdjęcie ma niemal dokładnie 3:4 — inaczej pokazujemy całość.
+const nearPortrait = photo && Math.abs(photo.file.width / photo.file.height - 0.75) < 0.02;
+const fit = photo?.fit === 'auto' ? (nearPortrait ? 'cover' : 'contain') : photo?.fit;
+---
+
+<article class="card">
+  <a class="card__link" href={bookHref(book.slug)}>
+    <div class:list={['card__photo', `card__photo--${fit}`]}>
+      {
+        photo ? (
+          <Image
+            src={photo.file}
+            alt={photo.alt || `Fotografia książki „${book.data.title}”`}
+            widths={[200, 300, 450, 600]}
+            sizes="(min-width: 1100px) 295px, (min-width: 760px) 31vw, (min-width: 340px) 46vw, 92vw"
+            loading={eager ? 'eager' : 'lazy'}
+          />
+        ) : (
+          <span>Brak fotografii</span>
+        )
+      }
+    </div>
+    <p class="card__author">{book.data.authors.join(', ')}</p>
+    <h2 class="card__title">{book.data.title || 'Bez tytułu'}</h2>
+    <Verdict data={book.data} />
+    {book.isDraft && <span class="badge badge--draft">Szkic</span>}
+  </a>
+</article>
