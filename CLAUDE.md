@@ -21,6 +21,7 @@ Język interfejsu, treści i dokumentacji dla autora: **polski**.
 - `editor/server/app.ts` — API panelu: tylko `127.0.0.1`, kontrola `Host`/`Origin`, token w nagłówku (CSRF) i ciasteczku (media), ścieżki przez `inside()`, kolejka zapisów. Klient (`editor/client`, Preact) budowany esbuildem w pamięci przy starcie.
 - Podgląd w panelu = prawdziwy `astro dev` (port 4401) ze szkicami — te same komponenty co strona.
 - `importer/` — czyta tylko `posts_*.json` i wskazane zdjęcia; stan w `content-private/import/state.json` + `sources[]` we wpisach (idempotencja); tworzy wyłącznie szkice z `needsReview`, które blokuje publikację do czasu weryfikacji; nigdy nie modyfikuje wpisów opublikowanych.
+- Dymek na stronie głównej = odtwarzacz nagrania, tylko od 1024 px (poniżej: brak dymku i zero pobrań; próg w `media` w Header.astro i w global.css): `src/components/VideoSpeechBubble.astro` + `src/scripts/video-bubble.ts` (jawne stany idle/preview/playing/paused/static), pliki w `public/media/`, ścieżki w `settings.yaml` (`speechVideo`, `speechPoster`, `speechCaptions`). Opis: `docs/nagranie-w-dymku.md`, test: `npm run test:video`.
 - Wszystkie linki wewnętrzne przez `href()` z `src/lib/site.ts` (GitHub Pages w podkatalogu: `BASE_PATH`, `SITE_URL` ustawiane w workflow).
 
 ## Praca z kodem

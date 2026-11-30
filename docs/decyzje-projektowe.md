@@ -16,10 +16,15 @@ Grafiki (postać, logotyp, stopka, ikony, favicon) pochodzą z pakietu bez zmian
 | Sortowanie, Archiwum | „Archiwum →” bez opisu | lista chronologiczna + statystyki autorów/wydawnictw; przełącznik „od najnowszych / od najstarszych” | Wymagania briefu (sortowanie chronologiczne, statystyki). |
 | Errata na telefonie | nieokreślone | 1 kolumna poniżej 480 px | Czytelność zdjęć tekstu. |
 | Katalog przy 320 px | 2 kolumny | 1 kolumna poniżej 340 px | DESIGN.md §5 dopuszcza 1 kolumnę przy bardzo małej szerokości. |
+| Dymek na stronie głównej | tekst hasła | archiwalne nagranie w dymku: plakat, podgląd bez dźwięku po najechaniu, z dźwiękiem po kliknięciu ([nagranie-w-dymku.md](nagranie-w-dymku.md)) | Prośba autora (2026-11-30). Ramka, zaokrąglenie i ogonek dymku bez zmian; na podstronach nadal tekst. |
+| Dymek na stronie głównej poniżej 1024 px | „na mobile dymek może zniknąć” (tekst znikał poniżej 900 px) | brak dymku poniżej 1024 px; nagłówek jak w makiecie mobilnej, a w zakresie 900–1023 px postać po prawej jak na tablecie | Prośba autora (2026-11-30): nagranie to dodatek dla komputerów, a nagłówek na telefonie ma być zwarty. Nic z nagrania nie jest wtedy pobierane. |
+| Postać przy szerokości 1024–1199 px | 46% od lewej | tuż przy dymku; przy 1024–1079 px szerokość 236 px zamiast 262 px | Film potrzebuje więcej miejsca niż tekst; bez tego ramię postaci zasłaniałoby dymek albo książka nachodziłaby na logotyp. |
 
 ## Do decyzji autora
 
-- **Hasło w dymku** („Książki trzeba czytać. Ale trzeba też myśleć.”) według DESIGN.md jest demonstracyjne, nie jest zweryfikowanym cytatem. Można je zmienić w Ustawieniach.
+- **Prawa do nagrania w dymku.** Nagranie to materiał TVN („Pod napięciem”). DESIGN.md §9 zaleca link do materiału zamiast publikacji kadru bez potwierdzenia uprawnień. Plik `public/media/ultras-original.mp4` jest na razie tylko lokalnie; przy najbliższej publikacji trafi do publicznego repozytorium i na stronę.
+- **Plakat nagrania** to kadr z 0,9 s filmu, odpowiadający zrzutowi z pakietu wizualnego. Własny zrzut możesz podmienić w `public/media/ultras-poster.webp`.
+- **Hasło w dymku** („Książki trzeba czytać. Ale trzeba też myśleć.”) według DESIGN.md jest demonstracyjne, nie jest zweryfikowanym cytatem. Widać je teraz na podstronach. Można je zmienić w Ustawieniach.
 - **Tekst „O Ultrasie”** to wersja robocza z makiety. Wymaga Twojej akceptacji (Ustawienia → „Tekst sprawdzony”).
 - **„EST. 2026”** pochodzi z mockupu. Można to zmienić w Ustawieniach.
 - **Logo na dresie postaci** jest częścią oryginalnej grafiki i zostało zachowane bez zmian.

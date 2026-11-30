@@ -264,6 +264,295 @@ main:focus {
   display: none;
 }
 
+/* ---------- Dymek z nagraniem (VideoSpeechBubble.astro) ---------- */
+
+/* Ramka i ogonek jak w tekstowym dymku; całe wnętrze wypełnia film w oryginalnych proporcjach. */
+.vbubble {
+  --vb-tail-top: 52px;
+  position: relative;
+  border: 3px solid var(--paper);
+  border-radius: 10px;
+  background: var(--night);
+}
+
+.vbubble::before {
+  content: '';
+  position: absolute;
+  top: var(--vb-tail-top);
+  left: -11px;
+  width: 16px;
+  height: 16px;
+  border-left: 3px solid var(--paper);
+  border-bottom: 3px solid var(--paper);
+  background: var(--night);
+  transform: rotate(45deg);
+}
+
+.vbubble__screen {
+  position: relative;
+  z-index: 1; /* nad tłem ogonka, które przerywa ramkę */
+  aspect-ratio: var(--vb-ratio, 4 / 3);
+  overflow: hidden;
+  border-radius: 7px;
+  background: #000;
+}
+
+.vbubble__video,
+.vbubble__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.vbubble__poster {
+  pointer-events: none;
+}
+
+.vbubble[data-frame] .vbubble__poster {
+  visibility: hidden;
+}
+
+.vbubble:is([data-state='playing'], [data-state='paused']) .vbubble__video {
+  cursor: pointer;
+}
+
+/* Bez JavaScriptu i przy niedostępnym filmie zostaje sam plakat — żadnych martwych przycisków. */
+.vbubble__start,
+.vbubble__controls,
+.vbubble__progress {
+  display: none;
+}
+
+.vbubble__start {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.vbubble[data-ready]:is([data-state='idle'], [data-state='preview']) .vbubble__start {
+  display: block;
+}
+
+.vbubble__start:focus-visible {
+  outline: 3px solid var(--crt-green);
+  outline-offset: -6px;
+}
+
+.vbubble__badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding-left: 3px;
+  border: 2px solid var(--paper);
+  background: rgb(13 24 30 / 0.82);
+  box-shadow: 3px 3px 0 rgb(0 0 0 / 0.45);
+  transform: translate(-50%, -50%);
+}
+
+.vbubble__start:is(:hover, :focus-visible) .vbubble__badge {
+  border-color: var(--crt-green);
+  color: var(--crt-green);
+}
+
+.vbubble__hint {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px 3px 6px;
+  background: rgb(13 24 30 / 0.85);
+  font: 400 11px/1.2 var(--font-pixel);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.vbubble[data-state='preview'] .vbubble__badge {
+  display: none;
+}
+
+.vbubble[data-state='preview'] .vbubble__hint {
+  display: flex;
+}
+
+.vbubble__progress {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  height: 3px;
+  background: var(--crt-green);
+  transform: scaleX(var(--vb-progress, 0));
+  transform-origin: left;
+}
+
+/* Wczytywanie po kliknięciu (wolne łącze): migający pasek. */
+.vbubble[data-loading]:not([data-frame]) .vbubble__progress {
+  transform: none;
+  animation: vb-blink 0.8s steps(2) infinite;
+}
+
+@keyframes vb-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.vbubble__controls {
+  position: absolute;
+  inset: auto 0 3px;
+  z-index: 3;
+  gap: 4px;
+  padding: 20px 6px 5px;
+  background: linear-gradient(rgb(13 24 30 / 0), rgb(13 24 30 / 0.7));
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.vbubble__controls > * {
+  pointer-events: auto;
+}
+
+.vbubble:is([data-state='playing'], [data-state='paused']) :is(.vbubble__controls, .vbubble__progress) {
+  display: flex;
+}
+
+/* Myszą: podczas odtwarzania przyciski chowają się, gdy kursor opuści dymek. */
+@media (hover: hover) and (pointer: fine) {
+  .vbubble[data-state='playing']:not(:hover, :has(:focus-visible)) .vbubble__controls {
+    opacity: 0;
+  }
+}
+
+.vbubble__btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: rgb(13 24 30 / 0.85);
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.vbubble__btn:hover {
+  color: var(--crt-green);
+}
+
+.vbubble__btn:focus-visible {
+  outline: 2px solid var(--crt-green);
+  outline-offset: -2px;
+}
+
+.vbubble__btn--end {
+  margin-left: auto;
+}
+
+.vbubble__btn--text {
+  font: 400 14px/1 var(--font-pixel);
+  letter-spacing: 0.06em;
+}
+
+.vbubble__btn--text[aria-pressed='false'] {
+  color: var(--line);
+  text-decoration: line-through;
+}
+
+@media (pointer: coarse) {
+  .vbubble__btn {
+    width: 40px;
+    height: 36px;
+  }
+}
+
+.vbubble__icon--play,
+.vbubble__icon--muted,
+.vbubble__icon--exit,
+.vbubble[data-state='paused'] .vbubble__icon--pause,
+.vbubble[data-muted] .vbubble__icon--sound,
+.vbubble[data-fullscreen] .vbubble__icon--enter {
+  display: none;
+}
+
+.vbubble[data-state='paused'] .vbubble__icon--play,
+.vbubble[data-muted] .vbubble__icon--muted,
+.vbubble[data-fullscreen] .vbubble__icon--exit {
+  display: block;
+}
+
+.vbubble__screen:fullscreen {
+  border-radius: 0;
+}
+
+.vbubble__screen:fullscreen .vbubble__btn {
+  width: 48px;
+  height: 44px;
+}
+
+/* Położenie w nagłówku strony głównej. Szerokość dobrana tak, by dymek nie zachodził na ramię postaci. */
+.masthead__video {
+  position: absolute;
+  top: 74px;
+  right: 0;
+  width: clamp(240px, 51.2% - 330px, 290px);
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .masthead:has(.masthead__video) .masthead__inner {
+    --vb-width: clamp(240px, 24vw, 260px);
+  }
+
+  .masthead__video {
+    --vb-tail-top: 34px;
+    width: var(--vb-width);
+  }
+
+  /* Postać stoi tuż przy dymku, żeby zmieścić film obok niej. */
+  .masthead:has(.masthead__video) .masthead__mascot {
+    left: auto;
+    right: calc(var(--vb-width) + 6px);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1079px) {
+  /* Między logotypem a dymkiem jest tu najciaśniej. */
+  .masthead:has(.masthead__video) .masthead__mascot {
+    width: 236px;
+  }
+}
+
+/*
+ * Nagranie w dymku to dodatek tylko dla dużych ekranów (próg zgodny z `media` w Header.astro).
+ * Poniżej 1024 px nagłówek strony głównej jest bez dymku, jak w makiecie mobilnej: logo po lewej, postać po prawej.
+ * Plakat, film i moduł odtwarzacza nie są wtedy pobierane.
+ */
+@media (max-width: 1023px) {
+  .masthead__video {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1023px) {
+  .masthead:has(.masthead__video) .masthead__mascot {
+    left: auto;
+    right: 4%;
+  }
+}
+
 .mainnav {
   position: relative;
   z-index: 2;

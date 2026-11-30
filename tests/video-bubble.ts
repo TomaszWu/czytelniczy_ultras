@@ -1,0 +1,305 @@
+/**
+ * npm run test:video — dymek z nagraniem na stronie głównej w prawdziwej przeglądarce (Google Chrome):
+ * od 1024 px pełne działanie, poniżej brak dymku i brak pobierania czegokolwiek związanego z nagraniem.
+ * Domyślnie sprawdza zbudowaną stronę (najpierw `npm run build`); można podać adres działającego serwera:
+ *   npm run test:video -- http://localhost:4321/
+ */
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { chromium, type BrowserContext, type Page } from 'playwright';
+
+const port = 4331;
+const base = process.argv[2] ?? `http://localhost:${port}/`;
+const server = process.argv[2]
+  ? undefined
+  : spawn('node_modules/.bin/astro', ['preview', '--port', String(port), '--ignore-lock'], { stdio: 'ignore' });
+
+const BUBBLE = '[data-vbubble]';
+const step = (name: string) => console.log(`✓ ${name}`);
+
+type Snapshot = {
+  state: string;
+  src: string | null;
+  paused: boolean;
+  muted: boolean;
+  time: number;
+  posterVisible: boolean;
+  startVisible: boolean;
+  badgeVisible: boolean;
+  hintVisible: boolean;
+  controlsVisible: boolean;
+  controlsInert: boolean;
+};
+
+const snapshot = (page: Page) =>
+  page.evaluate((selector): Snapshot => {
+    const root = document.querySelector<HTMLElement>(selector)!;
+    const video = root.querySelector('video')!;
+    const shown = (el: Element | null) => {
+      if (!el) return false;
+      const style = getComputedStyle(el);
+      return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0' && el.getClientRects().length > 0;
+    };
+    const controls = root.querySelector<HTMLElement>('.vbubble__controls')!;
+    return {
+      state: root.dataset.state!,
+      src: video.getAttribute('src'),
+      paused: video.paused,
+      muted: video.muted,
+      time: video.currentTime,
+      posterVisible: shown(root.querySelector('.vbubble__poster')),
+      startVisible: shown(root.querySelector('.vbubble__start')),
+      badgeVisible: shown(root.querySelector('.vbubble__badge')),
+      hintVisible: shown(root.querySelector('.vbubble__hint')),
+      controlsVisible: shown(controls),
+      controlsInert: controls.inert,
+    };
+  }, BUBBLE);
+
+async function until(page: Page, check: (s: Snapshot) => boolean, label: string, timeout = 10_000) {
+  const end = Date.now() + timeout;
+  let last: Snapshot | undefined;
+  while (Date.now() < end) {
+    last = await snapshot(page);
+    if (check(last)) return last;
+    await page.waitForTimeout(50);
+  }
+  throw new Error(`Przekroczono czas: ${label}\n${JSON.stringify(last)}`);
+}
+
+async function open(context: BrowserContext, ready = true) {
+  const page = await context.newPage();
+  // tsx (esbuild keepNames) opakowuje funkcje w __name — w przeglądarce trzeba go podstawić.
+  await page.addInitScript('window.__name = (fn) => fn');
+  const errors: string[] = [];
+  const media: string[] = [];
+  /** Wszystko, co dotyczy nagrania: film, plakat, napisy, moduł odtwarzacza. */
+  const related: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('request', (r) => {
+    const url = r.url();
+    if (url.endsWith('.mp4')) media.push(url);
+    if (/\/media\/|video-bubble/.test(url)) related.push(url);
+  });
+  await page.goto(base, { waitUntil: 'networkidle' });
+  if (ready) await page.locator(`${BUBBLE}[data-ready]`).waitFor();
+  return { page, errors, media, related };
+}
+
+const DESKTOP = 1024;
+
+/** Środek dymku i punkt daleko poza nim. */
+async function points(page: Page) {
+  const box = (await page.locator(BUBBLE).boundingBox())!;
+  return { inside: { x: box.x + box.width / 2, y: box.y + box.height / 2 }, outside: { x: 5, y: box.y + box.height + 200 } };
+}
+
+let browser;
+try {
+  for (let i = 0; i < 80; i++) {
+    if (await fetch(base).then((r) => r.ok, () => false)) break;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  browser = await chromium.launch({ channel: 'chrome' });
+
+  // ---------- Desktop (mysz) ----------
+  const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const { page, errors, media } = await open(desktop);
+  const { inside, outside } = await points(page);
+
+  let s = await snapshot(page);
+  assert.equal(s.state, 'idle');
+  assert.ok(s.posterVisible && s.badgeVisible && !s.hintVisible && !s.controlsVisible, 'plakat z ikoną, bez przycisków');
+  assert.equal(s.src, null, 'adres filmu dopiero po interakcji');
+  assert.equal(await page.locator(`${BUBBLE} video`).getAttribute('preload'), 'none');
+  assert.equal(await page.locator(`${BUBBLE} video`).getAttribute('playsinline'), '');
+  assert.equal(media.length, 0, 'film nie jest pobierany przy wczytaniu strony');
+  step('stan początkowy: plakat, ikona, brak pobierania filmu');
+
+  await page.mouse.move(inside.x, inside.y);
+  s = await until(page, (x) => x.state === 'preview' && !x.paused && x.time > 0.3, 'podgląd po najechaniu');
+  assert.ok(s.muted, 'podgląd bez dźwięku');
+  assert.ok(!s.posterVisible && !s.badgeVisible && s.hintVisible, 'film zamiast plakatu, podpowiedź o dźwięku');
+  assert.ok(media.length > 0);
+  step('najechanie: podgląd bez dźwięku od początku, podpowiedź „kliknij”');
+
+  await page.mouse.move(outside.x, outside.y);
+  s = await until(page, (x) => x.state === 'idle', 'powrót po zjechaniu');
+  assert.ok(s.paused && s.time === 0 && s.posterVisible && s.badgeVisible, 'pauza, początek, plakat');
+  step('zjechanie: pauza, przewinięcie na początek, plakat');
+
+  for (let i = 0; i < 12; i++) {
+    await page.mouse.move(inside.x, inside.y);
+    await page.mouse.move(outside.x, outside.y);
+  }
+  await page.waitForTimeout(400);
+  s = await snapshot(page);
+  assert.ok(s.state === 'idle' && s.paused && s.posterVisible, `szybkie najeżdżanie kończy się plakatem: ${JSON.stringify(s)}`);
+  await page.mouse.move(inside.x, inside.y);
+  await until(page, (x) => x.state === 'preview' && !x.paused, 'podgląd po serii najechań');
+  step('szybkie najeżdżanie i zjeżdżanie: bez konfliktów');
+
+  await page.waitForTimeout(800);
+  await page.mouse.click(inside.x, inside.y);
+  s = await until(page, (x) => x.state === 'playing' && !x.paused && !x.muted, 'odtwarzanie z dźwiękiem');
+  assert.ok(s.time < 0.6, `kliknięcie zaczyna od początku (${s.time})`);
+  assert.ok(s.controlsVisible && !s.controlsInert && !s.startVisible);
+  step('kliknięcie: od początku, z dźwiękiem, przyciski widoczne');
+
+  await page.mouse.move(outside.x, outside.y);
+  await page.waitForTimeout(700);
+  s = await snapshot(page);
+  assert.ok(s.state === 'playing' && !s.paused && s.time > 0.5, 'gra dalej po zjechaniu myszą');
+  assert.ok(!s.controlsVisible, 'przyciski chowają się, gdy mysz opuści dymek');
+  step('zjechanie podczas odtwarzania: film gra dalej');
+
+  await page.mouse.move(inside.x, inside.y);
+  await page.getByRole('button', { name: 'Wstrzymaj' }).click();
+  s = await until(page, (x) => x.state === 'paused' && x.paused, 'pauza');
+  const pausedAt = s.time;
+  await page.waitForTimeout(300);
+  await page.getByRole('button', { name: 'Wznów' }).click();
+  s = await until(page, (x) => x.state === 'playing' && !x.paused && x.time > pausedAt, 'wznowienie');
+  assert.ok(s.time >= pausedAt && s.time < pausedAt + 1, 'wznowienie bez cofania na początek');
+  step('pauza i wznowienie bez restartu');
+
+  await page.getByRole('button', { name: 'Wycisz' }).click();
+  s = await until(page, (x) => x.muted, 'wyciszenie');
+  assert.ok(!s.paused);
+  await page.getByRole('button', { name: 'Włącz dźwięk' }).click();
+  await until(page, (x) => !x.muted && !x.paused, 'włączenie dźwięku');
+  step('wyciszanie i włączanie dźwięku');
+
+  await page.locator(`${BUBBLE} video`).click(); // kliknięcie w obraz = pauza
+  await until(page, (x) => x.state === 'paused', 'pauza kliknięciem w obraz');
+  await page.locator(`${BUBBLE} video`).click();
+  await until(page, (x) => x.state === 'playing', 'wznowienie kliknięciem w obraz');
+  step('kliknięcie w obraz: pauza i wznowienie');
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await until(page, (x) => x.state === 'paused' && x.paused, 'pauza po ukryciu karty');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+  });
+  step('ukrycie karty: pauza');
+
+  await page.getByRole('button', { name: 'Wznów' }).click();
+  await page.evaluate((sel) => {
+    const v = document.querySelector<HTMLVideoElement>(`${sel} video`)!;
+    v.currentTime = v.duration - 0.4;
+  }, BUBBLE);
+  s = await until(page, (x) => x.state === 'idle', 'koniec nagrania');
+  assert.ok(s.paused && s.time === 0 && s.posterVisible && s.badgeVisible && !s.controlsVisible, 'po końcu: plakat i ikona');
+  await page.waitForTimeout(600);
+  assert.equal((await snapshot(page)).state, 'idle', 'bez zapętlenia');
+  step('koniec nagrania: plakat, ikona, bez zapętlenia');
+  assert.deepEqual(errors, []);
+  await page.close();
+
+  // ---------- Klawiatura ----------
+  const keys = await open(desktop);
+  await keys.page.locator(`${BUBBLE} .vbubble__start`).focus();
+  assert.ok(await keys.page.locator(`${BUBBLE} .vbubble__start`).evaluate((el) => el.matches(':focus-visible') || document.activeElement === el));
+  await keys.page.keyboard.press('Enter');
+  s = await until(keys.page, (x) => x.state === 'playing' && !x.paused && !x.muted, 'start z klawiatury');
+  assert.equal(await keys.page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Wstrzymaj', 'fokus na „Wstrzymaj”');
+  await keys.page.keyboard.press('Space');
+  await until(keys.page, (x) => x.state === 'paused', 'pauza spacją');
+  await keys.page.keyboard.press('Tab');
+  assert.equal(await keys.page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Wycisz');
+  await keys.page.keyboard.press('Enter');
+  await until(keys.page, (x) => x.muted, 'wyciszenie z klawiatury');
+  const outline = await keys.page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle);
+  assert.notEqual(outline, 'none', 'widoczny fokus');
+  step('klawiatura: start, pauza, wyciszenie, widoczny fokus');
+  await keys.page.close();
+  await desktop.close();
+
+  // ---------- Ograniczony ruch ----------
+  const calm = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const reduced = await open(calm);
+  const p2 = await points(reduced.page);
+  await reduced.page.mouse.move(p2.inside.x, p2.inside.y);
+  await reduced.page.waitForTimeout(800);
+  s = await snapshot(reduced.page);
+  assert.ok(s.state === 'idle' && s.src === null, 'bez automatycznego podglądu');
+  await reduced.page.mouse.click(p2.inside.x, p2.inside.y);
+  await until(reduced.page, (x) => x.state === 'playing' && !x.paused, 'kliknięcie nadal działa');
+  step('prefers-reduced-motion: bez podglądu po najechaniu, kliknięcie działa');
+  await calm.close();
+
+  // ---------- Telefon i tablet: bez dymku i bez pobierania nagrania ----------
+  for (const [width, touch] of [[390, true], [320, true], [768, true], [1023, false]] as const) {
+    const narrow = await browser.newContext({ viewport: { width, height: 844 }, isMobile: touch, hasTouch: touch });
+    const small = await open(narrow, false);
+    const report = await small.page.evaluate((selector) => {
+      const nav = document.querySelector('.mainnav')!.getBoundingClientRect();
+      const bubble = document.querySelector(selector)!;
+      return {
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        hidden: getComputedStyle(bubble).display === 'none' && bubble.getClientRects().length === 0,
+        ready: bubble.hasAttribute('data-ready'),
+        navBottom: Math.round(nav.bottom),
+        mascot: document.querySelector('.masthead__mascot')!.getBoundingClientRect().width > 0,
+      };
+    }, BUBBLE);
+    assert.equal(report.overflow, 0, `${width}px: poziome przewijanie`);
+    assert.ok(report.hidden && !report.ready && report.mascot, `${width}px: dymek ukryty, odtwarzacz nieuruchomiony`);
+    assert.deepEqual(small.related, [], `${width}px: pobrano ${small.related.join(', ')}`);
+    if (width < 760) assert.ok(report.navBottom < 270, `${width}px: nawigacja kończy się na ${report.navBottom}px`);
+    assert.deepEqual(small.errors, []);
+    await narrow.close();
+  }
+  step('telefon i tablet (320–1023 px): bez dymku, bez pobierania filmu, plakatu i modułu, zwarty nagłówek');
+
+  // ---------- Zmiana szerokości okna ----------
+  const resizing = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const wide = await open(resizing);
+  const p4 = await points(wide.page);
+  await wide.page.mouse.click(p4.inside.x, p4.inside.y);
+  await until(wide.page, (x) => x.state === 'playing' && !x.paused && !x.muted, 'odtwarzanie przed zwężeniem');
+  await wide.page.setViewportSize({ width: 800, height: 900 });
+  s = await until(wide.page, (x) => x.state === 'idle', 'zatrzymanie po zwężeniu okna');
+  assert.ok(s.paused && s.src === null, 'film zatrzymany i zwolniony (bez dźwięku w tle)');
+  assert.equal(await wide.page.locator(BUBBLE).isVisible(), false, 'dymek znika z układu');
+  await wide.page.setViewportSize({ width: 1440, height: 900 });
+  await wide.page.mouse.move(5, 800);
+  await wide.page.mouse.move(p4.inside.x, p4.inside.y);
+  await until(wide.page, (x) => x.state === 'preview' && !x.paused, 'podgląd po ponownym poszerzeniu');
+  assert.deepEqual(wide.errors, []);
+  await resizing.close();
+
+  const growing = await browser.newContext({ viewport: { width: 800, height: 900 } });
+  const later = await open(growing, false);
+  assert.deepEqual(later.related, []);
+  await later.page.setViewportSize({ width: DESKTOP, height: 900 });
+  await later.page.locator(`${BUBBLE}[data-ready]`).waitFor();
+  const p5 = await points(later.page);
+  await later.page.mouse.move(p5.inside.x, p5.inside.y);
+  await until(later.page, (x) => x.state === 'preview' && !x.paused, 'podgląd po poszerzeniu do 1024 px');
+  assert.deepEqual(later.errors, []);
+  await growing.close();
+  step('zmiana szerokości: zwężenie zatrzymuje i zwalnia film, poszerzenie włącza dymek');
+
+  // ---------- Brak pliku filmu ----------
+  const broken = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await broken.route('**/*.mp4', (route) => route.fulfill({ status: 404, body: '' }));
+  const missing = await open(broken);
+  const p3 = await points(missing.page);
+  await missing.page.mouse.move(p3.inside.x, p3.inside.y);
+  s = await until(missing.page, (x) => x.state === 'static', 'sam plakat przy braku filmu');
+  assert.ok(s.posterVisible && !s.startVisible && !s.controlsVisible && !s.hintVisible, 'bez martwego odtwarzacza');
+  await missing.page.mouse.click(p3.inside.x, p3.inside.y);
+  assert.equal((await snapshot(missing.page)).state, 'static');
+  assert.deepEqual(missing.errors, []);
+  step('brak pliku filmu: sam plakat, bez błędów na stronie');
+  await broken.close();
+
+  console.log('OK — dymek z nagraniem działa');
+} finally {
+  await browser?.close();
+  server?.kill();
+}

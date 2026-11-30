@@ -1,0 +1,153 @@
+---
+/**
+ * Dymek, który sam jest odtwarzaczem archiwalnego nagrania.
+ *
+ * Plakat → (mysz nad dymkiem) podgląd bez dźwięku od początku → (kliknięcie) odtwarzanie z dźwiękiem od początku.
+ * Logika: src/scripts/video-bubble.ts. Wygląd i położenie: sekcja „Dymek z nagraniem” w global.css.
+ *
+ * Ścieżki są względne wobec katalogu public/ i przechodzą przez href() (GitHub Pages w podkatalogu).
+ * Pliki sprawdzamy przy budowaniu: brak filmu = sam plakat bez przycisków, brak plakatu = treść zastępcza (slot),
+ * brak napisów = bez ścieżki napisów. Adres filmu (i napisów) trafia do <video> dopiero przy pierwszej interakcji.
+ *
+ * `media` ogranicza dymek do ekranów spełniających warunek (w nagłówku: od 1024 px). Poza nim nie pobiera się
+ * plakat (<picture>), film ani nawet moduł odtwarzacza; ukrycie samego dymku należy do CSS miejsca użycia.
+ */
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import sharp from 'sharp';
+import { href, ws } from '../lib/site.ts';
+
+interface Props {
+  /** Film MP4 (H.264 + AAC), np. `media/ultras-original.mp4`. */
+  video: string;
+  /** Plakat (pierwszy widok) w proporcjach filmu, np. `media/ultras-poster.webp`. */
+  poster: string;
+  /** Opcjonalne napisy WebVTT. */
+  captions?: string;
+  /** Opis nagrania dla czytników ekranu. */
+  label?: string;
+  /** Media query, przy którym dymek działa, np. `(min-width: 1024px)`. */
+  media?: string;
+  class?: string;
+}
+
+const {
+  video,
+  poster,
+  captions = '',
+  label = 'Archiwalne nagranie telewizyjne, od którego zaczął się Czytelniczy Ultras',
+  media = 'all',
+  class: className,
+} = Astro.props;
+
+/** Przezroczysty piksel: <img> poza warunkiem `media` niczego nie pobiera. */
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+const publicFile = (file: string) => path.join(ws.root, 'public', file);
+const exists = (file: string) => Boolean(file) && existsSync(publicFile(file));
+const hasPoster = exists(poster);
+const hasVideo = hasPoster && exists(video);
+const hasCaptions = hasVideo && exists(captions);
+const meta = hasPoster ? await sharp(publicFile(poster)).metadata() : undefined;
+const width = meta?.width ?? 4;
+const height = meta?.height ?? 3;
+---
+
+{
+  hasPoster ? (
+    <div
+      class:list={['vbubble', className]}
+      role="group"
+      aria-label={label}
+      data-vbubble
+      data-state={hasVideo ? 'idle' : 'static'}
+      data-media={media}
+      style={`--vb-ratio: ${width} / ${height}`}
+    >
+      <div class="vbubble__screen">
+        {hasVideo && (
+          <video
+            class="vbubble__video"
+            data-src={href(video)}
+            data-captions={hasCaptions ? href(captions) : undefined}
+            preload="none"
+            playsinline
+            disablepictureinpicture
+            tabindex="-1"
+          />
+        )}
+        <picture>
+          <source media={media} srcset={href(poster)} width={width} height={height} />
+          <img class="vbubble__poster" src={BLANK} width={width} height={height} alt={hasVideo ? '' : label} decoding="async" />
+        </picture>
+        {hasVideo && (
+          <>
+            <button type="button" class="vbubble__start" aria-label="Odtwórz nagranie z dźwiękiem">
+              <span class="vbubble__badge" aria-hidden="true">
+                <svg viewBox="0 0 6 9" width="12" height="18" shape-rendering="crispEdges">
+                  <path fill="currentColor" d="M0 0h2v9H0zM2 1h1v7H2zM3 2h1v5H3zM4 3h1v3H4zM5 4h1v1H5z" />
+                </svg>
+              </span>
+              <span class="vbubble__hint" aria-hidden="true">
+                <svg viewBox="0 0 12 9" width="12" height="9" shape-rendering="crispEdges">
+                  <path fill="currentColor" d="M0 3h2v3H0zM2 2h1v5H2zM3 1h1v7H3zM4 0h1v9H4zM7 2h1v1H7zM8 3h1v1H8zM9 4h1v1H9zM10 5h1v1h-1zM11 6h1v1h-1zM11 2h1v1h-1zM10 3h1v1h-1zM8 5h1v1H8zM7 6h1v1H7z" />
+                </svg>
+                Kliknij, aby włączyć dźwięk
+              </span>
+            </button>
+            <span class="vbubble__progress" aria-hidden="true" />
+            <div class="vbubble__controls" inert>
+              <button type="button" class="vbubble__btn" data-action="toggle" aria-label="Wstrzymaj">
+                <svg class="vbubble__icon--pause" viewBox="0 0 6 9" width="12" height="18" shape-rendering="crispEdges" aria-hidden="true">
+                  <path fill="currentColor" d="M0 0h2v9H0zM4 0h2v9H4z" />
+                </svg>
+                <svg class="vbubble__icon--play" viewBox="0 0 6 9" width="12" height="18" shape-rendering="crispEdges" aria-hidden="true">
+                  <path fill="currentColor" d="M0 0h2v9H0zM2 1h1v7H2zM3 2h1v5H3zM4 3h1v3H4zM5 4h1v1H5z" />
+                </svg>
+              </button>
+              <button type="button" class="vbubble__btn" data-action="mute" aria-label="Wycisz">
+                <svg class="vbubble__icon--sound" viewBox="0 0 12 9" width="24" height="18" shape-rendering="crispEdges" aria-hidden="true">
+                  <path fill="currentColor" d="M0 3h2v3H0zM2 2h1v5H2zM3 1h1v7H3zM4 0h1v9H4zM6 3h1v3H6zM8 1h1v1H8zM9 2h1v5H9zM8 7h1v1H8z" />
+                </svg>
+                <svg class="vbubble__icon--muted" viewBox="0 0 12 9" width="24" height="18" shape-rendering="crispEdges" aria-hidden="true">
+                  <path fill="currentColor" d="M0 3h2v3H0zM2 2h1v5H2zM3 1h1v7H3zM4 0h1v9H4zM7 2h1v1H7zM8 3h1v1H8zM9 4h1v1H9zM10 5h1v1h-1zM11 6h1v1h-1zM11 2h1v1h-1zM10 3h1v1h-1zM8 5h1v1H8zM7 6h1v1H7z" />
+                </svg>
+              </button>
+              {hasCaptions && (
+                <button type="button" class="vbubble__btn vbubble__btn--text" data-action="captions" aria-label="Napisy" aria-pressed="true">
+                  <span aria-hidden="true">CC</span>
+                </button>
+              )}
+              <button type="button" class="vbubble__btn vbubble__btn--end" data-action="fullscreen" aria-label="Pełny ekran">
+                <svg class="vbubble__icon--enter" viewBox="0 0 9 9" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true">
+                  <path fill="currentColor" d="M0 0h3v1H0zM0 1h1v2H0zM6 0h3v1H6zM8 1h1v2H8zM0 6h1v2H0zM0 8h3v1H0zM8 6h1v2H8zM6 8h3v1H6z" />
+                </svg>
+                <svg class="vbubble__icon--exit" viewBox="0 0 9 9" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true">
+                  <path fill="currentColor" d="M2 0h1v3H0V2h2zM6 0h1v2h2v1H6zM0 6h3v3H2V7H0zM6 6h3v1H7v2H6z" />
+                </svg>
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  ) : (
+    <slot />
+  )
+}
+
+<script>
+  // Lekki starter: moduł odtwarzacza pobieramy dopiero, gdy ekran spełnia warunek `media` (np. desktop).
+  for (const root of document.querySelectorAll<HTMLElement>('[data-vbubble][data-state="idle"]')) {
+    const query = matchMedia(root.dataset.media || 'all');
+    let started = false;
+    const start = () => {
+      if (started || !query.matches) return;
+      started = true;
+      query.removeEventListener('change', start);
+      void import('../scripts/video-bubble.ts').then(({ attach }) => attach(root, query));
+    };
+    query.addEventListener('change', start);
+    start();
+  }
+</script>

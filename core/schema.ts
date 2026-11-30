@@ -109,11 +109,23 @@ export type Status = 'published' | 'draft' | 'archived';
 export const categorySchema = z.object({ id: z.string().regex(ID_RE), label: z.string().min(1) });
 export type Category = z.infer<typeof categorySchema>;
 
+/** Ścieżka pliku w `public/` (bez adresów zewnętrznych, `..` i ukośnika na początku); pusta = wyłączone. */
+const localPublicPath = z
+  .string()
+  .regex(/^$|^(?!.*\.\.)[A-Za-z0-9_][A-Za-z0-9_./-]*$/, 'Podaj ścieżkę pliku w katalogu public/, np. media/film.mp4');
+
 export const settingsSchema = z.object({
   siteName: z.string().default('Czytelniczy Ultras'),
   kicker: z.string().default('EST. 2026 / NIEZALEŻNA SEKCJA LITERACKA'),
   tagline: z.string().default('DO OSTATNIEJ STRONY.'),
   speech: z.string().default(''),
+  /**
+   * Nagranie w dymku na stronie głównej. Ścieżki względem katalogu `public/`, tylko pliki lokalne.
+   * Brak pliku filmu = sam plakat; brak plakatu = tekst z `speech`; brak napisów = bez napisów.
+   */
+  speechVideo: localPublicPath.default('media/ultras-original.mp4'),
+  speechPoster: localPublicPath.default('media/ultras-poster.webp'),
+  speechCaptions: localPublicPath.default('media/ultras-original.vtt'),
   description: z.string().default(''),
   instagramUrl: z.url({ protocol: /^https?$/ }),
   youtubeUrl: z.url({ protocol: /^https?$/ }),

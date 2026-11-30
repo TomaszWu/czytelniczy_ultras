@@ -54,6 +54,7 @@
     "import:instagram": "tsx scripts/import-instagram.ts",
     "optimize:images": "tsx scripts/optimize-images.ts",
     "screenshots": "tsx scripts/screenshots.ts",
-    "test:e2e": "tsx tests/e2e.ts"
+    "test:e2e": "tsx tests/e2e.ts",
+    "test:video": "tsx tests/video-bubble.ts"
   }
 }
