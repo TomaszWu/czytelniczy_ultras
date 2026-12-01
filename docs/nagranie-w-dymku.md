@@ -1,9 +1,12 @@
-# Nagranie w dymku (strona główna)
+# Nagranie w dymku (nagłówek strony)
 
-Na stronie głównej, na ekranach **od 1024 px**, dymek obok Ultrasa jest odtwarzaczem archiwalnego nagrania telewizyjnego, od którego zaczął się projekt. To dodatek dla komputerów.
+Na każdej stronie, na ekranach **od 1024 px**, dymek obok Ultrasa jest odtwarzaczem archiwalnego nagrania telewizyjnego, od którego zaczął się projekt. To dodatek dla komputerów.
 
+- **Strona główna:** duży dymek, jak w makiecie.
+- **Podstrony:** nagłówek jest niższy, więc dymek jest mniejszy (190 px szerokości). Działa tak samo.
 - **Telefon i tablet (poniżej 1024 px):** nagłówek jest bez dymku, jak w makiecie mobilnej: logo po lewej, postać po prawej. Plakat, film i skrypt odtwarzacza nie są wtedy w ogóle pobierane.
-- **Podstrony:** dymek pokazuje tekst z Ustawień, tak jak wcześniej.
+
+Tekst z pola „Tekst w dymku” w Ustawieniach pojawia się tylko wtedy, gdy brakuje plakatu.
 
 ## Jak działa
 
@@ -85,6 +88,7 @@ Test w Chrome sprawdza:
 - koniec nagrania;
 - klawiaturę i „ogranicz ruch”;
 - szerokości 320–1023 px: brak dymku, brak pobierania filmu, plakatu i modułu, zwarty nagłówek, brak poziomego przewijania;
+- podstronę: mniejszy dymek mieści się w nagłówku, podgląd i odtwarzanie działają, a na telefonie nic nie jest pobierane;
 - zmianę szerokości okna w trakcie odtwarzania;
 - brak pliku.
 
@@ -97,4 +101,4 @@ Kod:
 
 - [VideoSpeechBubble.astro](../src/components/VideoSpeechBubble.astro) — znaczniki;
 - [video-bubble.ts](../src/scripts/video-bubble.ts) — logika;
-- sekcja „Dymek z nagraniem” w [global.css](../src/styles/global.css) — wygląd i położenie.
+- sekcja „Dymek z nagraniem” w [global.css](../src/styles/global.css) — wygląd i położenie (reguły `.top--compact` dotyczą podstron).

@@ -1,5 +1,5 @@
 /**
- * npm run test:video — dymek z nagraniem na stronie głównej w prawdziwej przeglądarce (Google Chrome):
+ * npm run test:video — dymek z nagraniem w nagłówku (strona główna i podstrony) w prawdziwej przeglądarce (Google Chrome):
  * od 1024 px pełne działanie, poniżej brak dymku i brak pobierania czegokolwiek związanego z nagraniem.
  * Domyślnie sprawdza zbudowaną stronę (najpierw `npm run build`); można podać adres działającego serwera:
  *   npm run test:video -- http://localhost:4321/
@@ -67,7 +67,7 @@ async function until(page: Page, check: (s: Snapshot) => boolean, label: string,
   throw new Error(`Przekroczono czas: ${label}\n${JSON.stringify(last)}`);
 }
 
-async function open(context: BrowserContext, ready = true) {
+async function open(context: BrowserContext, ready = true, path = '') {
   const page = await context.newPage();
   // tsx (esbuild keepNames) opakowuje funkcje w __name — w przeglądarce trzeba go podstawić.
   await page.addInitScript('window.__name = (fn) => fn');
@@ -81,7 +81,7 @@ async function open(context: BrowserContext, ready = true) {
     if (url.endsWith('.mp4')) media.push(url);
     if (/\/media\/|video-bubble/.test(url)) related.push(url);
   });
-  await page.goto(base, { waitUntil: 'networkidle' });
+  await page.goto(new URL(path, base).href, { waitUntil: 'networkidle' });
   if (ready) await page.locator(`${BUBBLE}[data-ready]`).waitFor();
   return { page, errors, media, related };
 }
@@ -254,6 +254,36 @@ try {
     await narrow.close();
   }
   step('telefon i tablet (320–1023 px): bez dymku, bez pobierania filmu, plakatu i modułu, zwarty nagłówek');
+
+  // ---------- Podstrony: mniejszy dymek w niższym nagłówku ----------
+  for (const width of [1440, DESKTOP]) {
+    const wideSub = await browser.newContext({ viewport: { width, height: 900 } });
+    const sub = await open(wideSub, true, 'errata/');
+    const layout = await sub.page.evaluate((selector) => {
+      const rect = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const [bubble, header, kicker, ig, mascot] = [selector, '.masthead__inner', '.masthead__kicker', '.masthead__ig', '.masthead__mascot'].map(rect);
+      return {
+        inHeader: bubble.top >= Math.max(kicker.bottom, ig.bottom) && bubble.bottom <= header.bottom && bubble.right <= header.right,
+        besideMascot: bubble.left >= mascot.right,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      };
+    }, BUBBLE);
+    assert.ok(layout.inHeader && layout.besideMascot, `${width}px: dymek mieści się w nagłówku podstrony ${JSON.stringify(layout)}`);
+    assert.equal(layout.overflow, 0);
+    const p6 = await points(sub.page);
+    await sub.page.mouse.move(p6.inside.x, p6.inside.y);
+    await until(sub.page, (x) => x.state === 'preview' && !x.paused && x.muted && x.hintVisible, 'podgląd na podstronie');
+    await sub.page.mouse.click(p6.inside.x, p6.inside.y);
+    await until(sub.page, (x) => x.state === 'playing' && !x.paused && !x.muted && x.controlsVisible, 'odtwarzanie na podstronie');
+    assert.deepEqual(sub.errors, []);
+    await wideSub.close();
+  }
+  const phoneSub = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const subPhone = await open(phoneSub, false, 'errata/');
+  assert.equal(await subPhone.page.locator(BUBBLE).isVisible(), false);
+  assert.deepEqual(subPhone.related, [], 'podstrona na telefonie: nic z nagrania nie jest pobierane');
+  await phoneSub.close();
+  step('podstrony: mniejszy dymek w nagłówku, podgląd i odtwarzanie; na telefonie bez dymku i bez pobierania');
 
   // ---------- Zmiana szerokości okna ----------
   const resizing = await browser.newContext({ viewport: { width: 1440, height: 900 } });
