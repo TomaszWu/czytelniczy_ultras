@@ -1,12 +1,11 @@
-# Nagranie w dymku (nagłówek strony)
+# Nagranie w dymku (strona główna)
 
-Na każdej stronie, na ekranach **od 1024 px**, dymek obok Ultrasa jest odtwarzaczem archiwalnego nagrania telewizyjnego, od którego zaczął się projekt. To dodatek dla komputerów.
+Na stronie głównej, na ekranach **od 1024 px**, dymek obok Ultrasa jest odtwarzaczem archiwalnego nagrania telewizyjnego, od którego zaczął się projekt. To dodatek dla komputerów.
 
-- **Strona główna:** duży dymek, jak w makiecie.
-- **Podstrony:** nagłówek jest niższy, więc dymek jest mniejszy (190 px szerokości). Działa tak samo.
 - **Telefon i tablet (poniżej 1024 px):** nagłówek jest bez dymku, jak w makiecie mobilnej: logo po lewej, postać po prawej. Plakat, film i skrypt odtwarzacza nie są wtedy w ogóle pobierane.
+- **Pozostałe strony (także „Media o mnie”):** w miejscu dymku nic nie ma, ani filmu, ani tekstu (decyzja autora z 2026-12-01).
 
-Tekst z pola „Tekst w dymku” w Ustawieniach pojawia się tylko wtedy, gdy brakuje plakatu.
+Tekst z pola „Tekst w dymku” w Ustawieniach pojawia się tylko wtedy, gdy brakuje plakatu, i tylko na stronie głównej.
 
 Dłuższa wersja nagrania jest na podstronie **Media o mnie** (`/media/`), na wszystkich urządzeniach; zob. [niżej](#pełne-nagranie-podstrona-media-o-mnie).
 
@@ -80,8 +79,8 @@ ffmpeg -ss 0.9 -i public/media/ultras-original.mp4 -frames:v 1 -c:v libwebp -qua
 Podstrona `/media/` (zakładka **Media o mnie**) pokazuje dłuższą wersję nagrania w zwykłym odtwarzaczu przeglądarki. Ma przyciski pauzy, głośności, przewijania, pełnego ekranu i obsługę klawiatury (spacja).
 
 - **Start tylko po kliknięciu ▶.** Nic nie gra samo i nic nie dzieje się po najechaniu myszą. Film nie jest pobierany, dopóki ktoś go nie włączy.
-- **Na każdym urządzeniu.** Na telefonie film zajmuje całą szerokość, a nagłówek jest zwarty (bez dymku i bez paska statystyk).
-- **Jeden dźwięk naraz.** Gdy ruszy pełne nagranie, film w dymku wraca do plakatu, a podgląd po najechaniu jest wyłączony, dopóki pełne nagranie gra. Kliknięcie dymku z dźwiękiem zatrzymuje pełne nagranie.
+- **Na każdym urządzeniu.** Na telefonie film zajmuje całą szerokość, a nagłówek jest zwarty (bez paska statystyk).
+- **Bez dymku w nagłówku.** Krótki film jest tylko na stronie głównej. Gdyby kiedyś wrócił na tę podstronę, oba filmy i tak nie zagrają z dźwiękiem naraz: pełne nagranie zatrzymuje dymek (i wyłącza jego podgląd po najechaniu), a dymek z dźwiękiem zatrzymuje pełne nagranie.
 - **Miniatura** jest ta sama co w dymku (`speechPoster`), bez osobnego pliku.
 - **Czas w metryczce** („CZAS”) i proporcje odtwarzacza są odczytywane z pliku przy budowaniu strony. Po podmianie filmu zmienią się same.
 
@@ -109,8 +108,8 @@ Test w Chrome sprawdza:
 - koniec nagrania;
 - klawiaturę i „ogranicz ruch”;
 - szerokości 320–1023 px: brak dymku, brak pobierania filmu, plakatu i modułu, zwarty nagłówek, brak poziomego przewijania;
-- podstronę: mniejszy dymek mieści się w nagłówku, podgląd i odtwarzanie działają, a na telefonie nic nie jest pobierane;
-- „Media o mnie”: ta sama miniatura i rzeczywisty czas, brak pobierania i odtwarzania bez polecenia, jeden dźwięk naraz z dymkiem, powrót podglądu w dymku po końcu nagrania, wersję na telefon;
+- podstrony (także „Media o mnie”): brak dymku i tekstu w nagłówku, krótkie nagranie nie jest pobierane;
+- „Media o mnie”: ta sama miniatura i rzeczywisty czas, brak pobierania i odtwarzania bez polecenia, start z klawiatury, wersję na telefon;
 - zmianę szerokości okna w trakcie odtwarzania;
 - brak pliku.
 

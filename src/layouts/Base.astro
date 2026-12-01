@@ -27,6 +27,8 @@ interface Props {
   header?: 'home' | 'compact';
   /** Nagłówek `home` na komputerze, ale zwarty na telefonie (podstrona „Media o mnie”). */
   compactHeaderOnPhone?: boolean;
+  /** Dymek z nagraniem w nagłówku; domyślnie tylko przy nagłówku `home`. */
+  headerVideo?: boolean;
   noindex?: boolean;
 }
 
@@ -39,6 +41,7 @@ const {
   section = null,
   header = 'compact',
   compactHeaderOnPhone = false,
+  headerVideo,
   noindex = false,
 } = Astro.props;
 const fullTitle = title ? `${title} — ${settings.siteName}` : settings.siteName;
@@ -72,7 +75,7 @@ const canonical = absolute(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <a class="skip" href="#tresc">Przejdź do treści</a>
-    <Header variant={header} section={section} compactOnPhone={compactHeaderOnPhone} />
+    <Header variant={header} section={section} compactOnPhone={compactHeaderOnPhone} video={headerVideo} />
     <main id="tresc" tabindex="-1">
       <slot />
     </main>

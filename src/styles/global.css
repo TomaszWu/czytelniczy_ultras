@@ -243,27 +243,6 @@ main:focus {
   left: 55%;
 }
 
-.top--compact .speech {
-  top: 70px;
-  width: 260px;
-  padding: 10px 16px;
-  border-width: 2px;
-  border-radius: 4px;
-  font-size: 16px;
-}
-
-.top--compact .speech::before {
-  top: 20px;
-  left: -10px;
-  width: 14px;
-  height: 14px;
-  border-width: 0 0 2px 2px;
-}
-
-.top--compact .speech span {
-  display: none;
-}
-
 /* ---------- Dymek z nagraniem (VideoSpeechBubble.astro) ---------- */
 
 /* Ramka i ogonek jak w tekstowym dymku; całe wnętrze wypełnia film w oryginalnych proporcjach. */
@@ -535,46 +514,9 @@ main:focus {
   }
 }
 
-/* Podstrony: niższy nagłówek, więc mniejszy dymek. Mieści się między linią napisu u góry a paskiem nawigacji. */
-.top--compact .masthead__video {
-  --vb-tail-top: 22px;
-  top: 52px;
-  width: 190px;
-  border-width: 2px;
-  border-radius: 4px;
-}
-
-.top--compact .masthead__video::before {
-  left: -10px;
-  width: 14px;
-  height: 14px;
-  border-width: 0 0 2px 2px;
-}
-
-.top--compact .masthead__video .vbubble__screen {
-  border-radius: 2px;
-}
-
-.top--compact .masthead__video .vbubble__badge {
-  width: 36px;
-  height: 36px;
-}
-
-.top--compact .masthead__video .vbubble__hint {
-  left: 4px;
-  bottom: 4px;
-  gap: 5px;
-  padding: 2px 5px 2px 4px;
-  font-size: 9px;
-}
-
-.top--compact .masthead__video .vbubble__controls {
-  padding: 14px 4px 4px;
-}
-
 /*
- * Nagranie w dymku to dodatek tylko dla dużych ekranów (próg zgodny z `media` w Header.astro).
- * Poniżej 1024 px nagłówek (na każdej stronie) jest bez dymku, jak w makiecie mobilnej: logo po lewej, postać po prawej.
+ * Nagranie w dymku to dodatek tylko dla strony głównej i dużych ekranów (próg zgodny z `media` w Header.astro).
+ * Poniżej 1024 px nagłówek strony głównej jest bez dymku, jak w makiecie mobilnej: logo po lewej, postać po prawej.
  * Plakat, film i moduł odtwarzacza nie są wtedy pobierane.
  */
 @media (max-width: 1023px) {
@@ -587,12 +529,6 @@ main:focus {
   .top--home .masthead:has(.masthead__video) .masthead__mascot {
     left: auto;
     right: 4%;
-  }
-
-  /* Podstrony: postać jak w węższym układzie (poniżej 900 px). */
-  .top--compact .masthead:has(.masthead__video) .masthead__mascot {
-    left: auto;
-    right: 8%;
   }
 }
 
@@ -1900,11 +1836,6 @@ input[type='search'] {
 
   .top--compact .masthead__mascot {
     left: 50%;
-  }
-
-  .top--compact .speech {
-    width: 220px;
-    font-size: 12px;
   }
 }
 

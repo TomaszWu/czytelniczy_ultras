@@ -1,8 +1,8 @@
 ---
 /**
  * „Media o mnie”: pełne archiwalne nagranie w natywnym odtwarzaczu HTML5.
- * Nagłówek jak na stronie głównej (postać nachodzi na pasek, film w dymku od 1024 px, statystyki);
- * na telefonie nagłówek zwarty i bez statystyk.
+ * Nagłówek jak na stronie głównej (postać nachodzi na pasek, statystyki), ale bez dymku z filmem — ten jest tylko
+ * na stronie głównej. Na telefonie nagłówek zwarty i bez statystyk.
  *
  * Plik, napisy: `mediaVideo`, `mediaCaptions` w settings.yaml; plakat ten sam co w dymku (`speechPoster`).
  * Czas trwania i proporcje czytamy z pliku przy budowaniu; brak pliku = sam plakat, bez czasu w metryczce.
@@ -31,7 +31,7 @@ const title = 'Media o mnie';
 const lead = 'Trafiłem do telewizji, zanim jeszcze powstał ten blog.';
 ---
 
-<Base title={title} description={lead} section="media" header="home" compactHeaderOnPhone>
+<Base title={title} description={lead} section="media" header="home" headerVideo={false} compactHeaderOnPhone>
   <Stats class="stats--media" books={totals.books} errors={totals.errors} publishers={totals.publishers} />
   <div class="wrap page media">
     <p class="media__label">Archiwum medialne / 001</p>

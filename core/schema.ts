@@ -120,7 +120,7 @@ export const settingsSchema = z.object({
   tagline: z.string().default('DO OSTATNIEJ STRONY.'),
   speech: z.string().default(''),
   /**
-   * Nagranie w dymku w nagłówku (każda strona, od 1024 px). Ścieżki względem katalogu `public/`, tylko pliki lokalne.
+   * Nagranie w dymku na stronie głównej (od 1024 px). Ścieżki względem katalogu `public/`, tylko pliki lokalne.
    * Brak pliku filmu = sam plakat; brak plakatu = tekst z `speech`; brak napisów = bez napisów.
    */
   speechVideo: localPublicPath.default('media/ultras-original.mp4'),

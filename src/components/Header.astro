@@ -9,8 +9,10 @@ interface Props {
   section: string | null;
   /** Na telefonie (poniżej 760 px) nagłówek jak na podstronach, nawet przy wariancie `home`. */
   compactOnPhone?: boolean;
+  /** Dymek z nagraniem — tylko strona główna. */
+  video?: boolean;
 }
-const { variant, section, compactOnPhone = false } = Astro.props;
+const { variant, section, compactOnPhone = false, video = variant === 'home' } = Astro.props;
 const settings = getSettings();
 const nav = [
   { id: 'lektury', label: 'Lektury', url: href() },
@@ -30,18 +32,21 @@ const nav = [
         <span class="masthead__tagline">{settings.tagline}</span>
       </a>
       <img class="masthead__mascot" src={mascot.src} width={mascot.width} height={mascot.height} alt="" />
-      {/* Na każdej stronie (od 1024 px) dymek jest odtwarzaczem nagrania; poniżej nagłówek jest bez dymku.
-          Na podstronach dymek jest mniejszy, bo nagłówek jest niższy. Tekst to tylko zastępstwo, gdy brak plakatu.
-          Próg = media query w global.css. */}
-      <VideoSpeechBubble
-        class="masthead__video"
-        media="(min-width: 1024px)"
-        video={settings.speechVideo}
-        poster={settings.speechPoster}
-        captions={settings.speechCaptions}
-      >
-        {settings.speech && <p class="speech">{settings.speech}<span aria-hidden="true"> ▸</span></p>}
-      </VideoSpeechBubble>
+      {/* Dymek z nagraniem tylko na stronie głównej i tylko od 1024 px (próg = media query w global.css).
+          Na pozostałych stronach w tym miejscu nic nie ma. Tekst to zastępstwo, gdy brak plakatu. */}
+      {
+        video && (
+          <VideoSpeechBubble
+            class="masthead__video"
+            media="(min-width: 1024px)"
+            video={settings.speechVideo}
+            poster={settings.speechPoster}
+            captions={settings.speechCaptions}
+          >
+            {settings.speech && <p class="speech">{settings.speech}<span aria-hidden="true"> ▸</span></p>}
+          </VideoSpeechBubble>
+        )
+      }
     </div>
   </header>
   <nav class="mainnav" aria-label="Główna nawigacja">

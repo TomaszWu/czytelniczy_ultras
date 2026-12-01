@@ -26,7 +26,7 @@ npm install
 | `npm run test:e2e` | Pełny test procesu redakcyjnego w Chrome (na kopii projektu) |
 | `npm run import:instagram -- <zip> [--dry-run] [--ai]` | Import historii z eksportu Meta (tworzy szkice) |
 | `npm run optimize:images [-- --dry-run]` | Naprawa ręcznie dodanych zdjęć (EXIF, rozmiar, format) |
-| `npm run test:video` | Dymek z nagraniem w nagłówku i podstrona „Media o mnie” w Chrome (najpierw `npm run build`) |
+| `npm run test:video` | Dymek z nagraniem na stronie głównej i podstrona „Media o mnie” w Chrome (najpierw `npm run build`) |
 | `npm run screenshots` | Zrzuty ekranu zbudowanej strony (1440/1024/768/390/320 px) + kontrola przewijania |
 | `npm run demo` / `dev:demo` / `editor:demo` / `build:demo` | Treści demonstracyjne w `demo/` (poza repozytorium) |
 
@@ -35,7 +35,7 @@ npm install
 ```
 src/content/books/<adres>/      opublikowane wpisy: index.md + zdjęcia .webp   (w repozytorium)
 src/data/                       ustawienia, kategorie błędów, strona „O Ultrasie” (w repozytorium)
-public/media/                   nagrania i plakat: dymek w nagłówku, pełne nagranie na /media/ (docs/nagranie-w-dymku.md)
+public/media/                   nagrania i plakat: dymek na stronie głównej, pełne nagranie na /media/ (docs/nagranie-w-dymku.md)
 content-private/                szkice, archiwum, kosz, oryginały zdjęć, import   (NIGDY w repozytorium)
 src/                            strona Astro (komponenty, style, strony)
 core/                           model danych, zapis plików, zdjęcia, walidacja — wspólne dla wszystkiego
@@ -54,5 +54,5 @@ docs/                           dokumentacja dla autora
 - [Publikowanie, GitHub Pages i odzyskiwanie wersji](docs/publikowanie.md)
 - [Import z Instagrama](docs/import-instagram.md)
 - [Model danych](docs/model-danych.md)
-- [Nagrania: dymek w nagłówku i „Media o mnie”](docs/nagranie-w-dymku.md)
+- [Nagrania: dymek na stronie głównej i „Media o mnie”](docs/nagranie-w-dymku.md)
 - [Decyzje projektowe i odstępstwa od DESIGN.md](docs/decyzje-projektowe.md)
