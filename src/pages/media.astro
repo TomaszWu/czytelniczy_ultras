@@ -1,8 +1,7 @@
 ---
 /**
  * „Media o mnie”: pełne archiwalne nagranie w natywnym odtwarzaczu HTML5.
- * Nagłówek jak na stronie głównej (postać nachodzi na pasek, statystyki), ale bez dymku z filmem — ten jest tylko
- * na stronie głównej. Na telefonie nagłówek zwarty i bez statystyk.
+ * Nagłówek niski, jak na pozostałych podstronach (Errata, O Ultrasie): bez dymku z filmem i bez statystyk.
  *
  * Plik, napisy: `mediaVideo`, `mediaCaptions` w settings.yaml; plakat ten sam co w dymku (`speechPoster`).
  * Czas trwania i proporcje czytamy z pliku przy budowaniu; brak pliku = sam plakat, bez czasu w metryczce.
@@ -10,14 +9,11 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import Base from '../layouts/Base.astro';
-import Stats from '../components/Stats.astro';
 import TvIcon from '../components/TvIcon.astro';
-import { stats } from '../../core/catalog.ts';
 import { formatDuration, isoDuration, readMp4Info } from '../../core/mp4.ts';
-import { getBooks, getSettings, href, ws } from '../lib/site.ts';
+import { getSettings, href, ws } from '../lib/site.ts';
 
 const settings = getSettings();
-const totals = stats(await getBooks());
 const publicFile = (file: string) => path.join(ws.root, 'public', file);
 const exists = (file: string) => Boolean(file) && existsSync(publicFile(file));
 
@@ -31,8 +27,7 @@ const title = 'Media o mnie';
 const lead = 'Trafiłem do telewizji, zanim jeszcze powstał ten blog.';
 ---
 
-<Base title={title} description={lead} section="media" header="home" headerVideo={false} compactHeaderOnPhone>
-  <Stats class="stats--media" books={totals.books} errors={totals.errors} publishers={totals.publishers} />
+<Base title={title} description={lead} section="media">
   <div class="wrap page media">
     <p class="media__label">Archiwum medialne / 001</p>
     <h1 class="page__title page__title--italic">Media o mnie.</h1>

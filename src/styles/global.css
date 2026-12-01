@@ -1953,29 +1953,24 @@ input[type='search'] {
     width: 36%;
   }
 
-  /* Zwarty nagłówek: podstrony oraz „Media o mnie” (na komputerze ma nagłówek jak strona główna). */
-  :is(.top--compact, .top--compact-phone) .masthead__inner {
+  .top--compact .masthead__inner {
     height: 118px;
   }
 
-  :is(.top--compact, .top--compact-phone) .masthead__brand {
+  .top--compact .masthead__brand {
     top: 40px;
     width: 56%;
   }
 
-  :is(.top--compact, .top--compact-phone) .masthead__tagline {
+  .top--compact .masthead__tagline {
     margin-top: 3px;
     font-size: 8px;
     padding-left: 0;
   }
 
-  :is(.top--compact, .top--compact-phone) .masthead__mascot {
+  .top--compact .masthead__mascot {
     right: 2%;
     width: 84px;
-  }
-
-  .stats--media {
-    display: none;
   }
 
   .mainnav {

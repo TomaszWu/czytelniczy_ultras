@@ -8,9 +8,8 @@ interface Props {
   books: number;
   errors: number;
   publishers: number;
-  class?: string;
 }
-const { books, errors, publishers, class: className } = Astro.props;
+const { books, errors, publishers } = Astro.props;
 const items = [
   { icon: iconBook, n: books, label: plural(books, FORMS.lektura) },
   { icon: iconError, n: errors, label: plural(errors, FORMS.blad) },
@@ -18,7 +17,7 @@ const items = [
 ];
 ---
 
-<section class:list={['stats', className]} aria-label="Statystyki">
+<section class="stats" aria-label="Statystyki">
   <ul class="wrap stats__list">
     {
       items.map((item) => (

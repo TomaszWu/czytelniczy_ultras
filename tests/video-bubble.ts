@@ -297,7 +297,10 @@ try {
   assert.equal(await mp.page.locator('.media__facts time').textContent(), formatDuration(full.duration), 'czas z pliku');
   assert.equal(await mp.page.locator('.mainnav a[aria-current="page"]').textContent(), 'Media o mnie');
   assert.deepEqual(mp.media, [], 'film nie jest pobierany przy wczytaniu');
-  step(`„Media o mnie”: pełne nagranie ${full.width}×${full.height}, ${formatDuration(full.duration)}, ta sama miniatura, nic się nie pobiera`);
+  // Nagłówek jak na Erracie: zwarty wariant, bez statystyk.
+  assert.equal(await mp.page.locator('.top--compact').count(), 1, 'zwarty nagłówek jak na pozostałych podstronach');
+  assert.equal(await mp.page.locator('.stats').count(), 0, 'bez paska statystyk');
+  step(`„Media o mnie”: zwarty nagłówek, pełne nagranie ${full.width}×${full.height}, ${formatDuration(full.duration)}, ta sama miniatura, nic się nie pobiera`);
 
   const longBox = (await mp.page.locator(LONG).boundingBox())!;
   await mp.page.mouse.move(longBox.x + longBox.width / 2, longBox.y + longBox.height / 3);
@@ -321,20 +324,18 @@ try {
       overflow: document.documentElement.scrollWidth - innerWidth,
       videoShare: video.width / content.width,
       tabsVisible: tabs.length === 4 && tabs.every((t) => t.left >= 0 && t.right <= search.left),
-      stats: getComputedStyle(document.querySelector('.stats')!).display,
     };
   }, LONG);
   assert.equal(phone.overflow, 0);
   assert.ok(phone.videoShare > 0.9, `film na prawie całą szerokość treści (${phone.videoShare})`);
   assert.ok(phone.tabsVisible, 'cztery zakładki widoczne obok lupy');
-  assert.equal(phone.stats, 'none', 'na telefonie bez paska statystyk');
   // Natywny odtwarzacz: dotknięcie obrazu pokazuje przyciski, ▶ jest w lewym dolnym rogu.
   const phoneBox = (await mm.page.locator(LONG).boundingBox())!;
   await mm.page.locator(LONG).tap({ position: { x: 24, y: phoneBox.height - 48 } });
   await untilLong(mm.page, (x) => !x.paused && x.time > 0.3, 'pełne nagranie na telefonie');
   assert.deepEqual(mm.errors, []);
   await mediaPhone.close();
-  step('„Media o mnie” na telefonie: bez statystyk, pełne nagranie na całą szerokość i działa');
+  step('„Media o mnie” na telefonie: pełne nagranie na całą szerokość i działa');
 
   // ---------- Zmiana szerokości okna ----------
   const resizing = await browser.newContext({ viewport: { width: 1440, height: 900 } });
