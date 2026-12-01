@@ -7,6 +7,7 @@
  * - playing — po kliknięciu: od początku, z dźwiękiem, niezależnie od myszy; ⇄ paused;
  * - static  — film niedostępny (brak pliku, nieobsługiwany format): sam plakat.
  * Koniec nagrania wraca do idle. Dźwięk nigdy nie startuje bez kliknięcia.
+ * Gdy na stronie gra inny film (pełne nagranie na „Media o mnie”), dymek wraca do idle i nie ma podglądu po najechaniu.
  *
  * Moduł ładuje starter z VideoSpeechBubble.astro dopiero, gdy ekran spełnia `data-media` (w nagłówku: od 1024 px).
  * Gdy ekran przestaje go spełniać (np. zwężenie okna), film jest zatrzymywany i zwalniany.
@@ -77,6 +78,15 @@ class VideoBubble {
     video.addEventListener('play', () => this.state === 'paused' && this.setState('playing'));
 
     document.addEventListener('visibilitychange', () => document.hidden && this.onHidden());
+    // Jeden dźwięk naraz: gdy na stronie zacznie grać inny film (np. pełne nagranie na „Media o mnie”), dymek wraca do plakatu.
+    // `play` nie bubbluje — łapiemy je w fazie capture.
+    document.addEventListener(
+      'play',
+      (e) => {
+        if (e.target instanceof HTMLMediaElement && e.target !== video && (this.active || this.state === 'preview')) this.reset();
+      },
+      true,
+    );
     query.addEventListener('change', () => !query.matches && this.release());
     document.addEventListener('fullscreenchange', () => {
       const on = document.fullscreenElement === this.screen;
@@ -114,8 +124,13 @@ class VideoBubble {
     this.video.load();
   }
 
+  /** Na stronie gra inny film — wtedy bez podglądu po najechaniu; wraca, gdy tamten się zatrzyma lub skończy. */
+  private otherPlaying() {
+    return [...document.querySelectorAll('video')].some((v) => v !== this.video && !v.paused && !v.ended);
+  }
+
   private preview() {
-    if (this.state !== 'idle' || reducedMotion.matches || !this.query.matches) return;
+    if (this.state !== 'idle' || reducedMotion.matches || !this.query.matches || this.otherPlaying()) return;
     this.setState('preview');
     this.ensureSource();
     this.video.muted = true;

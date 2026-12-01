@@ -7,17 +7,20 @@ import VideoSpeechBubble from './VideoSpeechBubble.astro';
 interface Props {
   variant: 'home' | 'compact';
   section: string | null;
+  /** Na telefonie (poniżej 760 px) nagłówek jak na podstronach, nawet przy wariancie `home`. */
+  compactOnPhone?: boolean;
 }
-const { variant, section } = Astro.props;
+const { variant, section, compactOnPhone = false } = Astro.props;
 const settings = getSettings();
 const nav = [
   { id: 'lektury', label: 'Lektury', url: href() },
   { id: 'errata', label: 'Errata', url: href('errata/') },
   { id: 'o-ultrasie', label: 'O Ultrasie', url: href('o-ultrasie/') },
+  { id: 'media', label: 'Media o mnie', url: href('media/') },
 ];
 ---
 
-<div class:list={['top', `top--${variant}`]}>
+<div class:list={['top', `top--${variant}`, { 'top--compact-phone': compactOnPhone }]}>
   <header class="masthead">
     <div class="wrap masthead__inner">
       <p class="masthead__kicker">{settings.kicker}</p>

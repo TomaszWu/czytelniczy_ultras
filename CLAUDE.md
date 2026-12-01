@@ -22,6 +22,7 @@ Język interfejsu, treści i dokumentacji dla autora: **polski**.
 - Podgląd w panelu = prawdziwy `astro dev` (port 4401) ze szkicami — te same komponenty co strona.
 - `importer/` — czyta tylko `posts_*.json` i wskazane zdjęcia; stan w `content-private/import/state.json` + `sources[]` we wpisach (idempotencja); tworzy wyłącznie szkice z `needsReview`, które blokuje publikację do czasu weryfikacji; nigdy nie modyfikuje wpisów opublikowanych.
 - Dymek w nagłówku (każda strona; na podstronach mniejszy, reguły `.top--compact`) = odtwarzacz nagrania, tylko od 1024 px (poniżej: brak dymku i zero pobrań; próg w `media` w Header.astro i w global.css): `src/components/VideoSpeechBubble.astro` + `src/scripts/video-bubble.ts` (jawne stany idle/preview/playing/paused/static), pliki w `public/media/`, ścieżki w `settings.yaml` (`speechVideo`, `speechPoster`, `speechCaptions`). Opis: `docs/nagranie-w-dymku.md`, test: `npm run test:video`.
+- Podstrona „Media o mnie” (`src/pages/media.astro`, adres `/media/`, wspólny katalog z `public/media/`): pełne nagranie (`mediaVideo`) w natywnym `<video controls preload="none">`, miniatura = `speechPoster`, czas i proporcje z pliku (`core/mp4.ts`). Jeden dźwięk naraz: obie strony nasłuchują `play` w fazie capture (media.astro ↔ video-bubble.ts). Nagłówek `home` + `compactHeaderOnPhone`.
 - Wszystkie linki wewnętrzne przez `href()` z `src/lib/site.ts` (GitHub Pages w podkatalogu: `BASE_PATH`, `SITE_URL` ustawiane w workflow).
 
 ## Praca z kodem

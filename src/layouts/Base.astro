@@ -23,8 +23,10 @@ interface Props {
   description?: string;
   image?: string;
   type?: 'website' | 'article';
-  section?: 'lektury' | 'errata' | 'o-ultrasie' | 'szukaj' | null;
+  section?: 'lektury' | 'errata' | 'o-ultrasie' | 'media' | 'szukaj' | null;
   header?: 'home' | 'compact';
+  /** Nagłówek `home` na komputerze, ale zwarty na telefonie (podstrona „Media o mnie”). */
+  compactHeaderOnPhone?: boolean;
   noindex?: boolean;
 }
 
@@ -36,6 +38,7 @@ const {
   type = 'website',
   section = null,
   header = 'compact',
+  compactHeaderOnPhone = false,
   noindex = false,
 } = Astro.props;
 const fullTitle = title ? `${title} — ${settings.siteName}` : settings.siteName;
@@ -69,7 +72,7 @@ const canonical = absolute(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <a class="skip" href="#tresc">Przejdź do treści</a>
-    <Header variant={header} section={section} />
+    <Header variant={header} section={section} compactOnPhone={compactHeaderOnPhone} />
     <main id="tresc" tabindex="-1">
       <slot />
     </main>

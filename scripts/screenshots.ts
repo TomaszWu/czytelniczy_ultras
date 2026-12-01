@@ -19,6 +19,7 @@ const pages: [string, string][] = [
   ...(longest ? ([['book', `/ksiazki/${longest}/`]] as [string, string][]) : []),
   ['errata', '/errata/'],
   ['about', '/o-ultrasie/'],
+  ['media', '/media/'],
   ['archive', '/archiwum/'],
   ['search', '/szukaj/'],
   ['404', '/nie-ma-takiej-strony/'],

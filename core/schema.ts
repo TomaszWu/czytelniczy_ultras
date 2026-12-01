@@ -126,6 +126,12 @@ export const settingsSchema = z.object({
   speechVideo: localPublicPath.default('media/ultras-original.mp4'),
   speechPoster: localPublicPath.default('media/ultras-poster.webp'),
   speechCaptions: localPublicPath.default('media/ultras-original.vtt'),
+  /**
+   * Pełne nagranie na podstronie „Media o mnie” (plakat ten sam co w dymku: `speechPoster`).
+   * Brak pliku = sam plakat, bez czasu w metryczce; brak napisów = bez napisów.
+   */
+  mediaVideo: localPublicPath.default('media/ultras-full.mp4'),
+  mediaCaptions: localPublicPath.default('media/ultras-full.vtt'),
   description: z.string().default(''),
   instagramUrl: z.url({ protocol: /^https?$/ }),
   youtubeUrl: z.url({ protocol: /^https?$/ }),

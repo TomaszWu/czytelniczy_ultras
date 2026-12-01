@@ -1,0 +1,110 @@
+---
+/**
+ * „Media o mnie”: pełne archiwalne nagranie w natywnym odtwarzaczu HTML5.
+ * Nagłówek jak na stronie głównej (postać nachodzi na pasek, film w dymku od 1024 px, statystyki);
+ * na telefonie nagłówek zwarty i bez statystyk.
+ *
+ * Plik, napisy: `mediaVideo`, `mediaCaptions` w settings.yaml; plakat ten sam co w dymku (`speechPoster`).
+ * Czas trwania i proporcje czytamy z pliku przy budowaniu; brak pliku = sam plakat, bez czasu w metryczce.
+ */
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import Base from '../layouts/Base.astro';
+import Stats from '../components/Stats.astro';
+import TvIcon from '../components/TvIcon.astro';
+import { stats } from '../../core/catalog.ts';
+import { formatDuration, isoDuration, readMp4Info } from '../../core/mp4.ts';
+import { getBooks, getSettings, href, ws } from '../lib/site.ts';
+
+const settings = getSettings();
+const totals = stats(await getBooks());
+const publicFile = (file: string) => path.join(ws.root, 'public', file);
+const exists = (file: string) => Boolean(file) && existsSync(publicFile(file));
+
+const video = exists(settings.mediaVideo) ? readMp4Info(publicFile(settings.mediaVideo)) : undefined;
+const captions = video && exists(settings.mediaCaptions) ? href(settings.mediaCaptions) : undefined;
+const poster = exists(settings.speechPoster) ? href(settings.speechPoster) : undefined;
+// Proporcje ekranu = proporcje filmu; bez filmu — proporcje plakatu w dymku (528×358).
+const ratio = video ? `${video.width} / ${video.height}` : '528 / 358';
+
+const title = 'Media o mnie';
+const lead = 'Trafiłem do telewizji, zanim jeszcze powstał ten blog.';
+---
+
+<Base title={title} description={lead} section="media" header="home" compactHeaderOnPhone>
+  <Stats class="stats--media" books={totals.books} errors={totals.errors} publishers={totals.publishers} />
+  <div class="wrap page media">
+    <p class="media__label">Archiwum medialne / 001</p>
+    <h1 class="page__title page__title--italic">Media o mnie.</h1>
+    <p class="page__lead media__lead">{lead}</p>
+
+    <div class="media__body">
+      <figure class="media__player">
+        <div class="media__screen" style={`--media-ratio: ${ratio}`}>
+          {
+            video ? (
+              <video
+                class="media__video"
+                controls
+                controlslist="nodownload"
+                preload="none"
+                playsinline
+                poster={poster}
+                width={video.width}
+                height={video.height}
+                aria-label="Archiwalny materiał telewizyjny"
+                data-media-video
+              >
+                <source src={href(settings.mediaVideo)} type="video/mp4" />
+                {captions && <track kind="subtitles" src={captions} srclang="pl" label="Polski" />}
+              </video>
+            ) : (
+              poster && <img class="media__video" src={poster} alt="Kadr z archiwalnego materiału telewizyjnego" />
+            )
+          }
+        </div>
+        <figcaption class="media__source">Źródło: TVN, „Pod napięciem”.</figcaption>
+      </figure>
+
+      <aside class="media__meta" aria-label="Metryczka materiału">
+        <div class="media__channel">
+          <TvIcon class="media__tv" />
+          <p>
+            <span class="media__station">TVN</span>
+            <span class="media__show">Pod napięciem</span>
+          </p>
+        </div>
+        <dl class="media__facts">
+          <div><dt>Typ:</dt><dd>materiał telewizyjny</dd></div>
+          <div><dt>Źródło:</dt><dd>TVN</dd></div>
+          <div><dt>Status:</dt><dd>archiwalny</dd></div>
+          {
+            video && (
+              <div>
+                <dt>Czas:</dt>
+                <dd>
+                  <time datetime={isoDuration(video.duration)}>{formatDuration(video.duration)}</time>
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // Jeden dźwięk naraz: gdy na stronie zacznie grać inny film z dźwiękiem (np. ten w dymku), pełne nagranie się zatrzymuje.
+  // Dymek robi to samo w drugą stronę (src/scripts/video-bubble.ts). Zdarzenie `play` nie bubbluje — łapiemy je w fazie capture.
+  for (const video of document.querySelectorAll<HTMLVideoElement>('[data-media-video]')) {
+    document.addEventListener(
+      'play',
+      (event) => {
+        const other = event.target;
+        if (other instanceof HTMLMediaElement && other !== video && !other.muted) video.pause();
+      },
+      true,
+    );
+  }
+</script>

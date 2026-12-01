@@ -1,0 +1,69 @@
+---
+/**
+ * Pikselowy telewizor z anteną i „śnieżeniem” (podstrona „Media o mnie”).
+ * W pakiecie graficznym nie ma takiej ikony; narysowana na siatce 24×21 w kolorach z tokenów, jak ikony statystyk.
+ */
+interface Props {
+  class?: string;
+  size?: number;
+}
+const { class: className, size = 84 } = Astro.props;
+
+// n = kontur, g = obudowa, d = cień obudowy, w/s/k = szum na ekranie (jasny, szary, ciemny)
+const art = [
+  '.......n........n.......',
+  '........n......n........',
+  '.........n....n.........',
+  '..........n..n..........',
+  '...........nn...........',
+  '.nnnnnnnnnnnnnnnnnnnnnn.',
+  'nggggggggggggggggggggggn',
+  'nggggggggggggggggggggggn',
+  'nggnnnnnnnnnnnnnnnnnnggn',
+  'nggnwkswkwwskwkswwkwnggn',
+  'nggnkwwskwkwwswkkwswnggn',
+  'nggnswkwwkswkwwkswwknggn',
+  'nggnwkkswwkwskwwkwswnggn',
+  'nggnkswwkwswwkkswkwwnggn',
+  'nggnwwkskwwkswwkwswknggn',
+  'nggnskwwswkkwswwkwwsnggn',
+  'nggnwkswkwwskwkswkwknggn',
+  'nggnnnnnnnnnnnnnnnnnnggn',
+  'nggggggggggggggggggggggn',
+  'nddddddddddddddddddddddn',
+  '.nnnnnnnnnnnnnnnnnnnnnn.',
+];
+const colors: Record<string, string> = {
+  n: 'var(--night)',
+  g: 'var(--crt-green)',
+  d: 'var(--deep-green)',
+  w: 'var(--paper)',
+  s: 'var(--line)',
+  k: 'var(--muted)',
+};
+
+// Jeden <path> na kolor: poziome odcinki tego samego koloru łączone w prostokąty.
+const paths = new Map<string, string>();
+art.forEach((row, y) => {
+  for (let x = 0; x < row.length; ) {
+    const c = row[x]!;
+    let end = x + 1;
+    while (row[end] === c) end++;
+    if (colors[c]) paths.set(c, `${paths.get(c) ?? ''}M${x} ${y}h${end - x}v1h${x - end}z`);
+    x = end;
+  }
+});
+const width = art[0]!.length;
+const height = art.length;
+---
+
+<svg
+  class={className}
+  viewBox={`0 0 ${width} ${height}`}
+  width={size}
+  height={Math.round((size * height) / width)}
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+>
+  {[...paths].map(([c, d]) => <path style={`fill: ${colors[c]}`} d={d} />)}
+</svg>

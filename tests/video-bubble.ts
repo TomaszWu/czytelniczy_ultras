@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium, type BrowserContext, type Page } from 'playwright';
+import { formatDuration, readMp4Info } from '../core/mp4.ts';
 
 const port = 4331;
 const base = process.argv[2] ?? `http://localhost:${port}/`;
@@ -249,7 +250,8 @@ try {
     assert.equal(report.overflow, 0, `${width}px: poziome przewijanie`);
     assert.ok(report.hidden && !report.ready && report.mascot, `${width}px: dymek ukryty, odtwarzacz nieuruchomiony`);
     assert.deepEqual(small.related, [], `${width}px: pobrano ${small.related.join(', ')}`);
-    if (width < 760) assert.ok(report.navBottom < 270, `${width}px: nawigacja kończy się na ${report.navBottom}px`);
+    // Na telefonie cztery zakładki są w dwóch rzędach.
+    if (width < 760) assert.ok(report.navBottom < 290, `${width}px: nawigacja kończy się na ${report.navBottom}px`);
     assert.deepEqual(small.errors, []);
     await narrow.close();
   }
@@ -284,6 +286,105 @@ try {
   assert.deepEqual(subPhone.related, [], 'podstrona na telefonie: nic z nagrania nie jest pobierane');
   await phoneSub.close();
   step('podstrony: mniejszy dymek w nagłówku, podgląd i odtwarzanie; na telefonie bez dymku i bez pobierania');
+
+  // ---------- „Media o mnie”: pełne nagranie i jeden dźwięk naraz ----------
+  const full = readMp4Info('public/media/ultras-full.mp4')!;
+  const LONG = '.media__video';
+  const longState = (p: Page) =>
+    p.evaluate((sel) => {
+      const v = document.querySelector<HTMLVideoElement>(sel)!;
+      return { paused: v.paused, ended: v.ended, muted: v.muted, time: v.currentTime };
+    }, LONG);
+  const untilLong = async (p: Page, check: (x: Awaited<ReturnType<typeof longState>>) => boolean, label: string) => {
+    const end = Date.now() + 10_000;
+    while (Date.now() < end) {
+      if (check(await longState(p))) return;
+      await p.waitForTimeout(50);
+    }
+    throw new Error(`Przekroczono czas: ${label}\n${JSON.stringify(await longState(p))}`);
+  };
+  /** Spacja na odtwarzaczu (natywna obsługa klawiatury) — bez przewijania strony, żeby dymek został na ekranie. */
+  const spaceOnLong = async (p: Page) => {
+    await p.evaluate((sel) => document.querySelector<HTMLVideoElement>(sel)!.focus({ preventScroll: true }), LONG);
+    await p.keyboard.press('Space');
+  };
+
+  const mediaDesk = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const mp = await open(mediaDesk, true, 'media/');
+  const attrs = await mp.page.locator(LONG).evaluate((v: HTMLVideoElement) => {
+    const box = v.getBoundingClientRect();
+    return { preload: v.getAttribute('preload'), playsinline: v.hasAttribute('playsinline'), controls: v.controls, autoplay: v.autoplay, poster: v.getAttribute('poster'), ratio: box.width / box.height };
+  });
+  assert.ok(attrs.preload === 'none' && attrs.playsinline && attrs.controls && !attrs.autoplay, JSON.stringify(attrs));
+  assert.equal(attrs.poster, await mp.page.locator(`${BUBBLE} source`).getAttribute('srcset'), 'ta sama miniatura co w dymku');
+  assert.ok(Math.abs(attrs.ratio - full.width / full.height) < 0.01, `proporcje filmu: ${attrs.ratio}`);
+  assert.equal(await mp.page.locator('.media__facts time').textContent(), formatDuration(full.duration), 'czas z pliku');
+  assert.equal(await mp.page.locator('.mainnav a[aria-current="page"]').textContent(), 'Media o mnie');
+  assert.deepEqual(mp.media, [], 'żaden film nie jest pobierany przy wczytaniu');
+  step(`„Media o mnie”: pełne nagranie ${full.width}×${full.height}, ${formatDuration(full.duration)}, ta sama miniatura, nic się nie pobiera`);
+
+  const longBox = (await mp.page.locator(LONG).boundingBox())!;
+  const onLong = { x: longBox.x + longBox.width / 2, y: longBox.y + longBox.height / 3 };
+  const bubbleAt = await points(mp.page);
+  await mp.page.mouse.move(onLong.x, onLong.y);
+  await mp.page.waitForTimeout(600);
+  assert.ok((await longState(mp.page)).paused, 'najechanie nie odtwarza pełnego nagrania');
+  await spaceOnLong(mp.page);
+  await untilLong(mp.page, (x) => !x.paused && !x.muted && x.time > 0.3, 'pełne nagranie po naciśnięciu spacji');
+  await mp.page.mouse.move(bubbleAt.inside.x, bubbleAt.inside.y);
+  await mp.page.waitForTimeout(600);
+  s = await snapshot(mp.page);
+  assert.ok(s.state === 'idle' && s.paused, 'gdy gra pełne nagranie, dymek nie startuje po najechaniu');
+  step('pełne nagranie: start dopiero na polecenie (klawiatura), nie po najechaniu; w tym czasie dymek bez podglądu');
+
+  await mp.page.mouse.click(bubbleAt.inside.x, bubbleAt.inside.y);
+  await until(mp.page, (x) => x.state === 'playing' && !x.paused && !x.muted, 'dymek z dźwiękiem');
+  await untilLong(mp.page, (x) => x.paused, 'pełne nagranie zatrzymane przez dymek');
+  await spaceOnLong(mp.page);
+  await untilLong(mp.page, (x) => !x.paused, 'pełne nagranie wznowione');
+  s = await until(mp.page, (x) => x.state === 'idle' && x.paused, 'dymek zatrzymany przez pełne nagranie');
+  assert.ok(s.posterVisible);
+  step('jeden dźwięk naraz: dymek zatrzymuje pełne nagranie i odwrotnie');
+
+  await mp.page.evaluate((sel) => {
+    const v = document.querySelector<HTMLVideoElement>(sel)!;
+    v.currentTime = v.duration - 0.4;
+  }, LONG);
+  await untilLong(mp.page, (x) => x.ended, 'koniec pełnego nagrania');
+  await mp.page.mouse.move(bubbleAt.outside.x, bubbleAt.outside.y);
+  await mp.page.mouse.move(bubbleAt.inside.x, bubbleAt.inside.y);
+  await until(mp.page, (x) => x.state === 'preview' && !x.paused && x.muted, 'podgląd w dymku po końcu pełnego nagrania');
+  assert.deepEqual(mp.errors, []);
+  await mediaDesk.close();
+  step('po końcu pełnego nagrania dymek znów ma podgląd po najechaniu');
+
+  const mediaPhone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const mm = await open(mediaPhone, false, 'media/');
+  const phone = await mm.page.evaluate((sel) => {
+    const video = document.querySelector(sel)!.getBoundingClientRect();
+    const content = document.querySelector('.media')!.getBoundingClientRect();
+    const search = document.querySelector('.mainnav__search')!.getBoundingClientRect();
+    const tabs = [...document.querySelectorAll('.mainnav li')].map((li) => li.getBoundingClientRect());
+    return {
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      videoShare: video.width / content.width,
+      tabsVisible: tabs.length === 4 && tabs.every((t) => t.left >= 0 && t.right <= search.left),
+      stats: getComputedStyle(document.querySelector('.stats')!).display,
+    };
+  }, LONG);
+  assert.equal(phone.overflow, 0);
+  assert.ok(phone.videoShare > 0.9, `film na prawie całą szerokość treści (${phone.videoShare})`);
+  assert.ok(phone.tabsVisible, 'cztery zakładki widoczne obok lupy');
+  assert.equal(phone.stats, 'none', 'na telefonie bez paska statystyk');
+  assert.equal(await mm.page.locator(BUBBLE).isVisible(), false, 'bez dymku na telefonie');
+  assert.ok(!mm.related.some((u) => /video-bubble|ultras-original/.test(u)), `dymek niczego nie pobiera: ${mm.related.join(', ')}`);
+  // Natywny odtwarzacz: dotknięcie obrazu pokazuje przyciski, ▶ jest w lewym dolnym rogu.
+  const phoneBox = (await mm.page.locator(LONG).boundingBox())!;
+  await mm.page.locator(LONG).tap({ position: { x: 24, y: phoneBox.height - 48 } });
+  await untilLong(mm.page, (x) => !x.paused && x.time > 0.3, 'pełne nagranie na telefonie');
+  assert.deepEqual(mm.errors, []);
+  await mediaPhone.close();
+  step('„Media o mnie” na telefonie: bez dymku i statystyk, pełne nagranie na całą szerokość i działa');
 
   // ---------- Zmiana szerokości okna ----------
   const resizing = await browser.newContext({ viewport: { width: 1440, height: 900 } });

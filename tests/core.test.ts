@@ -8,6 +8,7 @@ import { errata, stats, verdict } from '../core/catalog.ts';
 import { parseDocument, serializeDocument } from '../core/frontmatter.ts';
 import { hasPrivateMetadata, processImage } from '../core/images.ts';
 import { isValidIsbn } from '../core/isbn.ts';
+import { formatDuration, isoDuration, readMp4Info } from '../core/mp4.ts';
 import { parseMarc } from '../core/isbn-lookup.ts';
 import { inside } from '../core/paths.ts';
 import { count, FORMS, plural } from '../core/plural.ts';
@@ -171,5 +172,21 @@ describe('magazyn wpisów', () => {
     const { unlink } = await import('node:fs/promises');
     await unlink(path.join(second.dir, second.data.photos[0]!.file));
     expect((await validateSite(store)).some((i) => i.level === 'error' && i.message.includes('Brakuje pliku'))).toBe(true);
+  });
+});
+
+describe('nagłówek MP4', () => {
+  it('odczytuje czas trwania i wymiary obrazu bez ffprobe', () => {
+    const info = readMp4Info('public/media/ultras-original.mp4');
+    expect(info).toMatchObject({ width: 528, height: 358 });
+    expect(Math.abs(info!.duration - 21.5)).toBeLessThan(0.1);
+  });
+  it('nie zgaduje przy braku pliku albo innym formacie', () => {
+    expect(readMp4Info('public/media/nie-ma-takiego.mp4')).toBeUndefined();
+    expect(readMp4Info('public/media/ultras-poster.webp')).toBeUndefined();
+  });
+  it('formatuje czas jak odtwarzacz', () => {
+    expect([formatDuration(216.48), formatDuration(21.5), formatDuration(3725)]).toEqual(['3:36', '0:21', '1:02:05']);
+    expect([isoDuration(216.48), isoDuration(3725)]).toEqual(['PT3M36S', 'PT1H2M5S']);
   });
 });

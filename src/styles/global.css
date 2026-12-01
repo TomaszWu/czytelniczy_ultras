@@ -612,16 +612,17 @@ main:focus {
   min-height: 51px;
 }
 
+/* Cztery zakładki muszą się zmieścić przed postacią, która od 1200 px nachodzi na pasek (od ok. 51% szerokości). */
 .mainnav ul {
   display: flex;
-  gap: 24px;
+  gap: 4px;
 }
 
 .mainnav li a {
   display: block;
-  padding: 6px 24px;
-  font: 700 23px/1.35 var(--font-pixel);
-  letter-spacing: 0.08em;
+  padding: 6px 12px;
+  font: 700 20px/1.35 var(--font-pixel);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
@@ -1317,6 +1318,185 @@ main:focus {
   margin-top: 22px;
 }
 
+/* ---------- Media o mnie (src/pages/media.astro) ---------- */
+
+.media {
+  padding-top: 28px;
+}
+
+.media__label {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 4px;
+  color: var(--deep-green);
+  font: 600 15px/1.5 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.media__label::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: var(--ink);
+}
+
+.media__lead {
+  margin-bottom: 28px;
+}
+
+.media__body {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  column-gap: clamp(28px, 4vw, 60px);
+  align-items: start;
+}
+
+/* Ramka: cienki kontur, papierowy odstęp, gruba ciemna obwódka. Film w oryginalnych proporcjach, bez przycinania. */
+.media__screen {
+  padding: 12px;
+  border: 2px solid var(--night);
+  border-radius: 20px;
+}
+
+.media__video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--media-ratio);
+  border-radius: 8px;
+  background: #000;
+  box-shadow: 0 0 0 8px var(--night);
+  object-fit: contain;
+}
+
+.media__video:fullscreen {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.media__source {
+  margin-top: 16px;
+  font: 400 14px/1.5 var(--font-mono);
+}
+
+.media__meta {
+  align-self: stretch;
+  padding-left: clamp(20px, 2.4vw, 34px);
+  border-left: 2px solid var(--ink);
+}
+
+.media__channel {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding-bottom: 18px;
+  border-bottom: 2px solid var(--line);
+}
+
+.media__tv {
+  flex: none;
+}
+
+.media__station {
+  display: block;
+  font: 700 26px/1.2 var(--font-pixel);
+  letter-spacing: 0.08em;
+}
+
+.media__show {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 10px;
+  background: var(--night);
+  color: var(--paper);
+  font: 700 21px/1.3 var(--font-pixel);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.media__facts {
+  margin: 20px 0 0;
+  font: 400 16px/1.7 var(--font-mono);
+}
+
+.media__facts div {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr);
+}
+
+.media__facts dt {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.media__facts dd {
+  margin: 0;
+}
+
+/* Najwęższy układ dwukolumnowy: mniejsza metryczka, żeby nic się nie łamało. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .media__channel {
+    gap: 14px;
+  }
+
+  .media__tv {
+    width: 64px;
+    height: auto;
+  }
+
+  .media__station {
+    font-size: 22px;
+  }
+
+  .media__show {
+    font-size: 17px;
+  }
+
+  .media__facts {
+    font-size: 14px;
+  }
+
+  .media__facts div {
+    grid-template-columns: 6.5em minmax(0, 1fr);
+  }
+}
+
+/* Tablet i telefon: jedna kolumna, film na całą szerokość, metryczka pod spodem bez pionowej linii. */
+@media (max-width: 1023px) {
+  .media__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .media__meta {
+    margin-top: 32px;
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 759px) {
+  .media {
+    padding-top: 20px;
+  }
+
+  .media__screen {
+    padding: 8px;
+    border-radius: 16px;
+  }
+
+  .media__video {
+    border-radius: 6px;
+    box-shadow: 0 0 0 6px var(--night);
+  }
+
+  .media__facts {
+    font-size: 15px;
+  }
+}
+
 .archive h2 {
   margin-top: 30px;
   padding-bottom: 4px;
@@ -1718,10 +1898,6 @@ input[type='search'] {
     font-size: 16px;
   }
 
-  .mainnav ul {
-    gap: 8px;
-  }
-
   .top--compact .masthead__mascot {
     left: 50%;
   }
@@ -1807,6 +1983,7 @@ input[type='search'] {
   .about__figure {
     max-width: 420px;
   }
+
 }
 
 @media (max-width: 759px) {
@@ -1845,24 +2022,29 @@ input[type='search'] {
     width: 36%;
   }
 
-  .top--compact .masthead__inner {
+  /* Zwarty nagłówek: podstrony oraz „Media o mnie” (na komputerze ma nagłówek jak strona główna). */
+  :is(.top--compact, .top--compact-phone) .masthead__inner {
     height: 118px;
   }
 
-  .top--compact .masthead__brand {
+  :is(.top--compact, .top--compact-phone) .masthead__brand {
     top: 40px;
     width: 56%;
   }
 
-  .top--compact .masthead__tagline {
+  :is(.top--compact, .top--compact-phone) .masthead__tagline {
     margin-top: 3px;
     font-size: 8px;
     padding-left: 0;
   }
 
-  .top--compact .masthead__mascot {
+  :is(.top--compact, .top--compact-phone) .masthead__mascot {
     right: 2%;
     width: 84px;
+  }
+
+  .stats--media {
+    display: none;
   }
 
   .mainnav {
@@ -1873,12 +2055,16 @@ input[type='search'] {
     width: calc(100% - 20px);
   }
 
+  /* Cztery zakładki nie mieszczą się w jednym rzędzie na telefonie: siatka 2 × 2 obok lupy. */
   .mainnav ul {
-    gap: 2px;
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 2px 4px;
+    padding-block: 4px;
   }
 
   .mainnav li a {
-    padding: 9px 9px;
+    padding: 6px 9px;
     font-size: 15px;
     letter-spacing: 0.04em;
   }
