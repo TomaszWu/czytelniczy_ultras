@@ -49,6 +49,11 @@ errors:
     photos:
       - file: ./blad-299966bb9af3.webp
         fit: auto
+        focus:
+          left: 0.758
+          top: 0.161
+          width: 0.127
+          height: 0.01
     page: "699"
     comment: “uczynić” nadmiarowe w tym zdaniu
     addedAt: "2026-05-11"
@@ -57,6 +62,11 @@ errors:
     photos:
       - file: ./blad-b7af711dd7ec.webp
         fit: auto
+        focus:
+          left: 0.078
+          top: 0.711
+          width: 0.082
+          height: 0.009
     page: "815"
     comment: zjedzone “w” (“weszło mu to w krew”)
     addedAt: "2026-05-11"

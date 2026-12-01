@@ -32,6 +32,11 @@ errors:
     photos:
       - file: ./blad-729c9038ee96.webp
         fit: auto
+        focus:
+          left: 0.178
+          top: 0.424
+          width: 0.152
+          height: 0.002
     page: "66"
     comment: „tą” zamiast „tę”
     addedAt: "2024-09-22"

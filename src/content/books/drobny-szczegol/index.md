@@ -29,6 +29,11 @@ errors:
     photos:
       - file: ./blad-ce4947eaf279.webp
         fit: auto
+        focus:
+          left: 0.265
+          top: 0.133
+          width: 0.288
+          height: 0.124
     page: "28"
     comment: powtórzone “znów”. Czy to błąd? Na dwoje babka wróżyła. Konsultowałem to z gronem ekspertów akademików. Mnie osobiście przy lekturze to powtórzenie lekko zazgrzytało.
     addedAt: "2025-10-27"

@@ -33,6 +33,11 @@ errors:
     photos:
       - file: ./blad-ffcbada85195.webp
         fit: auto
+        focus:
+          left: 0.02
+          top: 0.04
+          width: 0.048
+          height: 0.67
     page: "560"
     comment: ekstra spacja przed znakiem zapytania
     addedAt: "2024-10-14"

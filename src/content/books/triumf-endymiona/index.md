@@ -19,6 +19,11 @@ errors:
     photos:
       - file: ./blad-3c4f0a16bf82.webp
         fit: auto
+        focus:
+          left: 0.138
+          top: 0.205
+          width: 0.77
+          height: 0.172
     page: 92–93
     comment: błąd z gatunku mnie irytujących. Na jeden stronie tłum liczy sobie 5000 osób, a kolejnej już 0.5 mln.
     addedAt: "2025-06-10"
@@ -27,6 +32,11 @@ errors:
     photos:
       - file: ./blad-906d9ac11175.webp
         fit: auto
+        focus:
+          left: 0.563
+          top: 0.405
+          width: 0.162
+          height: 0.002
     page: "129"
     comment: zjedzone “nie”
     addedAt: "2025-06-10"
@@ -35,6 +45,11 @@ errors:
     photos:
       - file: ./blad-01324bb96702.webp
         fit: auto
+        focus:
+          left: 0.585
+          top: 0.383
+          width: 0.105
+          height: 0.003
     page: "206"
     comment: zjedzone “m”
     addedAt: "2025-06-10"
@@ -43,6 +58,11 @@ errors:
     photos:
       - file: ./blad-2d3324c4a269.webp
         fit: auto
+        focus:
+          left: 0.468
+          top: 0.585
+          width: 0.24
+          height: 0.006
     page: "640"
     comment: “palcami jednej dłonią”, polska język jest trudna ;]
     addedAt: "2025-06-10"

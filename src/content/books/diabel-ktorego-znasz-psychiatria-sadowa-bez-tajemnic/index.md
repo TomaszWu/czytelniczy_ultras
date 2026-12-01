@@ -38,6 +38,11 @@ errors:
     photos:
       - file: ./blad-1de2dbf67a15.webp
         fit: auto
+        focus:
+          left: 0.265
+          top: 0.212
+          width: 0.408
+          height: 0.148
     page: "44"
     comment: o jedno „im” za daleko
     addedAt: "2024-02-25"

@@ -26,6 +26,7 @@ npm install
 | `npm run test:e2e` | Pełny test procesu redakcyjnego w Chrome (na kopii projektu) |
 | `npm run import:instagram -- <zip> [--dry-run] [--ai]` | Import historii z eksportu Meta (tworzy szkice) |
 | `npm run optimize:images [-- --dry-run]` | Naprawa ręcznie dodanych zdjęć (EXIF, rozmiar, format) |
+| `npm run photos:focus [-- --dry-run]` | Miejsce czerwonego zaznaczenia na zdjęciach błędów (miniatury w Erracie) |
 | `npm run test:video` | Dymek z nagraniem na stronie głównej i podstrona „Media o mnie” w Chrome (najpierw `npm run build`) |
 | `npm run screenshots` | Zrzuty ekranu zbudowanej strony (1440/1024/768/390/320 px) + kontrola przewijania |
 | `npm run demo` / `dev:demo` / `editor:demo` / `build:demo` | Treści demonstracyjne w `demo/` (poza repozytorium) |

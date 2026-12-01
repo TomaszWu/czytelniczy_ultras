@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { errata, stats, verdict } from '../core/catalog.ts';
 import { parseDocument, serializeDocument } from '../core/frontmatter.ts';
 import { hasPrivateMetadata, processImage } from '../core/images.ts';
+import { cropBox, findMarks } from '../core/marks.ts';
 import { isValidIsbn } from '../core/isbn.ts';
 import { formatDuration, isoDuration, readMp4Info } from '../core/mp4.ts';
 import { parseMarc } from '../core/isbn-lookup.ts';
@@ -18,7 +19,7 @@ import { ConflictError } from '../core/store.ts';
 import { publicationIssues, validateSite } from '../core/validate.ts';
 import { filterErrata } from '../src/lib/errata-filter.ts';
 import { pageList } from '../src/lib/pagination.ts';
-import { photo, tempStore } from './fixtures.ts';
+import { photo, tempStore, textPhoto } from './fixtures.ts';
 
 describe('polszczyzna', () => {
   it('odmienia liczebniki', () => {
@@ -188,5 +189,42 @@ describe('nagłówek MP4', () => {
   it('formatuje czas jak odtwarzacz', () => {
     expect([formatDuration(216.48), formatDuration(21.5), formatDuration(3725)]).toEqual(['3:36', '0:21', '1:02:05']);
     expect([isoDuration(216.48), isoDuration(3725)]).toEqual(['PT3M36S', 'PT1H2M5S']);
+  });
+});
+
+describe('zaznaczenia błędów na zdjęciach', () => {
+  it('znajduje czerwone podkreślenie i pomija duże czerwone plamy', async () => {
+    // textPhoto(1): podkreślenie 320×10 px w punkcie (197, 201) na zdjęciu 1200×640
+    const focus = await findMarks(await textPhoto(1));
+    expect(focus).toBeDefined();
+    expect(focus!.left).toBeCloseTo(197 / 1200, 2);
+    expect(focus!.top).toBeCloseTo(201 / 640, 2);
+    expect(focus!.width).toBeCloseTo(320 / 1200, 2);
+    expect(focus!.left + focus!.width).toBeLessThanOrEqual(1);
+    const blob = await sharp({ create: { width: 800, height: 1000, channels: 3, background: '#f4efe2' } })
+      .composite([{ input: { create: { width: 300, height: 400, channels: 3, background: '#c4161c' } }, left: 250, top: 300 }])
+      .png()
+      .toBuffer();
+    expect(await findMarks(blob)).toBeUndefined();
+  });
+  it('kadruje miniaturę wokół zaznaczenia, w granicach zdjęcia i w proporcjach 4:3', () => {
+    const box = cropBox(1440, 1800, { left: 0.4, top: 0.9, width: 0.2, height: 0.01 });
+    expect(box).toEqual({ left: 360, top: 1260, width: 720, height: 540 });
+    const wide = cropBox(1000, 800, { left: 0, top: 0, width: 1, height: 0.02 });
+    expect(wide.left).toBe(0);
+    expect(wide.width / wide.height).toBeCloseTo(4 / 3, 2);
+  });
+  it('zapis wpisu dodaje obszar zaznaczenia tylko nowym zdjęciom błędów', async () => {
+    const { store } = await tempStore();
+    let entry = await store.create({ title: 'Próba' });
+    const marked = await store.addPhoto(entry.slug, await textPhoto(2), 'error');
+    const error = (file: string, id: string) => ({ id, edition: 'w1', photos: [{ file, alt: '', fit: 'auto' as const }] });
+    entry = await store.save(entry.slug, { ...entry.data, errors: [error(marked.file, 'e_a')] }, '', entry.revision);
+    expect(entry.data.errors[0]!.photos[0]!.focus).toBeDefined();
+    // Usunięty ręcznie obszar przy istniejącym zdjęciu nie wraca przy kolejnym zapisie.
+    const cleared = structuredClone(entry.data);
+    delete cleared.errors[0]!.photos[0]!.focus;
+    entry = await store.save(entry.slug, cleared, '', entry.revision);
+    expect(entry.data.errors[0]!.photos[0]!.focus).toBeUndefined();
   });
 });

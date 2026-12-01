@@ -36,6 +36,11 @@ errors:
     photos:
       - file: ./blad-1820d00217fc.webp
         fit: auto
+        focus:
+          left: 0.26
+          top: 0.122
+          width: 0.325
+          height: 0.097
     page: "125"
     comment: błąd logiczny, bohater z opaską na oku nie mógł mieć małych oczu. Co najwyżej jedno oko ;)
     addedAt: "2025-08-09"
@@ -44,6 +49,11 @@ errors:
     photos:
       - file: ./blad-40e06c8ee85c.webp
         fit: auto
+        focus:
+          left: 0.228
+          top: 0.524
+          width: 0.232
+          height: 0.002
     page: "177"
     comment: problemy z interpunkcją, w wielu miejscach tej książki
     addedAt: "2025-08-09"
@@ -52,6 +62,11 @@ errors:
     photos:
       - file: ./blad-2414d5ac5e7c.webp
         fit: auto
+        focus:
+          left: 0.545
+          top: 0.357
+          width: 0.155
+          height: 0.002
     page: "310"
     comment: do zamiast od
     addedAt: "2025-08-09"

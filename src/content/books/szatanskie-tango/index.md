@@ -25,6 +25,11 @@ errors:
     photos:
       - file: ./blad-cb315587986a.webp
         fit: auto
+        focus:
+          left: 0.36
+          top: 0.67
+          width: 0.575
+          height: 0.152
     page: "183"
     comment: postać jest opisana jako „bezzębna”, na str. 184 syczy przez zęby.
     addedAt: "2026-06-13"

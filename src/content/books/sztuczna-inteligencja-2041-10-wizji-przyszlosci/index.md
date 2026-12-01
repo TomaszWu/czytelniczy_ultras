@@ -41,12 +41,22 @@ errors:
     photos:
       - file: ./blad-4b77bdf57bd2.webp
         fit: auto
+        focus:
+          left: 0.1
+          top: 0.586
+          width: 0.558
+          height: 0.034
     addedAt: "2022-10-30"
   - id: e_6h4s1w7egy
     edition: w1
     photos:
       - file: ./blad-7537760297c5.webp
         fit: auto
+        focus:
+          left: 0.158
+          top: 0.772
+          width: 0.592
+          height: 0.044
     addedAt: "2022-10-30"
 sources:
   - platform: instagram

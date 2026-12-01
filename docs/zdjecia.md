@@ -20,6 +20,16 @@ Podczas budowania strona sama tworzy mniejsze wersje (miniatury, `srcset`), któ
   - *wypełnij kadr*: przycina brzegi.
 - Na stronie książki zdjęcie zawsze jest pokazane w całości.
 
+## Zdjęcia błędów i miniatury w Erracie
+
+Zaznaczaj błąd na zdjęciu **na czerwono**: kreską, kółkiem albo czerwonym emoji. Przy zapisie wpisu (panel, import) program sam znajduje takie zaznaczenie i zapisuje jego miejsce przy zdjęciu (pole `focus`).
+
+- Miniatura w Erracie pokazuje wtedy **fragment strony wokół zaznaczenia**, na tyle duży, żeby dało się przeczytać zdanie z błędem.
+- Zdjęcie bez czerwonego zaznaczenia (ołówek, niebieskie numerki) jest w Erracie pokazane w całości.
+- Plik zdjęcia się nie zmienia. Po kliknięciu i na stronie książki widać całe zdjęcie.
+- Gdy miniatura pokazuje zły fragment, usuń pole `focus` przy tym zdjęciu w pliku wpisu: miniatura pokaże wtedy całe zdjęcie.
+- Zdjęcia dodane ręcznie do folderu wpisu uzupełnisz poleceniem `npm run photos:focus`.
+
 ## Opisy alternatywne
 
 Krótko opisz, co widać na zdjęciu, np. „Książka trzymana na tle maków”. Pomaga to osobom niewidomym. Brak opisu nie blokuje publikacji (strona użyje tytułu).

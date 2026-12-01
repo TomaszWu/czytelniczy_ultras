@@ -25,6 +25,11 @@ errors:
     photos:
       - file: ./blad-ae53529248e8.webp
         fit: auto
+        focus:
+          left: 0.475
+          top: 0.7
+          width: 0.205
+          height: 0.004
     page: "137"
     comment: klasyka gatunku, trylion zamiast bilion. Nadal sporo, ale dobrze że nie pierdylion.
     addedAt: "2026-10-07"

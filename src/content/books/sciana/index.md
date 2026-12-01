@@ -37,6 +37,11 @@ errors:
     photos:
       - file: ./blad-473c5af7de7b.webp
         fit: auto
+        focus:
+          left: 0.483
+          top: 0.16
+          width: 0.142
+          height: 0.235
     page: "100"
     comment: zjedzone „nie”
     addedAt: "2024-03-11"
@@ -45,6 +50,11 @@ errors:
     photos:
       - file: ./blad-4d2db55dd458.webp
         fit: auto
+        focus:
+          left: 0.51
+          top: 0.403
+          width: 0.14
+          height: 0.21
     page: "137"
     comment: raczej powinno być „pomimo tego” zamiast „to”. Ale to takie takie w sumie
     addedAt: "2024-03-11"
@@ -53,6 +63,11 @@ errors:
     photos:
       - file: ./blad-6b4dca47e28e.webp
         fit: auto
+        focus:
+          left: 0.61
+          top: 0.563
+          width: 0.183
+          height: 0.015
     page: "192"
     comment: „wydają się z siebie” -> coś się tutaj za dużo wydarzyło ; )
     addedAt: "2024-03-11"

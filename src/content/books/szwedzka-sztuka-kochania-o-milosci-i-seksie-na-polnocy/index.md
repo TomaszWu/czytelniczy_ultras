@@ -46,6 +46,11 @@ errors:
     photos:
       - file: ./blad-7556385ddf47.webp
         fit: auto
+        focus:
+          left: 0.233
+          top: 0.836
+          width: 0.502
+          height: 0.022
     addedAt: "2022-10-08"
 sources:
   - platform: instagram

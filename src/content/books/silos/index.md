@@ -31,6 +31,11 @@ errors:
     photos:
       - file: ./blad-7ebe76a70f97.webp
         fit: auto
+        focus:
+          left: 0.36
+          top: 0.06
+          width: 0.03
+          height: 0.002
     page: "501"
     comment: błąd interpunkcyjny, brakuje kropki.
     addedAt: "2024-11-18"

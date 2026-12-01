@@ -25,6 +25,11 @@ errors:
     photos:
       - file: ./blad-b8225420956c.webp
         fit: auto
+        focus:
+          left: 0.77
+          top: 0.42
+          width: 0.105
+          height: 0.004
     page: "130"
     comment: winą zamiast miną
     addedAt: "2025-12-22"
@@ -33,6 +38,11 @@ errors:
     photos:
       - file: ./blad-2353f210030d.webp
         fit: auto
+        focus:
+          left: 0.24
+          top: 0.206
+          width: 0.22
+          height: 0.042
     page: "182"
     comment: cudzysłów zamknięty trochę za późno.
     addedAt: "2025-12-22"

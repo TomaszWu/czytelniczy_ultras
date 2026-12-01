@@ -43,36 +43,66 @@ errors:
     photos:
       - file: ./blad-20c8c21f8251.webp
         fit: auto
+        focus:
+          left: 0.028
+          top: 0.26
+          width: 0.315
+          height: 0.18
     addedAt: "2023-09-30"
   - id: e_vg5vc9qgtk
     edition: w1
     photos:
       - file: ./blad-fc830bfac78b.webp
         fit: auto
+        focus:
+          left: 0.45
+          top: 0.12
+          width: 0.303
+          height: 0.028
     addedAt: "2023-09-30"
   - id: e_38jjt35mvt
     edition: w1
     photos:
       - file: ./blad-e1735e695e24.webp
         fit: auto
+        focus:
+          left: 0.178
+          top: 0.486
+          width: 0.49
+          height: 0.37
     addedAt: "2023-09-30"
   - id: e_cab1en9kmh
     edition: w1
     photos:
       - file: ./blad-679971ff3c2f.webp
         fit: auto
+        focus:
+          left: 0.17
+          top: 0.596
+          width: 0.193
+          height: 0.01
     addedAt: "2023-09-30"
   - id: e_rtxakz1at7
     edition: w1
     photos:
       - file: ./blad-3788b1438b03.webp
         fit: auto
+        focus:
+          left: 0.323
+          top: 0.514
+          width: 0.35
+          height: 0.032
     addedAt: "2023-09-30"
   - id: e_bn8hpmgxwb
     edition: w1
     photos:
       - file: ./blad-6c08761da3e7.webp
         fit: auto
+        focus:
+          left: 0.595
+          top: 0.688
+          width: 0.145
+          height: 0.006
     addedAt: "2023-09-30"
 sources:
   - platform: instagram

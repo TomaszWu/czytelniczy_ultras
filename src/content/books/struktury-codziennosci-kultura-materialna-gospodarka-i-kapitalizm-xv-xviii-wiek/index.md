@@ -26,6 +26,11 @@ errors:
     photos:
       - file: ./blad-dd1bfa4d41b4.webp
         fit: auto
+        focus:
+          left: 0.553
+          top: 0.732
+          width: 0.072
+          height: 0.003
     page: "204"
     comment: "dla takich błędów warto żyć. Po tym błędzie wiedziałem, że tę książkę muszę doczytać do końca, aby móc się nim z czystym sumieniem pochwalić światu: „nąpój”"
     addedAt: "2026-05-28"
@@ -34,6 +39,11 @@ errors:
     photos:
       - file: ./blad-acd23336260a.webp
         fit: auto
+        focus:
+          left: 0.405
+          top: 0.891
+          width: 0.155
+          height: 0.013
     page: "226"
     comment: "kolejny rasowy błąd: „a .zarazem”"
     addedAt: "2026-05-28"
@@ -42,6 +52,11 @@ errors:
     photos:
       - file: ./blad-dcd283a52df3.webp
         fit: auto
+        focus:
+          left: 0.158
+          top: 0.773
+          width: 0.73
+          height: 0.041
     page: 411, 433
     comment: nieopodal pisze się łącznie
     addedAt: "2026-05-28"
@@ -50,6 +65,11 @@ errors:
     photos:
       - file: ./blad-25eb6b2a5a86.webp
         fit: auto
+        focus:
+          left: 0.088
+          top: 0.295
+          width: 0.37
+          height: 0.341
     addedAt: "2026-05-28"
 sources:
   - platform: instagram

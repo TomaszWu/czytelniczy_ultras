@@ -33,6 +33,11 @@ errors:
     photos:
       - file: ./blad-af37f56241ff.webp
         fit: auto
+        focus:
+          left: 0.303
+          top: 0.612
+          width: 0.195
+          height: 0.008
     page: "179"
     comment: „spojrzał jej twarz”, „w twarz” cytując Bruneta wieczorową porą ;)
     addedAt: "2024-01-07"
@@ -41,6 +46,11 @@ errors:
     photos:
       - file: ./blad-12a867f37043.webp
         fit: auto
+        focus:
+          left: 0.193
+          top: 0.588
+          width: 0.5
+          height: 0.036
     page: "185"
     comment: "drugi twarzowy błąd: „wyraźnie ujrzała wyraźnie twarz”, już wyraźniej nie dało się jej ujrzeć ;)"
     addedAt: "2024-01-07"

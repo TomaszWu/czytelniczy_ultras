@@ -35,6 +35,11 @@ errors:
     photos:
       - file: ./blad-05830ea4f7d1.webp
         fit: auto
+        focus:
+          left: 0.233
+          top: 0.764
+          width: 0.547
+          height: 0.001
     page: "69"
     comment: “był (...) za wielki egoista”
     addedAt: "2025-08-25"
@@ -43,6 +48,11 @@ errors:
     photos:
       - file: ./blad-b62d756f8fec.webp
         fit: auto
+        focus:
+          left: 0.29
+          top: 0.266
+          width: 0.333
+          height: 0.276
     page: "81"
     comment: generalnie w całej książce lekki chaos interpunkcyjny. Raz kropka jest, innym razem nie
     addedAt: "2025-08-25"
@@ -51,6 +61,11 @@ errors:
     photos:
       - file: ./blad-f9d2c3315fe1.webp
         fit: auto
+        focus:
+          left: 0.625
+          top: 0.33
+          width: 0.03
+          height: 0.002
     page: "307"
     comment: madafaka, wara od mojego “wraka”
     addedAt: "2025-08-25"
@@ -59,6 +74,11 @@ errors:
     photos:
       - file: ./blad-55f6906a65f9.webp
         fit: auto
+        focus:
+          left: 0.333
+          top: 0.375
+          width: 0.087
+          height: 0.006
     addedAt: "2025-08-25"
 sources:
   - platform: instagram

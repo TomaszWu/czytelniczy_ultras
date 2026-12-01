@@ -24,6 +24,11 @@ errors:
     photos:
       - file: ./blad-336ab5cc058b.webp
         fit: auto
+        focus:
+          left: 0.502
+          top: 0.501
+          width: 0.341
+          height: 0.004
     page: "548"
     comment: scena śmierci jednej z bohaterek, za oknem rok 1871. Z ust jednego z bohaterów pada sformułowanie „odruchy bezwarunkowe”. Pojęcie to zostało jednak zdefiniowane przez Iwana Pawłowa dopiero na początku XX wieku. Tak więc bohater tej sceny posługuje się terminologią z przyszłości.
     addedAt: "2026-08-10"
@@ -32,6 +37,11 @@ errors:
     photos:
       - file: ./blad-f52411e22eb2.webp
         fit: auto
+        focus:
+          left: 0.098
+          top: 0.514
+          width: 0.07
+          height: 0.004
     page: "631"
     comment: Thomas Buddenbrook zostaje opisany jako „wypalony mężczyzna”. Moim zdaniem narzuca to interpretację stanu tej postaci. Wypalenie kojarzy się bowiem obecnie z wypaleniem zawodowym, a to spłaszcza opis stanu, w którym znajdował się bohater.
     addedAt: "2026-08-10"

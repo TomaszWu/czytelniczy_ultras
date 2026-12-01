@@ -29,6 +29,11 @@ errors:
     photos:
       - file: ./blad-6876f4792f2c.webp
         fit: auto
+        focus:
+          left: 0.528
+          top: 0.444
+          width: 0.14
+          height: 0.18
     page: "212"
     comment: zawroty słowy zamiast głowy, bywa. Fajniejsze byłyby jeszcze „Zawroty sławy”, jak tytuł brazylijskiego tasiemca
     addedAt: "2024-04-21"
@@ -37,6 +42,11 @@ errors:
     photos:
       - file: ./blad-bca1b838488d.webp
         fit: auto
+        focus:
+          left: 0.383
+          top: 0.482
+          width: 0.137
+          height: 0.2
     page: "395"
     comment: gwiazd zamiast gwizd.
     addedAt: "2024-04-21"

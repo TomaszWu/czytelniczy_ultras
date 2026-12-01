@@ -29,6 +29,11 @@ errors:
     photos:
       - file: ./blad-c953998595db.webp
         fit: auto
+        focus:
+          left: 0.53
+          top: 0.246
+          width: 0.043
+          height: 0.002
     page: "27"
     comment: nie służy niczemu prócz sobie, wg mnie tak byłoby poprawniej. Chociaż... może to osobliwa fraza autora, o czym dalej ;)
     addedAt: "2025-02-01"

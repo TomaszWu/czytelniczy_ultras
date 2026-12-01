@@ -42,6 +42,11 @@ errors:
     photos:
       - file: ./blad-64d175d6053e.webp
         fit: auto
+        focus:
+          left: 0.293
+          top: 0.432
+          width: 0.217
+          height: 0.012
     page: "50"
     comment: „dla dziewczyn w jej wieku”
     addedAt: "2023-05-03"
@@ -50,6 +55,11 @@ errors:
     photos:
       - file: ./blad-36d2594e2186.webp
         fit: auto
+        focus:
+          left: 0.128
+          top: 0.604
+          width: 0.58
+          height: 0.038
     page: "205"
     comment: zjedzone „od”
     addedAt: "2023-05-03"

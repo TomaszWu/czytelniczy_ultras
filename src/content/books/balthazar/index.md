@@ -38,6 +38,11 @@ errors:
     photos:
       - file: ./blad-a10e584ab5b1.webp
         fit: auto
+        focus:
+          left: 0.563
+          top: 0.131
+          width: 0.125
+          height: 0.003
     page: "102"
     comment: mie zamiar nie
     addedAt: "2025-08-10"
@@ -46,6 +51,11 @@ errors:
     photos:
       - file: ./blad-b3be91f794c2.webp
         fit: auto
+        focus:
+          left: 0.378
+          top: 0.555
+          width: 0.087
+          height: 0.006
     page: "115"
     comment: umieć drogi na pamięć? Raczej znać
     addedAt: "2025-08-10"
@@ -54,6 +64,11 @@ errors:
     photos:
       - file: ./blad-7f8c85dea4ba.webp
         fit: auto
+        focus:
+          left: 0.6
+          top: 0.159
+          width: 0.055
+          height: 0.003
     page: "155"
     comment: one sięgnąć do czarny welon
     addedAt: "2025-08-10"
@@ -62,6 +77,11 @@ errors:
     photos:
       - file: ./blad-15020ac54fa9.webp
         fit: auto
+        focus:
+          left: 0.095
+          top: 0.346
+          width: 0.088
+          height: 0.003
     page: "155"
     comment: v zamiar y, może błąd drukarski?
     addedAt: "2025-08-10"

@@ -11,7 +11,7 @@ tags:
   - stópki
 publishedAt: "2026-06-01"
 createdAt: "2026-06-01T17:40:59.000Z"
-updatedAt: "2026-11-29T20:07:13.975Z"
+updatedAt: "2026-12-01T20:46:24.627Z"
 urlLocked: true
 editions:
   - id: w1
@@ -26,6 +26,11 @@ errors:
     photos:
       - file: ./blad-b549c5165b8e.webp
         fit: auto
+        focus:
+          left: 0.673
+          top: 0.914
+          width: 0.18
+          height: 0.018
     page: "168"
     comment: ja po „przeciwnie” dałbym przecinek
     addedAt: "2026-06-01"
@@ -42,6 +47,11 @@ errors:
     photos:
       - file: ./blad-2b78b9a6310b.webp
         fit: auto
+        focus:
+          left: 0.23
+          top: 0.122
+          width: 0.005
+          height: 0.314
     page: 214, 234, 248
     comment: tajemnicze wcięcia. Tajemnicze niczym Stonehenge. Czy to ślady kosmitów? 👽
     addedAt: "2026-06-01"
@@ -50,18 +60,22 @@ errors:
     photos:
       - file: ./blad-7ea58c4e8812.webp
         fit: auto
+        focus:
+          left: 0.29
+          top: 0.2
+          width: 0.018
+          height: 0.256
     addedAt: "2026-06-01"
   - id: e_p5kkwr6vqg
     edition: w1
     photos:
       - file: ./blad-2e7e497e70b7.webp
         fit: auto
-    addedAt: "2026-06-01"
-  - id: e_1wzvexkzj1
-    edition: w1
-    photos:
-      - file: ./blad-e5f24763d014.webp
-        fit: auto
+        focus:
+          left: 0.305
+          top: 0.394
+          width: 0.005
+          height: 0.128
     addedAt: "2026-06-01"
 sources:
   - platform: instagram

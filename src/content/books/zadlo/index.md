@@ -32,6 +32,11 @@ errors:
     photos:
       - file: ./blad-d17e98fadf5b.webp
         fit: auto
+        focus:
+          left: 0.128
+          top: 0.257
+          width: 0.107
+          height: 0.396
     page: 386–387
     comment: to nie jest błąd sensu stricto tudzież par excellence, ale natężenie imienia bohatera na początkach kolejnych akapitów jest trochę duże.
     addedAt: "2026-04-12"
@@ -40,6 +45,11 @@ errors:
     photos:
       - file: ./blad-f052c30c87c5.webp
         fit: auto
+        focus:
+          left: 0.123
+          top: 0.083
+          width: 0.125
+          height: 0.643
     addedAt: "2026-04-12"
 sources:
   - platform: instagram

@@ -28,6 +28,11 @@ errors:
     photos:
       - file: ./blad-44d62c3f1182.webp
         fit: auto
+        focus:
+          left: 0.418
+          top: 0.394
+          width: 0.29
+          height: 0.182
     page: "273"
     comment: dowiadujemy się, że w @tygodnikpolityka nie dojdzie do rozliczeń środowiskowych rozliczeń, uff
     addedAt: "2024-05-01"
@@ -36,6 +41,11 @@ errors:
     photos:
       - file: ./blad-88d2cc059d45.webp
         fit: auto
+        focus:
+          left: 0.478
+          top: 0.416
+          width: 0.135
+          height: 0.168
     page: "494"
     comment: znał wydawcę, ale tutaj Urban zadzwonił raczej do wydawcy.
     addedAt: "2024-05-01"

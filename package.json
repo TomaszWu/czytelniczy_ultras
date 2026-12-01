@@ -53,6 +53,7 @@
     "check": "npm run typecheck && npm run test && npm run validate",
     "import:instagram": "tsx scripts/import-instagram.ts",
     "optimize:images": "tsx scripts/optimize-images.ts",
+    "photos:focus": "tsx scripts/photo-focus.ts",
     "screenshots": "tsx scripts/screenshots.ts",
     "test:e2e": "tsx tests/e2e.ts",
     "test:video": "tsx tests/video-bubble.ts"

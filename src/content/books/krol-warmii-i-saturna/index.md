@@ -33,6 +33,11 @@ errors:
     photos:
       - file: ./blad-1b4f121cca1b.webp
         fit: auto
+        focus:
+          left: 0.575
+          top: 0.797
+          width: 0.133
+          height: 0.003
     page: "138"
     comment: pracującego o niego Polaka, zamiast “u niego”, wypatrzone przez @lulabajek
     addedAt: "2025-03-21"

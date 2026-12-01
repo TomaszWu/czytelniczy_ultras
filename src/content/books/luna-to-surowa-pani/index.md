@@ -32,6 +32,11 @@ errors:
     photos:
       - file: ./blad-3bbb72454f64.webp
         fit: auto
+        focus:
+          left: 0.525
+          top: 0.338
+          width: 0.093
+          height: 0.002
     page: "137"
     comment: wziąć, dostać na tapet a nie tapetę! Widza zdobyta dzięki wykładom od @slsweks na zupełnie inny temat ;)
     addedAt: "2025-02-27"

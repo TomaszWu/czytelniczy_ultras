@@ -25,6 +25,11 @@ errors:
     photos:
       - file: ./blad-779470a31c05.webp
         fit: auto
+        focus:
+          left: 0.188
+          top: 0.233
+          width: 0.737
+          height: 0.623
     page: 217, 234
     comment: nie jestem specjalistą od broni, ale w tych fragmentach raczej jest mowa o rewolwerze a nie pistolecie. Pistolet ma magazynek. To sprawia, że (str. 217) nie można powiedzieć na oko, ile mieści on naboi oraz (str. 234) trzeba go ręcznie opróżnić, aby dopiero następnie wyrzucić kule na trawnik. Aby zyskać pewność należałoby sięgnąć po oryginał lub inne tłumaczenie. Mnie wygodniej jest założyć błąd, aby móc wrzucić tutaj tę książkę. Jej lektura średnio mi się spodobała, więc przynajmniej w ten sposób niech się do czegoś przyda.
     addedAt: "2026-01-15"
@@ -33,6 +38,11 @@ errors:
     photos:
       - file: ./blad-0b675055d149.webp
         fit: auto
+        focus:
+          left: 0.328
+          top: 0.3
+          width: 0.307
+          height: 0.004
     addedAt: "2026-01-15"
 sources:
   - platform: instagram

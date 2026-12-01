@@ -37,6 +37,11 @@ errors:
     photos:
       - file: ./blad-a7396684dcb0.webp
         fit: auto
+        focus:
+          left: 0.61
+          top: 0.542
+          width: 0.1
+          height: 0.002
     page: "64"
     comment: brak kropki
     addedAt: "2024-11-11"

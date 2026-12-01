@@ -24,6 +24,11 @@ errors:
     photos:
       - file: ./blad-c8b061e12c67.webp
         fit: auto
+        focus:
+          left: 0.603
+          top: 0.51
+          width: 0.267
+          height: 0.004
     page: "23"
     comment: “zwyczerpania”. Najpiękniejszy scenariusz. Śliczny błąd od razu na pierwszych stronach. Stres od razu się ulatnia. Można skupić się na delektowaniu książką.
     addedAt: "2026-01-30"

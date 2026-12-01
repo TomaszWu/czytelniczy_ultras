@@ -41,6 +41,11 @@ errors:
     photos:
       - file: ./blad-dd715b59d0be.webp
         fit: auto
+        focus:
+          left: 0.233
+          top: 0.326
+          width: 0.142
+          height: 0.008
     page: "104"
     comment: zabawny błąd, jako że książka ma elementy dramatu, wypowiedzi bohaterów są wyśrodkowane. Wszystkie, prócz tej jednej.
     addedAt: "2025-12-01"
@@ -49,6 +54,11 @@ errors:
     photos:
       - file: ./blad-22a7b12b6aa2.webp
         fit: auto
+        focus:
+          left: 0.545
+          top: 0.814
+          width: 0.178
+          height: 0.017
     page: "201"
     comment: z niespotykaną raczej powinno być pisane razem.
     addedAt: "2025-12-01"
@@ -57,6 +67,11 @@ errors:
     photos:
       - file: ./blad-4df688eb84b4.webp
         fit: auto
+        focus:
+          left: 0.243
+          top: 0.199
+          width: 0.14
+          height: 0.013
     page: "331"
     comment: przeuroczy błąd, nie do końca rozstrzelone słowo.
     addedAt: "2025-12-01"

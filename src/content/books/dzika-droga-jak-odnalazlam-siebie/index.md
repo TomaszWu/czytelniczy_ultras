@@ -32,6 +32,11 @@ errors:
     photos:
       - file: ./blad-c73bac5bb0e3.webp
         fit: auto
+        focus:
+          left: 0.245
+          top: 0.264
+          width: 0.235
+          height: 0.012
     page: "123"
     comment: Zagospodarowan-i-a, zgubione „i”, przymiotnik zamiast rzeczownika w dopełniaczu
     addedAt: "2024-03-17"
@@ -40,6 +45,11 @@ errors:
     photos:
       - file: ./blad-9715ff306068.webp
         fit: auto
+        focus:
+          left: 0.315
+          top: 0.21
+          width: 0.133
+          height: 0.012
     page: "184"
     comment: śnieg-u,  zgubione „u”, mianownik zamiast dopełniacza
     addedAt: "2024-03-17"
@@ -48,6 +58,11 @@ errors:
     photos:
       - file: ./blad-00f02b08b98e.webp
         fit: auto
+        focus:
+          left: 0.57
+          top: 0.024
+          width: 0.255
+          height: 0.27
     page: "275"
     comment: zawierająca, ogonek od „ą” się zgubił i nie znalazł
     addedAt: "2024-03-17"
@@ -56,6 +71,11 @@ errors:
     photos:
       - file: ./blad-9d9cfb2a33fa.webp
         fit: auto
+        focus:
+          left: 0.158
+          top: 0.28
+          width: 0.127
+          height: 0.212
     page: "247"
     comment: „Towarzysze! Szarpniecie?!” A tutaj raczej szarpnięcie
     addedAt: "2024-03-17"

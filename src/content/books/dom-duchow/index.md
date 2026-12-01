@@ -25,6 +25,11 @@ errors:
     photos:
       - file: ./blad-8fcb0a183c62.webp
         fit: auto
+        focus:
+          left: 0.338
+          top: 0.158
+          width: 0.14
+          height: 0.003
     page: "314"
     comment: powtórzenie! W szkole takie rzeczy były podkreślane, więc i ja podkreślam.
     addedAt: "2026-02-22"

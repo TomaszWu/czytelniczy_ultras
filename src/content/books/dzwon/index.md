@@ -22,6 +22,11 @@ errors:
     photos:
       - file: ./blad-ef5e11b614bf.webp
         fit: auto
+        focus:
+          left: 0.235
+          top: 0.497
+          width: 0.113
+          height: 0.004
     page: "44"
     comment: rozmyślając “a butelkach”
     addedAt: "2025-07-27"
@@ -30,6 +35,11 @@ errors:
     photos:
       - file: ./blad-6ea01e4db7fb.webp
         fit: auto
+        focus:
+          left: 0.128
+          top: 0.717
+          width: 0.707
+          height: 0.026
     page: "234"
     comment: "I wszyscy razem : nie-zado-wolony!"
     addedAt: "2025-07-27"

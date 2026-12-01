@@ -32,6 +32,11 @@ errors:
     photos:
       - file: ./blad-907ddb672fbd.webp
         fit: auto
+        focus:
+          left: 0.228
+          top: 0.458
+          width: 0.08
+          height: 0.005
     page: "155"
     comment: w tym zdaniu „ja” proponuję a szansa oferuje, nie „oferuję”
     addedAt: "2024-09-15"
@@ -40,6 +45,11 @@ errors:
     photos:
       - file: ./blad-5be1f914fd3d.webp
         fit: auto
+        focus:
+          left: 0.11
+          top: 0.315
+          width: 0.703
+          height: 0.128
     page: "188"
     comment: może to mój błąd, że nie rozpoznaję jakiegoś odwołania czy cytatu ale w tym miejscu bardziej by chyba pasowało „dasz” niż „masz”?
     addedAt: "2024-09-15"
@@ -48,6 +58,11 @@ errors:
     photos:
       - file: ./blad-e8f819c771aa.webp
         fit: auto
+        focus:
+          left: 0.335
+          top: 0.023
+          width: 0.172
+          height: 0.002
     page: "422"
     comment: koOordynacji, piękny błąd 🥲
     addedAt: "2024-09-15"

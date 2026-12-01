@@ -27,6 +27,11 @@ errors:
     photos:
       - file: ./blad-bc14087d3aa4.webp
         fit: auto
+        focus:
+          left: 0.168
+          top: 0.572
+          width: 0.665
+          height: 0.012
     page: 32, 36
     comment: oba wyglądają na rękawice rzucone językowi niemieckiemu w kategorii najdłuższego słowa. Błędy niebanalne, plus za urokliwość
     addedAt: "2024-04-14"
@@ -35,6 +40,11 @@ errors:
     photos:
       - file: ./blad-d08b9bb2a771.webp
         fit: auto
+        focus:
+          left: 0.15
+          top: 0.182
+          width: 0.65
+          height: 0.022
     page: "106"
     comment: neologim “nabiegakrew”, przydałoby się tutaj małe cięcie
     addedAt: "2024-04-14"
@@ -43,6 +53,11 @@ errors:
     photos:
       - file: ./blad-d2d027561335.webp
         fit: auto
+        focus:
+          left: 0.578
+          top: 0.352
+          width: 0.167
+          height: 0.004
     page: "119"
     comment: kolejne cięcie aż się prosi
     addedAt: "2024-04-14"
@@ -51,6 +66,11 @@ errors:
     photos:
       - file: ./blad-ce3a4e4bd4d5.webp
         fit: auto
+        focus:
+          left: 0.205
+          top: 0.186
+          width: 0.138
+          height: 0.012
     page: "144"
     comment: dwu stu joł
     addedAt: "2024-04-14"
@@ -59,6 +79,11 @@ errors:
     photos:
       - file: ./blad-2220d2a59c79.webp
         fit: auto
+        focus:
+          left: 0.158
+          top: 0.364
+          width: 0.687
+          height: 0.166
     page: "180"
     comment: uroczo zagubiona spacja :-C
     addedAt: "2024-04-14"
@@ -67,6 +92,11 @@ errors:
     photos:
       - file: ./blad-3e703e9b966d.webp
         fit: auto
+        focus:
+          left: 0.413
+          top: 0.1
+          width: 0.177
+          height: 0.008
     page: "227"
     comment: coś się tutaj wydarzyło nie ten teges
     addedAt: "2024-04-14"
@@ -75,6 +105,11 @@ errors:
     photos:
       - file: ./blad-ce60f3203142.webp
         fit: auto
+        focus:
+          left: 0.2
+          top: 0.542
+          width: 0.108
+          height: 0.002
     page: "272"
     comment: orazmój
     addedAt: "2024-04-14"
@@ -83,6 +118,11 @@ errors:
     photos:
       - file: ./blad-66e7fc18417f.webp
         fit: auto
+        focus:
+          left: 0.52
+          top: 0.466
+          width: 0.09
+          height: 0.004
     page: "288"
     comment: zagubiony ogonek.
     addedAt: "2024-04-14"
@@ -91,6 +131,11 @@ errors:
     photos:
       - file: ./blad-6927dbcb0753.webp
         fit: auto
+        focus:
+          left: 0.543
+          top: 0.258
+          width: 0.087
+          height: 0.002
     addedAt: "2024-04-14"
 sources:
   - platform: instagram

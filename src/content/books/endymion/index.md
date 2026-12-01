@@ -35,6 +35,11 @@ errors:
     photos:
       - file: ./blad-f4f61d671eff.webp
         fit: auto
+        focus:
+          left: 0.46
+          top: 0.413
+          width: 0.088
+          height: 0.005
     page: "149"
     comment: jakiś dziwoląg
     addedAt: "2025-05-15"
@@ -43,6 +48,11 @@ errors:
     photos:
       - file: ./blad-0a9ce5d900b4.webp
         fit: auto
+        focus:
+          left: 0.203
+          top: 0.203
+          width: 0.677
+          height: 0.017
     page: "189"
     comment: księżycowyej, pisownia godna międzywojnia
     addedAt: "2025-05-15"
@@ -51,6 +61,11 @@ errors:
     photos:
       - file: ./blad-edb16a3accf0.webp
         fit: auto
+        focus:
+          left: 0.255
+          top: 0.48
+          width: 0.158
+          height: 0.002
     page: "447"
     comment: . małe nie po kropce.
     addedAt: "2025-05-15"
@@ -59,6 +74,11 @@ errors:
     photos:
       - file: ./blad-3f79287df19f.webp
         fit: auto
+        focus:
+          left: 0.335
+          top: 0.259
+          width: 0.153
+          height: 0.002
     page: "589"
     comment: zdublowane niszczyciele
     addedAt: "2025-05-15"
@@ -67,6 +87,11 @@ errors:
     photos:
       - file: ./blad-9bfebf9a3635.webp
         fit: auto
+        focus:
+          left: 0.253
+          top: 0.377
+          width: 0.617
+          height: 0.03
     addedAt: "2025-05-15"
 sources:
   - platform: instagram

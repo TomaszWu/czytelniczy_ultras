@@ -32,6 +32,11 @@ errors:
     photos:
       - file: ./blad-a1934061ddb2.webp
         fit: auto
+        focus:
+          left: 0.738
+          top: 0.036
+          width: 0.107
+          height: 0.026
     page: "36"
     comment: na moje skromne oko podwójna spacja
     addedAt: "2023-07-01"
@@ -40,6 +45,11 @@ errors:
     photos:
       - file: ./blad-c318cfbd099f.webp
         fit: auto
+        focus:
+          left: 0.507
+          top: 0.038
+          width: 0.191
+          height: 0.599
     page: "163"
     comment: przyznaję, że nie sprawdzałem. Z kontekstu zakładam jednak, że José Gil pisał tutaj o „tanich” miłostkach.
     addedAt: "2023-07-01"
@@ -48,6 +58,11 @@ errors:
     photos:
       - file: ./blad-52ca0814b978.webp
         fit: auto
+        focus:
+          left: 0.618
+          top: 0.148
+          width: 0.115
+          height: 0.01
     addedAt: "2023-07-01"
 sources:
   - platform: instagram

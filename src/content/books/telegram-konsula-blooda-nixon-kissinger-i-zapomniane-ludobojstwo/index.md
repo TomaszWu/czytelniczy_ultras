@@ -28,6 +28,11 @@ errors:
     photos:
       - file: ./blad-ddb6d3d2b2ed.webp
         fit: auto
+        focus:
+          left: 0.428
+          top: 0.157
+          width: 0.272
+          height: 0.01
     addedAt: "2022-09-21"
 sources:
   - platform: instagram

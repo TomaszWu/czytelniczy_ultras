@@ -32,6 +32,7 @@ errors:
     photos:
       - file: ./blad-00958ffadd70.webp
         fit: auto
+        focus: false
     page: "313"
     comment: podejrzewam, że błąd drukarski. Tąpnięcie całej strony ⚡️
     addedAt: "2024-08-12"

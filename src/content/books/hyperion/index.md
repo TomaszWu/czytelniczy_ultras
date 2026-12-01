@@ -35,6 +35,11 @@ errors:
     photos:
       - file: ./blad-45803b73b059.webp
         fit: auto
+        focus:
+          left: 0.06
+          top: 0.323
+          width: 0.323
+          height: 0.01
     addedAt: "2023-01-06"
 sources:
   - platform: instagram

@@ -31,6 +31,11 @@ errors:
     photos:
       - file: ./blad-cc62ce3173f3.webp
         fit: auto
+        focus:
+          left: 0.268
+          top: 0.558
+          width: 0.09
+          height: 0.002
     page: "93"
     comment: brak kropki.
     addedAt: "2025-03-29"
@@ -39,6 +44,11 @@ errors:
     photos:
       - file: ./blad-dc2058fe929d.webp
         fit: auto
+        focus:
+          left: 0.223
+          top: 0.286
+          width: 0.137
+          height: 0.344
     page: "223"
     comment: "błędna dwójka w lotto: niepotrzebna pauza dialogowa oraz „co” zamiast „do”. Ew. mogłoby być „Co do cholery!”."
     addedAt: "2025-03-29"
@@ -47,6 +57,11 @@ errors:
     photos:
       - file: ./blad-1005e0ac5fee.webp
         fit: auto
+        focus:
+          left: 0.255
+          top: 0.122
+          width: 0.055
+          height: 0.002
     page: "227"
     comment: znów niepotrzebna pauza dialogowa.
     addedAt: "2025-03-29"
@@ -55,6 +70,11 @@ errors:
     photos:
       - file: ./blad-9d098c094025.webp
         fit: auto
+        focus:
+          left: 0.255
+          top: 0.194
+          width: 0.088
+          height: 0.002
     page: "265"
     comment: i znów to samo.
     addedAt: "2025-03-29"

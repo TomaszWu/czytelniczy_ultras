@@ -27,6 +27,11 @@ errors:
     photos:
       - file: ./blad-48b3cbe7fc8e.webp
         fit: auto
+        focus:
+          left: 0.358
+          top: 0.146
+          width: 0.305
+          height: 0.038
     page: "195"
     comment: Little Rock na moment, w rozmowie, staje się Liitle Rock.
     addedAt: "2024-05-03"

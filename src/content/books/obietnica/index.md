@@ -32,6 +32,11 @@ errors:
     photos:
       - file: ./blad-c24d7edf86fd.webp
         fit: auto
+        focus:
+          left: 0.048
+          top: 0.24
+          width: 0.192
+          height: 0.007
     page: "270"
     addedAt: "2022-07-30"
 sources:

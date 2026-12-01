@@ -30,6 +30,11 @@ errors:
     photos:
       - file: ./blad-a4955d902de7.webp
         fit: auto
+        focus:
+          left: 0.39
+          top: 0.364
+          width: 0.15
+          height: 0.004
     page: "132"
     comment: “ze” zamiast “że”
     addedAt: "2025-10-05"
@@ -38,6 +43,11 @@ errors:
     photos:
       - file: ./blad-6dc94f3a081b.webp
         fit: auto
+        focus:
+          left: 0.003
+          top: 0.353
+          width: 0.525
+          height: 0.238
     page: "256"
     comment: raczej “odezwał się” zamiast “odezwało”
     addedAt: "2025-10-05"

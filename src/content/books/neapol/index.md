@@ -61,6 +61,11 @@ errors:
     photos:
       - file: ./blad-c947159b18ac.webp
         fit: auto
+        focus:
+          left: 0.958
+          top: 0.568
+          width: 0.015
+          height: 0.087
     page: "44"
     comment: zjedzone „i”
     addedAt: "2024-10-12"
@@ -69,6 +74,11 @@ errors:
     photos:
       - file: ./blad-6f336465ac96.webp
         fit: auto
+        focus:
+          left: 0.958
+          top: 0.565
+          width: 0.015
+          height: 0.09
     page: "162"
     comment: o wpadło w kursywę
     addedAt: "2024-10-12"
@@ -77,6 +87,11 @@ errors:
     photos:
       - file: ./blad-0f9eaf1192cb.webp
         fit: auto
+        focus:
+          left: 0.413
+          top: 0.088
+          width: 0.157
+          height: 0.002
     page: "168"
     comment: „rozniosła się informacja”, ew. „rozniosła informację”, tutaj mamy coś pomiędzy, i jest to niepoprawne
     addedAt: "2024-10-12"

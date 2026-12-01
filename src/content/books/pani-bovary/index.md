@@ -25,6 +25,11 @@ errors:
     photos:
       - file: ./blad-24870a404128.webp
         fit: auto
+        focus:
+          left: 0.223
+          top: 0.567
+          width: 0.125
+          height: 0.003
     page: "184"
     comment: dodatkowy tab
     addedAt: "2026-01-04"
@@ -33,6 +38,11 @@ errors:
     photos:
       - file: ./blad-79ac885e1e33.webp
         fit: auto
+        focus:
+          left: 0.09
+          top: 0.386
+          width: 0.643
+          height: 0.032
     page: "226"
     comment: wypowiedź przerwana łamaniem wiersza
     addedAt: "2026-01-04"
@@ -41,6 +51,11 @@ errors:
     photos:
       - file: ./blad-7afb88c1439e.webp
         fit: auto
+        focus:
+          left: 0.183
+          top: 0.424
+          width: 0.485
+          height: 0.028
     page: "260"
     comment: brak zamknięcia cudzysłowu
     addedAt: "2026-01-04"

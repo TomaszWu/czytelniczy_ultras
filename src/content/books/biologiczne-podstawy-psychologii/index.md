@@ -37,6 +37,11 @@ errors:
     photos:
       - file: ./blad-05b464f38807.webp
         fit: auto
+        focus:
+          left: 0.218
+          top: 0.596
+          width: 0.575
+          height: 0.01
     page: "406"
     comment: błąd przy łamaniu gołębi 🕊️
     addedAt: "2024-08-29"

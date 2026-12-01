@@ -42,6 +42,11 @@ errors:
     photos:
       - file: ./blad-c19f20096a62.webp
         fit: auto
+        focus:
+          left: 0.23
+          top: 0.171
+          width: 0.165
+          height: 0.002
     page: "11"
     comment: “aż pół każdego miesiąca”, może bardziej “połowa” by tutaj pasowała?
     addedAt: "2025-06-29"

@@ -33,7 +33,14 @@ photos:                     # pierwsze = główne
 errors:
   - id: e_7wq2m0d9hk
     edition: w1
-    photos: [{ file: ./blad-91be0c7d22aa.webp, alt: "" }]
+    photos:
+      - file: ./blad-91be0c7d22aa.webp
+        alt: ""
+        focus:              # czerwone zaznaczenie na zdjęciu (ułamki 0–1), wykrywane automatycznie
+          left: 0.31
+          top: 0.62
+          width: 0.4
+          height: 0.01
     page: "57"
     category: literowka     # id z src/data/categories.yaml
     wrong: tylko kwesti czasu

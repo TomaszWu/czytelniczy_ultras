@@ -35,12 +35,30 @@ const optDateTime = z.preprocess((v) => (v instanceof Date ? v.toISOString() : c
 export const PHOTO_FILE_RE = /^\.\/[a-z0-9][a-z0-9._-]*\.(webp|avif|jpe?g|png)$/i;
 export const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
+const unit = z.number().min(0).max(1);
+
 export function photoSchema<F extends z.ZodType>(file: F) {
   return z.object({
     file,
     alt: text,
     /** Sposób prezentacji na liście: auto = przytnij tylko gdy proporcje są niemal 3:4. */
     fit: z.enum(['auto', 'cover', 'contain']).default('auto'),
+    /**
+     * Zdjęcia błędów: obszar czerwonego zaznaczenia autora (ułamki szerokości i wysokości, core/marks.ts).
+     * Miniatura w Erracie pokazuje wycinek wokół niego. Brak = całe zdjęcie;
+     * `false` = całe zdjęcie na stałe (automat już go nie uzupełni).
+     */
+    focus: z
+      .union([
+        z
+          .object({ left: unit, top: unit, width: unit, height: unit })
+          .refine(
+            (f) => f.width > 0 && f.height > 0 && f.left + f.width <= 1.0001 && f.top + f.height <= 1.0001,
+            'Obszar zaznaczenia wychodzi poza zdjęcie',
+          ),
+        z.literal(false),
+      ])
+      .optional(),
   });
 }
 

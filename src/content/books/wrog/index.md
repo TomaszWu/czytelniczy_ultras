@@ -40,6 +40,11 @@ errors:
     photos:
       - file: ./blad-220c8f303f86.webp
         fit: auto
+        focus:
+          left: 0.393
+          top: 0.722
+          width: 0.072
+          height: 0.002
     page: "355"
     comment: tutaj przydałby się przecinek
     addedAt: "2025-01-08"
@@ -48,6 +53,11 @@ errors:
     photos:
       - file: ./blad-33cdc1346c18.webp
         fit: auto
+        focus:
+          left: 0.358
+          top: 0.426
+          width: 0.042
+          height: 0.002
     page: "395"
     comment: a tutaj z kolei przecinek zbędny.
     addedAt: "2025-01-08"

@@ -31,6 +31,11 @@ errors:
     photos:
       - file: ./blad-d4ca663f4189.webp
         fit: auto
+        focus:
+          left: 0.168
+          top: 0.072
+          width: 0.35
+          height: 0.228
     page: "596"
     comment: Saska w książce parę razy się przewija ale po kolei. Saska Kępa to dzielnica Warszawy. Na Saskiej Kępie jest ul. Saska. Na ul. Saskiej jest sporo różnych rzeczy, m.in. stacja krwiodawstwa czy moje super liceum ;) że na Saskiej Kępie miałem okazję się wychować, w pięknym, dużym domu, takim dziesięciopiętrowym ;) coś mi w tej Zakopiańskiej na Saskiej mocno zazgrzytało.
     addedAt: "2024-03-25"

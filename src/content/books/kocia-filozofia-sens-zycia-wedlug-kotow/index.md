@@ -25,7 +25,7 @@ tags:
   - snob
 publishedAt: "2023-08-19"
 createdAt: "2023-08-19T10:19:01.000Z"
-updatedAt: "2026-11-29T20:07:13.346Z"
+updatedAt: "2026-12-01T20:46:24.652Z"
 urlLocked: true
 editions:
   - id: w1
@@ -39,12 +39,11 @@ errors:
     photos:
       - file: ./blad-c3fb17b6cbe5.webp
         fit: auto
-    addedAt: "2023-08-19"
-  - id: e_ggmcq6reyt
-    edition: w1
-    photos:
-      - file: ./blad-58b0a5a21c39.webp
-        fit: auto
+        focus:
+          left: 0.663
+          top: 0.445
+          width: 0.165
+          height: 0.004
     addedAt: "2023-08-19"
 sources:
   - platform: instagram

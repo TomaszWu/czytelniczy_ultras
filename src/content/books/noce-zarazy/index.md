@@ -34,6 +34,11 @@ errors:
     photos:
       - file: ./blad-a69df7011103.webp
         fit: auto
+        focus:
+          left: 0.45
+          top: 0.334
+          width: 0.123
+          height: 0.012
     page: "96"
     comment: trudny do przedstawienia błąd, musicie uwierzyć na słowo ;) w dialogu toczącym się między kobietą a mężczyzną na moment pan staje się panią ;)
     addedAt: "2023-12-17"
@@ -42,6 +47,11 @@ errors:
     photos:
       - file: ./blad-b7d50c312b28.webp
         fit: auto
+        focus:
+          left: 0.318
+          top: 0.328
+          width: 0.5
+          height: 0.02
     page: "426"
     comment: niepotrzebne „o” się zakradło.
     addedAt: "2023-12-17"

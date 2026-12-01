@@ -40,6 +40,11 @@ errors:
     photos:
       - file: ./blad-92be9cb0a19b.webp
         fit: auto
+        focus:
+          left: 0.365
+          top: 0.622
+          width: 0.13
+          height: 0.004
     page: "307"
     comment: „pod” wjechało zamiast „po”
     addedAt: "2023-12-31"
@@ -48,6 +53,11 @@ errors:
     photos:
       - file: ./blad-c81463cecbc1.webp
         fit: auto
+        focus:
+          left: 0.375
+          top: 0.464
+          width: 0.385
+          height: 0.002
     page: "344"
     comment: krótka zmiana płci. Pan staje się Panią
     addedAt: "2023-12-31"
@@ -56,6 +66,11 @@ errors:
     photos:
       - file: ./blad-f2376ebc8ea4.webp
         fit: auto
+        focus:
+          left: 0.34
+          top: 0.36
+          width: 0.333
+          height: 0.002
     page: "355"
     comment: zaginione „były”, utracona strona bierna
     addedAt: "2023-12-31"
@@ -64,6 +79,11 @@ errors:
     photos:
       - file: ./blad-9c965fb9a784.webp
         fit: auto
+        focus:
+          left: 0.318
+          top: 0.298
+          width: 0.21
+          height: 0.006
     page: "416"
     comment: zjedzona końcówka „ch”
     addedAt: "2023-12-31"

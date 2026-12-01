@@ -36,6 +36,11 @@ errors:
     photos:
       - file: ./blad-b2359e41c348.webp
         fit: auto
+        focus:
+          left: 0.5
+          top: 0.396
+          width: 0.168
+          height: 0.002
     page: "199"
     comment: absolutnie w czołówce albo w absolutnej czołówce. Tutaj obie koncepcje się zlały i przedobrzyły.
     addedAt: "2023-12-17"
@@ -44,6 +49,11 @@ errors:
     photos:
       - file: ./blad-8c51d305f939.webp
         fit: auto
+        focus:
+          left: 0.507
+          top: 0.288
+          width: 0.166
+          height: 0.002
     page: "351"
     comment: ponownie zdublowane „w”.
     addedAt: "2023-12-17"
@@ -52,6 +62,11 @@ errors:
     photos:
       - file: ./blad-83845213ccb0.webp
         fit: auto
+        focus:
+          left: 0.73
+          top: 0.73
+          width: 0.095
+          height: 0.004
     page: "364"
     comment: zażądał kolosalnych pieniędzy i je dostał. Jejku jej, tak wygląda ten świat.
     addedAt: "2023-12-17"

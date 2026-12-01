@@ -35,6 +35,11 @@ errors:
     photos:
       - file: ./blad-86329b35bc23.webp
         fit: auto
+        focus:
+          left: 0.328
+          top: 0.456
+          width: 0.055
+          height: 0.008
     page: "183"
     comment: Maja 🐝 zamiast mają
     addedAt: "2023-12-17"
@@ -43,6 +48,11 @@ errors:
     photos:
       - file: ./blad-679c8de4698b.webp
         fit: auto
+        focus:
+          left: 0.318
+          top: 0.598
+          width: 0.065
+          height: 0.004
     page: "201"
     comment: jak importy i exporty to dewizy 💸💸💸
     addedAt: "2023-12-17"

@@ -35,6 +35,11 @@ errors:
     photos:
       - file: ./blad-5d1d173c2ef2.webp
         fit: auto
+        focus:
+          left: 0.278
+          top: 0.492
+          width: 0.245
+          height: 0.058
     page: 107, 438
     comment: takie powtórzenia, których raczej dałoby się i powinno uniknąć w mojej ocenie.
     addedAt: "2023-02-12"
@@ -43,6 +48,11 @@ errors:
     photos:
       - file: ./blad-d577d39ec453.webp
         fit: auto
+        focus:
+          left: 0.685
+          top: 0.15
+          width: 0.115
+          height: 0.012
     page: "184"
     comment: Holocaust w kontekście XX w. Zagłady to powinna być pisownia wielką literą.
     addedAt: "2023-02-12"
@@ -51,6 +61,11 @@ errors:
     photos:
       - file: ./blad-fc4085229545.webp
         fit: auto
+        focus:
+          left: 0.338
+          top: 0.306
+          width: 0.312
+          height: 0.032
     addedAt: "2023-02-12"
 sources:
   - platform: instagram

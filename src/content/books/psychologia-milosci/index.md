@@ -38,6 +38,11 @@ errors:
     photos:
       - file: ./blad-7acf5cb0c4be.webp
         fit: auto
+        focus:
+          left: 0.093
+          top: 0.022
+          width: 0.005
+          height: 0.038
     page: "10"
     comment: powtórzone „raczej” („raczej nie inaczej”)
     addedAt: "2024-12-06"
@@ -70,6 +75,11 @@ errors:
     photos:
       - file: ./blad-90e424685dfd.webp
         fit: auto
+        focus:
+          left: 0.368
+          top: 0.542
+          width: 0.032
+          height: 0.002
     page: "244"
     comment: zabawny błąd, pogrubienie się nieco rozlało
     addedAt: "2024-12-06"
@@ -78,6 +88,11 @@ errors:
     photos:
       - file: ./blad-d744da1b657f.webp
         fit: auto
+        focus:
+          left: 0.52
+          top: 0.16
+          width: 0.12
+          height: 0.002
     page: "288"
     comment: dwa nawiasy otwarte, jeden zamknięty.
     addedAt: "2024-12-06"
@@ -86,6 +101,11 @@ errors:
     photos:
       - file: ./blad-8f50f921d6de.webp
         fit: auto
+        focus:
+          left: 0.313
+          top: 0.256
+          width: 0.147
+          height: 0.002
     page: "303"
     comment: jeden nawias otwarty, zero zamkniętych.
     addedAt: "2024-12-06"

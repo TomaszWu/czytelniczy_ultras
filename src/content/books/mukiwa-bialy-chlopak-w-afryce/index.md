@@ -36,24 +36,44 @@ errors:
     photos:
       - file: ./blad-e1870fd91988.webp
         fit: auto
+        focus:
+          left: 0.502
+          top: 0.047
+          width: 0.071
+          height: 0.006
     addedAt: "2023-07-25"
   - id: e_sbbfqrwqw8
     edition: w1
     photos:
       - file: ./blad-93749124e826.webp
         fit: auto
+        focus:
+          left: 0.398
+          top: 0.515
+          width: 0.185
+          height: 0.007
     addedAt: "2023-07-25"
   - id: e_0tgsb5df6b
     edition: w1
     photos:
       - file: ./blad-5826e1d87c8d.webp
         fit: auto
+        focus:
+          left: 0.388
+          top: 0.133
+          width: 0.132
+          height: 0.007
     addedAt: "2023-07-25"
   - id: e_jkjh25ways
     edition: w1
     photos:
       - file: ./blad-b6d232633e3a.webp
         fit: auto
+        focus:
+          left: 0.44
+          top: 0.45
+          width: 0.11
+          height: 0.007
     addedAt: "2023-07-25"
 sources:
   - platform: instagram

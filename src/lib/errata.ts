@@ -1,5 +1,6 @@
 import { getImage } from 'astro:assets';
 import { errata } from '../../core/catalog.ts';
+import { errorThumbHref, THUMB } from './error-thumbs.ts';
 import { errorHref, getBooks, getCategories } from './site.ts';
 
 /** Erratę generujemy z rekordów książek — nie ma osobnej bazy błędów. */
@@ -12,9 +13,12 @@ async function collect() {
   return Promise.all(
     list.map(async (item) => {
       const photo = item.photos[0];
-      const thumb = photo
-        ? await getImage({ src: photo.file, width: Math.min(540, photo.file.width), format: 'webp' })
-        : undefined;
+      // Zdjęcie z zaznaczeniem błędu: wycinek wokół zaznaczenia; bez niego — całe zdjęcie.
+      const thumb = photo?.focus
+        ? { src: errorThumbHref(item.slug, item.errorId), attributes: THUMB }
+        : photo
+          ? await getImage({ src: photo.file, width: Math.min(540, photo.file.width), format: 'webp' })
+          : undefined;
       return {
         url: errorHref(item.slug, item.errorId),
         slug: item.slug,

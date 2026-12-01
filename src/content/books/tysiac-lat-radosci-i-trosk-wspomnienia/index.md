@@ -37,6 +37,11 @@ errors:
     photos:
       - file: ./blad-ddf7f0d25d80.webp
         fit: auto
+        focus:
+          left: 0.413
+          top: 0.307
+          width: 0.367
+          height: 0.02
     addedAt: "2023-04-30"
   - id: e_52ymexj6bq
     edition: w1

@@ -36,6 +36,11 @@ errors:
     photos:
       - file: ./blad-df509a567cb8.webp
         fit: auto
+        focus:
+          left: 0.613
+          top: 0.445
+          width: 0.235
+          height: 0.015
     page: 27–28
     comment: „rok później” w odniesieniu do 1781 to miałyby być rok 1783
     addedAt: "2023-06-24"
@@ -44,6 +49,11 @@ errors:
     photos:
       - file: ./blad-9769740c5770.webp
         fit: auto
+        focus:
+          left: 0.635
+          top: 0.498
+          width: 0.18
+          height: 0.004
     page: "174"
     comment: w przypisie zjedzona końcówka. Nie był to żaden skrytożerca. Sam redaktor książki stał za tym incydentem
     addedAt: "2023-06-24"
@@ -52,6 +62,11 @@ errors:
     photos:
       - file: ./blad-e690b1bb8514.webp
         fit: auto
+        focus:
+          left: 0.795
+          top: 0.178
+          width: 0.083
+          height: 0.012
     page: "260"
     comment: kolejny błąd redaktora. „o” zamienione na „i”
     addedAt: "2023-06-24"
@@ -60,6 +75,11 @@ errors:
     photos:
       - file: ./blad-fe7bca4332e4.webp
         fit: auto
+        focus:
+          left: 0.3
+          top: 0.078
+          width: 0.62
+          height: 0.052
     page: "270"
     comment: „Naród, którzy” i coś tutaj nam  zgrzyta.
     addedAt: "2023-06-24"
@@ -68,6 +88,11 @@ errors:
     photos:
       - file: ./blad-ca9be9b6ca93.webp
         fit: auto
+        focus:
+          left: 0.248
+          top: 0.426
+          width: 0.685
+          height: 0.043
     page: "253"
     comment: "200 samolotów miałoby rzekomo DZIENNIE dostarczać 170 000 ton amunicji. Szybki rachunek :"
     addedAt: "2023-06-24"

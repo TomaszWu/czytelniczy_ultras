@@ -16,7 +16,7 @@ tags:
   - recenzjaksiazki
 publishedAt: "2024-08-30"
 createdAt: "2024-08-30T05:21:43.000Z"
-updatedAt: "2026-11-29T20:07:13.500Z"
+updatedAt: "2026-12-01T20:46:24.657Z"
 urlLocked: true
 editions:
   - id: w1
@@ -28,9 +28,6 @@ photos:
 errors:
   - id: e_as3f445rcg
     edition: w1
-    photos:
-      - file: ./blad-a9e368d9358f.webp
-        fit: auto
     page: "78"
     comment: podwójne „i”
     addedAt: "2024-08-30"
@@ -39,6 +36,11 @@ errors:
     photos:
       - file: ./blad-5b8a4179cfa7.webp
         fit: auto
+        focus:
+          left: 0.748
+          top: 0.456
+          width: 0.07
+          height: 0.004
     page: "185"
     comment: zjedzone „to”
     addedAt: "2024-08-30"
@@ -47,6 +49,11 @@ errors:
     photos:
       - file: ./blad-212ae73c1b27.webp
         fit: auto
+        focus:
+          left: 0.183
+          top: 0.44
+          width: 0.17
+          height: 0.004
     page: "198"
     comment: niepoprawna odmiana.
     addedAt: "2024-08-30"
@@ -55,6 +62,11 @@ errors:
     photos:
       - file: ./blad-1a0ff86bfec4.webp
         fit: auto
+        focus:
+          left: 0.615
+          top: 0.39
+          width: 0.238
+          height: 0.006
     addedAt: "2024-08-30"
 sources:
   - platform: instagram

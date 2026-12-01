@@ -35,6 +35,11 @@ errors:
     photos:
       - file: ./blad-7bffbc503f8f.webp
         fit: auto
+        focus:
+          left: 0.268
+          top: 0.31
+          width: 0.407
+          height: 0.052
     page: "328"
     comment: powtórzenie (przyznaję, że to błąd niewielki ;)
     addedAt: "2024-12-20"

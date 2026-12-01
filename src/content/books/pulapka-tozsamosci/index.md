@@ -10,7 +10,7 @@ tags:
   - DebataPubliczna
 publishedAt: "2026-05-30"
 createdAt: "2026-05-30T07:46:20.000Z"
-updatedAt: "2026-11-29T20:07:13.660Z"
+updatedAt: "2026-12-01T20:46:24.644Z"
 urlLocked: true
 editions:
   - id: w1
@@ -24,6 +24,11 @@ errors:
     photos:
       - file: ./blad-4056602a8596.webp
         fit: auto
+        focus:
+          left: 0.355
+          top: 0.131
+          width: 0.1
+          height: 0.006
     page: "87"
     comment: zjedzone „w”
     addedAt: "2026-05-30"
@@ -32,6 +37,11 @@ errors:
     photos:
       - file: ./blad-2e5af249213e.webp
         fit: auto
+        focus:
+          left: 0.668
+          top: 0.144
+          width: 0.117
+          height: 0.008
     page: "129"
     comment: nadmiarowy myślnik/średnik
     addedAt: "2026-05-30"
@@ -40,14 +50,13 @@ errors:
     photos:
       - file: ./blad-0b669077d9bc.webp
         fit: auto
+        focus:
+          left: 0.393
+          top: 0.336
+          width: 0.122
+          height: 0.002
     page: "210"
     comment: nadmiarowe „nie”
-    addedAt: "2026-05-30"
-  - id: e_sfgr49902j
-    edition: w1
-    photos:
-      - file: ./blad-814881d7c430.webp
-        fit: auto
     addedAt: "2026-05-30"
 sources:
   - platform: instagram

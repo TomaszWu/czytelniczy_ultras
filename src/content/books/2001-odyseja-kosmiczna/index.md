@@ -35,6 +35,11 @@ errors:
     photos:
       - file: ./blad-b29a7341eddf.webp
         fit: auto
+        focus:
+          left: 0.435
+          top: 0.202
+          width: 0.158
+          height: 0.006
     page: "135"
     comment: spacja dla odmiany zjedzona
     addedAt: "2023-07-25"
@@ -43,6 +48,11 @@ errors:
     photos:
       - file: ./blad-e741e67af096.webp
         fit: auto
+        focus:
+          left: 0.095
+          top: 0.218
+          width: 0.108
+          height: 0.004
     page: "146"
     comment: "klaszczemy i mówimy sylaby : chmu-rę !"
     addedAt: "2023-07-25"
@@ -51,6 +61,11 @@ errors:
     photos:
       - file: ./blad-50f88036859b.webp
         fit: auto
+        focus:
+          left: 0.578
+          top: 0.108
+          width: 0.105
+          height: 0.006
     page: "149"
     comment: / 162 / 191... - rozstrzelane słowa. Było tego więcej.
     addedAt: "2023-07-25"
@@ -59,6 +74,11 @@ errors:
     photos:
       - file: ./blad-209a3bc9099f.webp
         fit: auto
+        focus:
+          left: 0.165
+          top: 0.489
+          width: 0.113
+          height: 0.004
     page: "56"
     comment: / 66 / 91... - praktycznie wszystkie nie z przymiotnikami oraz przysłówkami w tej książce zapisano oddzielnie. Trzy przykłady a uwierzcie, było tego dużo więcej.
     addedAt: "2023-07-25"

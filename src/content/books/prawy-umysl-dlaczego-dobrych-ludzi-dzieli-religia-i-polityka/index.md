@@ -33,6 +33,11 @@ errors:
     photos:
       - file: ./blad-f9e531abb772.webp
         fit: auto
+        focus:
+          left: 0.633
+          top: 0.648
+          width: 0.035
+          height: 0.002
     page: "187"
     comment: ekstra spacja
     addedAt: "2025-02-19"
@@ -41,6 +46,11 @@ errors:
     photos:
       - file: ./blad-6d730b9a58e7.webp
         fit: auto
+        focus:
+          left: 0.545
+          top: 0.646
+          width: 0.083
+          height: 0.002
     page: "210"
     comment: ekstra „w”
     addedAt: "2025-02-19"

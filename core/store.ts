@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { parseDocument, serializeDocument } from './frontmatter.ts';
 import { newId } from './ids.ts';
 import { sha256, processImage, type PhotoKind } from './images.ts';
+import { findMarks } from './marks.ts';
 import { inside, type Workspace } from './paths.ts';
 import { categorySchema, settingsSchema, storedBookSchema, type Book, type Category, type Settings, type Status } from './schema.ts';
 import { isSafeSlug, slugify, uniqueSlug } from './slug.ts';
@@ -51,6 +52,22 @@ export async function writeAtomic(file: string, content: string | Buffer): Promi
 
 export function referencedFiles(book: Book): string[] {
   return [...book.photos, ...book.errors.flatMap((e) => e.photos)].map((p) => p.file.replace(/^\.\//, ''));
+}
+
+/**
+ * Nowe zdjęcia błędów dostają obszar czerwonego zaznaczenia autora (`focus`, core/marks.ts):
+ * miniatura w Erracie pokazuje wtedy ten fragment. Zdjęcia już obecne we wpisie zostają bez zmian.
+ */
+async function markNewErrorPhotos(dir: string, before: Book, after: Book) {
+  const known = new Set(referencedFiles(before));
+  for (const photo of after.errors.flatMap((e) => e.photos)) {
+    const name = photo.file.replace(/^\.\//, '');
+    if (photo.focus !== undefined || known.has(name)) continue;
+    const file = inside(dir, name);
+    if (!existsSync(file)) continue;
+    const focus = await findMarks(file).catch(() => undefined);
+    if (focus) photo.focus = focus;
+  }
 }
 
 export function createStore(ws: Workspace) {
@@ -151,6 +168,7 @@ export function createStore(ws: Workspace) {
       sources: data.sources.length ? data.sources : current.data.sources,
       updatedAt: new Date().toISOString(),
     });
+    await markNewErrorPhotos(current.dir, current.data, next);
     const saved = await write(current.status, slug, next, body);
     // Zdjęcia usunięte z wpisu trafiają do kosza (nie znikają bezpowrotnie).
     const kept = new Set(referencedFiles(next));

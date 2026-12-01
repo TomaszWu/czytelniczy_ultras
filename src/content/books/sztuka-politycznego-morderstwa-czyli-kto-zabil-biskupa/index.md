@@ -36,12 +36,22 @@ errors:
     photos:
       - file: ./blad-b705c9c31794.webp
         fit: auto
+        focus:
+          left: 0.06
+          top: 0.595
+          width: 0.318
+          height: 0.006
     addedAt: "2022-07-17"
   - id: e_nnc7amjxpt
     edition: w1
     photos:
       - file: ./blad-3f4335fd48d4.webp
         fit: auto
+        focus:
+          left: 0.573
+          top: 0.337
+          width: 0.212
+          height: 0.019
     addedAt: "2022-07-17"
 sources:
   - platform: instagram

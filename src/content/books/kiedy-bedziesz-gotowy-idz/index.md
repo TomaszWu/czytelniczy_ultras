@@ -38,6 +38,11 @@ errors:
     photos:
       - file: ./blad-44887f03a51c.webp
         fit: auto
+        focus:
+          left: 0.545
+          top: 0.711
+          width: 0.1
+          height: 0.002
     page: "149"
     comment: „i” się wkradło
     addedAt: "2025-11-10"
@@ -46,6 +51,11 @@ errors:
     photos:
       - file: ./blad-f82a39f92804.webp
         fit: auto
+        focus:
+          left: 0.64
+          top: 0.764
+          width: 0.105
+          height: 0.003
     page: "225"
     comment: urocza, dodatkowa spacja
     addedAt: "2025-11-10"
@@ -54,6 +64,11 @@ errors:
     photos:
       - file: ./blad-b3e4a602f6f1.webp
         fit: auto
+        focus:
+          left: 0.148
+          top: 0.662
+          width: 0.715
+          height: 0.043
     page: "281"
     comment: nadmiarowe „nie”
     addedAt: "2025-11-10"
@@ -62,6 +77,11 @@ errors:
     photos:
       - file: ./blad-4100d3a660ac.webp
         fit: auto
+        focus:
+          left: 0.775
+          top: 0.499
+          width: 0.088
+          height: 0.004
     page: "318"
     comment: jakieś problemy z justowaniem tekstu
     addedAt: "2025-11-10"
@@ -70,6 +90,11 @@ errors:
     photos:
       - file: ./blad-4714995da8ca.webp
         fit: auto
+        focus:
+          left: 0.198
+          top: 0.206
+          width: 0.145
+          height: 0.01
     page: "321"
     comment: "prześliczny, rasowy błąd: „zderzyliśy”"
     addedAt: "2025-11-10"
@@ -78,6 +103,11 @@ errors:
     photos:
       - file: ./blad-d67fc94703d9.webp
         fit: auto
+        focus:
+          left: 0.285
+          top: 0.807
+          width: 0.115
+          height: 0.004
     page: "369"
     comment: nic tak nie cieszy jak zjedzona kropka
     addedAt: "2025-11-10"

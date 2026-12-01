@@ -32,6 +32,11 @@ errors:
     photos:
       - file: ./blad-bf7150fedb80.webp
         fit: auto
+        focus:
+          left: 0.713
+          top: 0.45
+          width: 0.18
+          height: 0.004
     page: "126"
     comment: drobny błąd redakcyjny. Przy dwóch oddzielnych wypowiedziach jednego bohatera oraz opisie narracyjnym w środku nich danie “Przejście T” powinno się zaczynać z dużej litery.
     addedAt: "2025-09-28"

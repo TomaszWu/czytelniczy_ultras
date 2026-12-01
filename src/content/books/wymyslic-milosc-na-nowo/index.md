@@ -42,6 +42,11 @@ errors:
     photos:
       - file: ./blad-5ec7acf29321.webp
         fit: auto
+        focus:
+          left: 0.263
+          top: 0.494
+          width: 0.265
+          height: 0.098
     page: "56"
     comment: dwa błędy na jednej stronie cieszą niezmiernie. Zjedzone „w” oraz „przed” zamiast „przez” czy może „d” zamiast „z”
     addedAt: "2023-12-31"
@@ -50,6 +55,11 @@ errors:
     photos:
       - file: ./blad-1f89bb38e851.webp
         fit: auto
+        focus:
+          left: 0.825
+          top: 0.32
+          width: 0.098
+          height: 0.008
     page: "276"
     comment: „inni” zamiast „innymi”, może to jakaś skrócona wersja.
     addedAt: "2023-12-31"
