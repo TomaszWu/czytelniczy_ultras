@@ -9,14 +9,15 @@ import { bookHref, excerpt, formatDate, getBooks, getCategories, href } from '..
 
 export async function getStaticPaths() {
   const books = await getBooks();
-  // Lista jest od najnowszej: „następna” to nowsza lektura, „poprzednia” — starsza.
+  // Kolejność jak na liście „Lektury” (od najnowszej): „następna” to kolejna, starsza lektura z listy —
+  // także z dalszych stron, więc przyciskiem można przejść całą kolekcję.
   return books.map((book, i) => ({
     params: { slug: book.slug },
-    props: { book, newer: books[i - 1], older: books[i + 1] },
+    props: { book, previous: books[i - 1], next: books[i + 1] },
   }));
 }
 
-const { book, newer, older } = Astro.props;
+const { book, previous, next } = Astro.props;
 const { data } = book;
 const { Content } = await render(book.entry);
 const categories = new Map(getCategories().map((c) => [c.id, c.label]));
@@ -137,18 +138,18 @@ const dates = [
 
     <nav class="neighbors" aria-label="Sąsiednie lektury" data-pagefind-ignore>
       {
-        older ? (
-          <a class="neighbors__prev" href={bookHref(older.slug)} rel="prev">
+        previous ? (
+          <a class="neighbors__prev" href={bookHref(previous.slug)} rel="prev">
             <span class="neighbors__label">◀ Poprzednia lektura</span>
-            <span class="neighbors__title">{older.data.title}</span>
+            <span class="neighbors__title">{previous.data.title}</span>
           </a>
         ) : <span />
       }
       {
-        newer && (
-          <a class="neighbors__next" href={bookHref(newer.slug)} rel="next">
+        next && (
+          <a class="neighbors__next" href={bookHref(next.slug)} rel="next">
             <span class="neighbors__label">Następna lektura ▶</span>
-            <span class="neighbors__title">{newer.data.title}</span>
+            <span class="neighbors__title">{next.data.title}</span>
           </a>
         )
       }

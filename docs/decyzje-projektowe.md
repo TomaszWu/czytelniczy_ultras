@@ -14,6 +14,7 @@ Grafiki (postać, logotyp, stopka, ikony, favicon) pochodzą z pakietu bez zmian
 | Kadr TV na stronie O Ultrasie | w makiecie | tylko link do materiału | DESIGN.md §9: brak potwierdzonych praw do publikacji kadru. |
 | Tło papieru | tekstura | jednolity kolor `--paper` | DESIGN.md dopuszcza zastąpienie tekstury kolorem. Ciemna tekstura w nagłówku jest zachowana. |
 | Sortowanie, Archiwum | „Archiwum →” bez opisu | lista chronologiczna + statystyki autorów/wydawnictw; przełącznik „od najnowszych / od najstarszych” | Wymagania briefu (sortowanie chronologiczne, statystyki). |
+| „Następna / Poprzednia lektura” na stronie książki | nieokreślone | „Następna” to kolejna lektura w kolejności listy „Lektury” (od najnowszej do najstarszej), przez całą kolekcję i wszystkie strony listy | Prośba autora (2026-12-01): wcześniej „Następna” prowadziła do nowszej książki, więc z pierwszej strony listy nie dało się przejść dalej. |
 | Errata na telefonie | nieokreślone | 1 kolumna poniżej 480 px | Czytelność zdjęć tekstu. |
 | Katalog przy 320 px | 2 kolumny | 1 kolumna poniżej 340 px | DESIGN.md §5 dopuszcza 1 kolumnę przy bardzo małej szerokości. |
 | Dymek na stronie głównej | tekst hasła | archiwalne nagranie w dymku: plakat, podgląd bez dźwięku po najechaniu, z dźwiękiem po kliknięciu ([nagranie-w-dymku.md](nagranie-w-dymku.md)) | Prośba autora (2026-11-30). Ramka, zaokrąglenie i ogonek dymku bez zmian. |
