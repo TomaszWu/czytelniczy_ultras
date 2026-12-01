@@ -1772,7 +1772,7 @@ input[type='search'] {
   }
 
   .masthead__kicker {
-    width: 74%;
+    width: 78%;
     font-size: clamp(8.5px, 2.6vw, 11px);
     letter-spacing: 0.04em;
   }

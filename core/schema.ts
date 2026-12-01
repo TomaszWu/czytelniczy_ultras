@@ -116,7 +116,7 @@ const localPublicPath = z
 
 export const settingsSchema = z.object({
   siteName: z.string().default('Czytelniczy Ultras'),
-  kicker: z.string().default('EST. 2026 / NIEZALEŻNA SEKCJA LITERACKA'),
+  kicker: z.string().default('EST. 2026 / NIEZALEŻNA TRYBUNA LITERACKA'),
   tagline: z.string().default('DO OSTATNIEJ STRONY.'),
   speech: z.string().default(''),
   /**
