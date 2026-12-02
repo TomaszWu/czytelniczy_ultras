@@ -11,7 +11,7 @@ tags:
   - książka
 publishedAt: "2026-01-15"
 createdAt: "2026-01-15T08:20:00.000Z"
-updatedAt: "2026-11-29T20:07:13.184Z"
+updatedAt: "2026-12-02T18:59:02.507Z"
 urlLocked: true
 editions:
   - id: w1
@@ -56,4 +56,4 @@ Chile to kraj z jednymi z największych nierówności dochodowych na świecie. W
 
 Jednak historię tę można interpretować na wyższym poziomie. Kapitalizm opiera się na wyzysku. Żyjąc w tym systemie, wykorzystujemy pracę innych, a inni wykorzystują nas. Oczywiście wyzysk ten będzie miał inny charakter w Chile, a inny w Danii. Tym niemniej reguła jest taka sama.
 
-Cd w komentarzu.
+Lektura tej książki nie jest przyjemna. Jednakże mój zarzut do niej polega na tym, że nie do końca wiem, czemu to wywoływanie nieprzyjemności w czytelniku ma służyć. Dodatkowo nie przekonała mnie linia narracyjna. Formalnie książka to coś pomiędzy monodramem, rekonstrukcją wydarzeń a zapisem przesłuchania. Książka to fikcja, lecz przez sposób narracji fikcja ta predysponuje do literatury faktu. Mnie pewne zawarte w książce zwroty akcji nie przekonały. Jak dla mnie zabrakło w nich wiarygodności. Ten brak wiarygodności momentami mógłby sugerować raczej psychozę bohaterki, ale chyba nie taka była intencja autorki.

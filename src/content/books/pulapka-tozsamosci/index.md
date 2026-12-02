@@ -10,7 +10,7 @@ tags:
   - DebataPubliczna
 publishedAt: "2026-05-30"
 createdAt: "2026-05-30T07:46:20.000Z"
-updatedAt: "2026-12-01T20:46:24.644Z"
+updatedAt: "2026-12-02T18:59:02.559Z"
 urlLocked: true
 editions:
   - id: w1
@@ -68,6 +68,8 @@ Efekt motyla. Donald Trump musiał wygrać wybory w USA, aby Kultura Liberalna w
 
 Tym niemniej właśnie pierwsza część tej książki, która opisuje genezę powstania i upowszechnienia nurtu określanego jako polityki tożsamościowe, wydaje mi się bardzo ciekawa. Pokazuje, jak ten świecki i naukowy model, mający przynieść wolność i wyzwolenie uciskanym, stał się kolejnym wcieleniem systemu, który wolność może ograniczać. I tutaj znów można doszukać się zbieżności ze słowami Andrzeja Dudy, który zjawisko to określał ze swadą jako neobolszewię. W mojej ocenie intrygujące jest to, że już w 2020 roku krytyki te musiały istnieć i funkcjonować, i dopiero wstrząs wywołany przez reelekcję Trumpa sprawił, że lewicowo-liberalne środowisko się na te krytyki otworzyło.
 
-c.d. w komentarzu.
+Jak pisałem na wstępie, książka rozjeżdża się z Andrzejem Dudą na poziomie proponowanych rozwiązań. Tam gdzie Duda szczuł i straszył, autor proponuje program zdecydowanie bardziej pozytywny, a mianowicie o powrót do idei uniwersalistycznych (świeckich, a od siebie dodam, że i tych nieświeckich), które przy okazji rewolucji tożsamościowych ostatnich dekad zostały wylane z kąpielą.
+
+A na zdjęciu w tle Kolkwicja chińska : \]
 
 #kulturaliberalna #YaschaMounk #PolitykaTożsamości #DebataPubliczna błędywksiążkach

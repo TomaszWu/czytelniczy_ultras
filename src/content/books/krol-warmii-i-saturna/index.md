@@ -19,7 +19,7 @@ tags:
   - błędywksiążkach
 publishedAt: "2025-03-21"
 createdAt: "2025-03-21T20:14:47.000Z"
-updatedAt: "2026-11-29T20:07:13.363Z"
+updatedAt: "2026-12-02T18:59:02.557Z"
 urlLocked: true
 editions:
   - id: w1
@@ -53,4 +53,6 @@ Punktem centralnym tej opowieści jest sędziwy ojciec autorki, którego losy s�
 
 Książka jest napisana ciekawym językiem. Chcąc nie chcąc, przy lekturze, liźniemy co nieco warmińskiego, co odczytuję jak najbardziej na plus. Dowiemy się co nieco o historii Warmii, warmiaków i obecnych bolączkach tej krainy. Oczywiście, smutną konstatacją jest fakt, że w oczach miejscowych samemu można być odbieranym, a pewnie po części i się jest, osobą Warmię najeżdżającą, traktującą raczej jako turystyczny zasób, bez należytego szacunku czy pogłębionej refleksji.
 
-Cd ⬇️
+➡️ Przy okazji tej lektury przypomniałem sobie niedawno czytany wywiad z profesorem Czaplińskim, link do którego wklejam poniżej. Czapliński analizuje, jak literatura polska od lat 70. XX wieku do współczesności stała się areną różnorodnych procesów emancypacyjnych, w tym emancypacji lokalnych tożsamości i historii. "Król Warmii i Saturna" wpisuje się w ten trend, ukazując próbę zachowania i emancypacji warmińskiej tożsamości w obliczu przemian historycznych i ekonomicznych. Jednocześnie książka ta odzwierciedla opisywany przez Czaplińskiego "zwrot ludowy" w literaturze, skupiając się na lokalnej historii i kulturze. Paradoksalnie, jak zauważa Czapliński, takie emancypacyjne narracje mogą prowadzić do "rozbieżnych emancypacji", gdzie różne grupy i tożsamości walczą o swoje prawa i uznanie, czasem kosztem solidarności z innymi. W przypadku Warmii widać to w napięciu między zachowaniem lokalnej kultury a procesami modernizacji i globalizacji.
+
+https://malyformat.com/2024/12/emancypacje-sa-zmeczone/

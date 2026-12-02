@@ -11,7 +11,7 @@ tags:
   - błędywksiążkach
 publishedAt: "2026-02-22"
 createdAt: "2026-02-22T08:20:09.000Z"
-updatedAt: "2026-11-29T20:07:13.191Z"
+updatedAt: "2026-12-02T18:59:02.510Z"
 urlLocked: true
 editions:
   - id: w1
@@ -53,4 +53,6 @@ Jeśli chodzi o mężczyzn, to większość z nich ma jedną, dominującą cech�
 
 Jeśli chodzi o bohaterki, to pod ornamentową dziwnością kryją się postaci raczej niejakie. Jedna z głównych postaci w książce, Clara, jest na pewno bardzo ekscentryczna, ale prócz tego ciężko jest o niej powiedzieć coś więcej jako o człowieku i osobie. Ma moment przebudzenia, kiedy staje się faktycznie sprawcza, ale oprócz tego jej egzystencja zdaje się sprowadzać do bycia.
 
-Cd w komentarzu.
+W samej końcówce książka nabiera tempa: bohaterowie, którzy dotrwali do tego etapu, ożywiają się, dzięki czemu możemy się o nich dowiedzieć czegoś więcej. Na pewno książkę można odczytywać na wielu poziomach. Może opis przez pryzmat dominujących cech jest charakterystyczny dla osób, które znamy tylko z opowieści.
+
+Książka jest też próbą zmierzenia się z trudną historią Chile. Problem w tym, że poznajemy ją przez pryzmat osób bardzo dobrze sytuowanych i majętnych. Przypomina to nieco próbę zgłębienia historii Rosji przez lekturę „Wojny i pokoju” Tołstoja. W końcówce historia sięga też po tych, którzy są na górze — i wtedy robi się mrocznie. Fakt jest jednak taki, że doły w tym mroku żyją od pierwszej strony.

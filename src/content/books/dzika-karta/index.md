@@ -18,7 +18,7 @@ tags:
   - bledywksiazkach
 publishedAt: "2024-09-15"
 createdAt: "2024-09-15T19:16:38.000Z"
-updatedAt: "2026-11-29T20:07:13.235Z"
+updatedAt: "2026-12-02T18:59:02.516Z"
 urlLocked: true
 editions:
   - id: w1
@@ -80,4 +80,12 @@ Powiedzieć, że książki z tego cyklu są powtarzalne to zachować się bardzo
 
 Trzeba niestety nadmienić, że przy tym fabuła potrafi się nie spinać. Niesamowite Plany, jeśli chwilę się nad nimi zastanowić, potrafią zawierać luki. Tak też jest w części 6.
 
-Cd w komentarzu.
+Jeśli chodzi o bohaterów, to prócz głównego tzn. Marcina Wierzbowskiego wszyscy inni bez wyjątku są płascy i jednostronni. Charakterystyka każdego zmieściłaby się w 2-3 zdaniach. A przypominam, że jest to 6 część serii. Autor się stara, a więc dowódczyni okrętu kosmicznego dostanie rapier do swego pasa, dowódca innego hologramy morza wyświetlane na mostku wraz z szumem fal, a to inny żołnierz-meloman będzie miał na wahadłowcach kolekcję płyt winylowych a inny świnkę morską. Wszystko to jednak ma w sobie tyle polotu co ciosane siekierą polano.
+
+Świat przestawiony to formalnie postapo. Jest wiek dwudziesty któryś, latamy okrętami między układami gwiezdnymi. Jednocześnie bohaterowie mają mocną tożsamość narodową a jedną ze stron konfliktu jest nawet Unia Europejska. Widać, Europa ojczyzn ma się całkiem dobrze. O tle społecznym tych światów nie dowiemy się jednak wiele. Są jakieś skolonizowane planety, na nich na ogół znajdują się farmy plus kopalnie. Skomplikowanie struktur społecznych przypomina pierwsze misje w jakimś RTS, gdzie na początku możemy wybudować dwa typy budynków plus zrekrutować dwie jednostki, wojownika i łucznika.
+
+Co na pewno się zadziało w tym dwudziestym którymś wieku to równouprawnienie płci w armii. Parytet dowódców i dowódczyń jest realizowany w praktyce za co plus dla Autora.
+
+Książki z serii „Algorytm wojny” to militarne SF. Mamy więc tutaj sporo bitew kosmicznych, które z reguły są mocnym punktem powieści. Na te fragmenty się czeka.
+
+Dlaczego więc czytać książki z tej serii? Pamiętam lekturę pierwszych z nich. Była zima, do pracy w jedną stronę jeździłem godzinę z 2 przesiadkami. A książki z serii „Algorytmu wojny” okazały się wdzięcznym towarzyszem tych podróży. Bitwy wciągały, fabuła przebaczała niespecjalne wnikliwe jej śledzenie. Idealna lektura także na wakacje, jak to przypadku „Dzikiej karty” w tym roku u mnie było :)

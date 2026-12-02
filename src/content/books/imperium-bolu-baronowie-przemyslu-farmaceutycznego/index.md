@@ -30,7 +30,7 @@ tags:
   - opioidy
 publishedAt: "2025-07-26"
 createdAt: "2025-07-26T13:18:19.000Z"
-updatedAt: "2026-11-29T20:07:13.279Z"
+updatedAt: "2026-12-02T18:59:02.546Z"
 urlLocked: true
 editions:
   - id: w1
@@ -67,4 +67,10 @@ Lekturze tej książki towarzyszą silne emocje. Z każdą kolejną stroną nara
 
 Praca jest świetnie udokumentowana. Wobec przedstawionych przez Autora dowodów Sacklerów wydaje się jednoznaczna. Ślepa na tę winę pozostaje być tylko i wyłącznie amerykańska temida. I nie jest to ślepota podyktowaną sprawiedliwością, a korupcją.
 
-\[ciąg dalszy w komentarzu : \]
+Wątkiem równoległym tej książki jest bowiem kontekst społeczno-ekonomiczno-polityczny, w którym Saclerowie działają. Mam wrażenie, że autor bardzo punktowo wskazuje palcem na członków rodziny jako tych, którzy są szwarc charakterami tej opowieści. Faktycznie, Saclerowie tym różnią się od meksykańskich karteli narkotykowych, że promowana przez nich substancja jest legalna. W mojej ocenie, podstawowym pytaniem, na który należałoby sobie odpowiedzieć jest to, jak to jest możliwe? Książka pokazuje, jak dysfunkcyjne były instytucje odpowiedzialne za nadzór. W jaki sposób działa mechanizm obrotowych drzwi, który pozwala na transfery ludzi pracujących w sektorze publicznym do prywatnego i z powrotem. Jak wykorzystuje się polityczne wpływy aby samemu uniknąć odpowiedzialności. Wreszcie, że bogaci po prostu do więzień nie trafiają.
+
+Firma Sacklerów działała w imię prostej, kapitalistycznej zasady zgodnie z którą jej jedynym celem była maksymalizacja zysku. I dążąc do tego celu wykorzystywała dostępne narzędzia. Sacklerowie oczywiście powinni ponieść konsekwencje swych działań a kara, która miałaby ich spotkać musiałaby być odczuwalna i dotkliwa dla nich. Aby jednak uniknąć podobnych sytuacji w przyszłości sam system powinien ulec zmianie. Czy na miejscu Sacklerów zachowalibyśmy się inaczej? Na to pytanie wiarygodnie może odpowiedzieć tylko ten, który takiego wyboru dokonał.
+
+Mając to na uwadze, tym większy szacunek odczuwa się do osób, które podejmują nierówną walkę z podobnymi patologiami.
+
+Sąd Najwyższy USA ostatecznie nie zgodził się, aby Sacklerowie przez ugodę sądową wykupili się w praktyce od wszelkiej odpowiedzialności za swoje czyny. Daje to cień nadziei na to, że pozytywne zmiany są możliwe.

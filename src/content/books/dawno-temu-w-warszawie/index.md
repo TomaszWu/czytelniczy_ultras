@@ -17,7 +17,7 @@ tags:
   - błędy
 publishedAt: "2024-03-25"
 createdAt: "2024-03-25T20:47:32.000Z"
-updatedAt: "2026-11-29T20:07:13.147Z"
+updatedAt: "2026-12-02T18:59:02.504Z"
 urlLocked: true
 editions:
   - id: w1
@@ -53,4 +53,14 @@ Wieść gminna niesie, że Saską Saską Kępę nazywają osoby przyjezdne. Osob
 
 Pomijam błąd na 1 stronie, gdzie zamiast listopada powinien być bodajże październik. Nigdy takich linii czasu nie śledzę, zawsze się w nich gubię. Przekazuję, co autor w wywiadzie sam przyznał.
 
-A jak ogólnie lektura? Wrażenia w komentarzu, bo są limity znaków w poście oO
+A jak ogólnie lektura?
+
+Ślepnąc od świateł było dla mnie opowieścią o klasie średniej na dorobku konfrontowanej z kapitalizmem na sterydach, gdzie dwie, trzy niespłacone raty kredytu mieszkaniowego mogą spowodować poważne, życiowe problemy. O naszym systemie społecznym, który zapewnia flexibility zapominając o security.
+
+Z kontynuacją miałem pewien problem do momentu, gdy nie skojarzyłem jej z komiksami lat dzieciństwa: The Punisher oraz G.I. Joe. Dlaczego lubiłem je czytać? Ponieważ ceniłem w nich „realizm”. Nikt nie miał super mocy, zamiast tego wszyscy się strzelali. A że przy okazji Frank Castle kładł pokotem całe armie? Dopóki nie był fruwającym mutantem dla mnie było to ok.
+
+I w takim właśnie „realistycznym” sosie jest wg mnie Dawno temu w Warszawie osadzona.
+
+Mamy w Polsce gangopolo. Ta sama klasa średnia, będąca dwie raty kredytu od poważnych problemów zasłuchuje się w Probl3mie, smakując wersy o frajerach zarabiających te parę koła na miesiąc czyli w sumie o siebie samej, czerpiąc z tego przyjemność. Powstają jakieś romantyczne filmy o gangsterach. Masa jako autor bywa w TOP10 empiku przed Świętami 🎄
+
+Dawno temu w Warszawie raczej w ten trend się nie wpisuje. Pokazuje bandytów takimi, jakimi są. Pytanie, czy poznanie tej prawdy było mi w ogóle do szczęścia potrzebne? Od bandytów wolę ładne koty oraz kwiatki 🌺 ale co kto lubi 😙
