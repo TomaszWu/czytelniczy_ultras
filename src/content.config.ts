@@ -1,6 +1,5 @@
 import { glob } from 'astro/loaders';
 import { defineCollection } from 'astro:content';
-import { z } from 'astro/zod';
 import { workspace } from '../core/paths.ts';
 import { bookSchema } from '../core/schema.ts';
 
@@ -19,9 +18,4 @@ const drafts = defineCollection({
   schema: ({ image }) => bookSchema(image()),
 });
 
-const pages = defineCollection({
-  loader: glob({ pattern: 'o-ultrasie.md', base: ws.dirs.data }),
-  schema: z.object({ title: z.string(), lead: z.string().default(''), approved: z.boolean().default(false) }),
-});
-
-export const collections = { books, drafts, pages };
+export const collections = { books, drafts };

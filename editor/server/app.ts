@@ -7,15 +7,14 @@ import path from 'node:path';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import sharp from 'sharp';
-import { parse, stringify } from 'yaml';
 import { stats, byNewest, verdict } from '../../core/catalog.ts';
-import { serializeDocument, parseDocument } from '../../core/frontmatter.ts';
+import { serializeDocument } from '../../core/frontmatter.ts';
 import { createGit, gitMessage, CONTENT_PATHS, type GitState } from '../../core/git.ts';
 import { dHash, MAX_UPLOAD_BYTES, sha256 } from '../../core/images.ts';
 import { lookupIsbn } from '../../core/isbn-lookup.ts';
 import { inside, workspace, type Workspace } from '../../core/paths.ts';
 import { storedBookSchema, type Book, type Status } from '../../core/schema.ts';
-import { ConflictError, createStore, describeError, NotFoundError, STATUSES, writeAtomic, type Entry } from '../../core/store.ts';
+import { ConflictError, createStore, describeError, NotFoundError, STATUSES, type Entry } from '../../core/store.ts';
 import { photoIndex, samePhoto, validateEntry, validateSite } from '../../core/validate.ts';
 import { aiAvailable, createAiClassifier } from '../../importer/ai.ts';
 import { applyPlan } from '../../importer/apply.ts';
@@ -71,11 +70,6 @@ export function createEditor({ ws = workspace(), port, previewPort, client }: Ed
       needsReview: d.needsReview.length > 0,
       dirty: changed.has(entry.slug),
     };
-  }
-
-  async function aboutFile() {
-    const { data, body } = parseDocument(await readFile(path.join(ws.dirs.data, 'o-ultrasie.md'), 'utf8'));
-    return { title: String(data.title ?? ''), lead: String(data.lead ?? ''), approved: Boolean(data.approved), body };
   }
 
   // ---------- Wpisy ----------
@@ -222,7 +216,6 @@ export function createEditor({ ws = workspace(), port, previewPort, client }: Ed
   router.add('GET', '/api/settings', async () => ({
     settings: await store.settings(),
     categories: await store.categories(),
-    about: await aboutFile(),
   }));
 
   router.add('PUT', '/api/settings', async ({ req }) => {
@@ -233,15 +226,6 @@ export function createEditor({ ws = workspace(), port, previewPort, client }: Ed
   router.add('PUT', '/api/categories', async ({ req }) => {
     const { categories } = await readJson<{ categories: Parameters<typeof store.saveCategories>[0] }>(req);
     return store.saveCategories(categories);
-  });
-
-  router.add('PUT', '/api/about', async ({ req }) => {
-    const about = await readJson<{ title: string; lead: string; approved: boolean; body: string }>(req);
-    if (!about.title?.trim()) throw new HttpError(400, 'Tytuł strony nie może być pusty.');
-    const yaml = stringify({ title: about.title.trim(), lead: String(about.lead ?? '').trim(), approved: Boolean(about.approved) });
-    parse(yaml);
-    await writeAtomic(path.join(ws.dirs.data, 'o-ultrasie.md'), `---\n${yaml}---\n\n${String(about.body ?? '').replace(/\r\n?/g, '\n').trim()}\n`);
-    return aboutFile();
   });
 
   // ---------- Podgląd ----------
@@ -281,7 +265,7 @@ export function createEditor({ ws = workspace(), port, previewPort, client }: Ed
           ? titles.has(slug)
             ? `Książka: ${titles.get(slug)}`
             : `Wycofanie ze strony: ${slug}`
-          : 'Ustawienia, kategorie i strona „O Ultrasie”',
+          : 'Ustawienia i kategorie',
         files: [],
       };
       group.files.push(change);

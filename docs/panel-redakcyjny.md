@@ -43,10 +43,9 @@ Zob. [publikowanie.md](publikowanie.md).
 
 ## Ustawienia
 
-- Adres opublikowanej strony (do linków i RSS), napisy w nagłówku, tekst w dymku, linki do Instagrama i materiału źródłowego.
+- Adres opublikowanej strony (do linków i RSS), napisy w nagłówku, tekst w dymku, link do Instagrama.
   Dymek jest tylko na stronie głównej i odtwarza archiwalne nagranie; tekst w dymku pojawia się tam tylko, gdy brakuje plakatu. Zob. [nagranie-w-dymku.md](nagranie-w-dymku.md).
 - **Kategorie błędów:** dodawanie, zmiana nazw, kolejność, usuwanie. Kategorii używanej przez jakiś błąd nie da się usunąć.
-- **Strona „O Ultrasie”:** obecny tekst to wersja robocza z pakietu wizualnego. Przeczytaj go, popraw i zaznacz „Tekst sprawdzony”.
 
 ## Tryb demonstracyjny
 

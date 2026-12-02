@@ -35,7 +35,7 @@ npm install
 
 ```
 src/content/books/<adres>/      opublikowane wpisy: index.md + zdjęcia .webp   (w repozytorium)
-src/data/                       ustawienia, kategorie błędów, strona „O Ultrasie” (w repozytorium)
+src/data/                       ustawienia, kategorie błędów (w repozytorium)
 public/media/                   nagrania i plakat: dymek na stronie głównej, pełne nagranie na /media/ (docs/nagranie-w-dymku.md)
 content-private/                szkice, archiwum, kosz, oryginały zdjęć, import   (NIGDY w repozytorium)
 src/                            strona Astro (komponenty, style, strony)

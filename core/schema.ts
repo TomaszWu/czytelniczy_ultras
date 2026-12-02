@@ -152,7 +152,6 @@ export const settingsSchema = z.object({
   mediaCaptions: localPublicPath.default('media/ultras-full.vtt'),
   description: z.string().default(''),
   instagramUrl: z.url({ protocol: /^https?$/ }),
-  youtubeUrl: z.url({ protocol: /^https?$/ }),
   /** Pełny adres opublikowanej strony (do RSS, linków i Open Graph). */
   siteUrl: z.string().default(''),
 });

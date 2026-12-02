@@ -237,28 +237,32 @@ try {
     const narrow = await browser.newContext({ viewport: { width, height: 844 }, isMobile: touch, hasTouch: touch });
     const small = await open(narrow, false);
     const report = await small.page.evaluate((selector) => {
-      const nav = document.querySelector('.mainnav')!.getBoundingClientRect();
+      const tabs = [...document.querySelectorAll('.mainnav li')].map((li) => li.getBoundingClientRect());
       const bubble = document.querySelector(selector)!;
       return {
         overflow: document.documentElement.scrollWidth - innerWidth,
         hidden: getComputedStyle(bubble).display === 'none' && bubble.getClientRects().length === 0,
         ready: bubble.hasAttribute('data-ready'),
-        navBottom: Math.round(nav.bottom),
+        navRows: new Set(tabs.map((t) => Math.round(t.top))).size,
+        navRoom: Math.round(document.querySelector('.mainnav__search')!.getBoundingClientRect().left - Math.max(...tabs.map((t) => t.right))),
         mascot: document.querySelector('.masthead__mascot')!.getBoundingClientRect().width > 0,
       };
     }, BUBBLE);
     assert.equal(report.overflow, 0, `${width}px: poziome przewijanie`);
     assert.ok(report.hidden && !report.ready && report.mascot, `${width}px: dymek ukryty, odtwarzacz nieuruchomiony`);
     assert.deepEqual(small.related, [], `${width}px: pobrano ${small.related.join(', ')}`);
-    // Na telefonie cztery zakładki są w dwóch rzędach.
-    if (width < 760) assert.ok(report.navBottom < 290, `${width}px: nawigacja kończy się na ${report.navBottom}px`);
+    // Na telefonie trzy zakładki w jednym rzędzie, obok lupy.
+    if (width < 760) {
+      assert.equal(report.navRows, 1, `${width}px: zakładki w ${report.navRows} rzędach`);
+      assert.ok(report.navRoom >= 8, `${width}px: zakładki dochodzą do lupy (${report.navRoom}px odstępu)`);
+    }
     assert.deepEqual(small.errors, []);
     await narrow.close();
   }
   step('telefon i tablet (320–1023 px): bez dymku, bez pobierania filmu, plakatu i modułu, zwarty nagłówek');
 
   // ---------- Podstrony: bez dymku (ani filmu, ani tekstu) ----------
-  for (const path of ['errata/', 'o-ultrasie/', 'media/']) {
+  for (const path of ['errata/', 'media/']) {
     const wideSub = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const sub = await open(wideSub, false, path);
     assert.equal(await sub.page.locator(`${BUBBLE}, .speech`).count(), 0, `${path}: bez dymku i bez tekstu w nagłówku`);
@@ -323,12 +327,12 @@ try {
     return {
       overflow: document.documentElement.scrollWidth - innerWidth,
       videoShare: video.width / content.width,
-      tabsVisible: tabs.length === 4 && tabs.every((t) => t.left >= 0 && t.right <= search.left),
+      tabsVisible: tabs.length === 3 && tabs.every((t) => t.left >= 0 && t.right <= search.left),
     };
   }, LONG);
   assert.equal(phone.overflow, 0);
   assert.ok(phone.videoShare > 0.9, `film na prawie całą szerokość treści (${phone.videoShare})`);
-  assert.ok(phone.tabsVisible, 'cztery zakładki widoczne obok lupy');
+  assert.ok(phone.tabsVisible, 'trzy zakładki widoczne obok lupy');
   // Natywny odtwarzacz: dotknięcie obrazu pokazuje przyciski, ▶ jest w lewym dolnym rogu.
   const phoneBox = (await mm.page.locator(LONG).boundingBox())!;
   await mm.page.locator(LONG).tap({ position: { x: 24, y: phoneBox.height - 48 } });

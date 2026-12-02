@@ -2,19 +2,11 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Category, Settings } from '../../core/schema.ts';
 import { slugify } from '../../core/slug.ts';
 import { api } from './api.ts';
-import { MarkdownEditor } from './MarkdownEditor.tsx';
 import { dirtyGuard, Field, move, useToast } from './ui.tsx';
 
-interface About {
-  title: string;
-  lead: string;
-  approved: boolean;
-  body: string;
-}
 interface Loaded {
   settings: Settings;
   categories: Category[];
-  about: About;
 }
 
 const FIELDS: [keyof Settings, string, string?][] = [
@@ -24,7 +16,6 @@ const FIELDS: [keyof Settings, string, string?][] = [
   ['speech', 'Tekst w dymku'],
   ['description', 'Opis strony (dla wyszukiwarek)'],
   ['instagramUrl', 'Instagram'],
-  ['youtubeUrl', 'Materiał źródłowy (YouTube)'],
 ];
 
 export function SettingsView({ reload }: { reload: () => Promise<void> }) {
@@ -51,7 +42,6 @@ export function SettingsView({ reload }: { reload: () => Promise<void> }) {
     try {
       await api('PUT', '/api/settings', { settings: value!.settings });
       await api('PUT', '/api/categories', { categories: value!.categories });
-      await api('PUT', '/api/about', value!.about);
       setDirty(false);
       await reload();
       toast('Zapisano. Na stronie pojawi się po publikacji.');
@@ -103,15 +93,6 @@ export function SettingsView({ reload }: { reload: () => Promise<void> }) {
           <input aria-label="Nowa kategoria" placeholder="Nowa kategoria" value={name} onInput={(e) => setName(e.currentTarget.value)} />
           <button onClick={addCategory}>Dodaj</button>
         </div>
-      </section>
-      <section class="panel">
-        <h2>Strona „O Ultrasie”</h2>
-        <div class="grid">
-          <Field label="Tytuł" wide><input value={value.about.title} onInput={(e) => change({ about: { ...value.about, title: e.currentTarget.value } })} /></Field>
-          <Field label="Wstęp" wide><textarea rows={2} value={value.about.lead} onInput={(e) => change({ about: { ...value.about, lead: e.currentTarget.value } })} /></Field>
-        </div>
-        <MarkdownEditor label="Treść strony O Ultrasie" value={value.about.body} onChange={(body) => change({ about: { ...value.about, body } })} />
-        <label class="check"><input type="checkbox" checked={value.about.approved} onChange={(e) => change({ about: { ...value.about, approved: e.currentTarget.checked } })} /> Tekst sprawdzony i zaakceptowany przeze mnie</label>
       </section>
     </>
   );

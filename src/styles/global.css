@@ -548,7 +548,8 @@ main:focus {
   min-height: 51px;
 }
 
-/* Cztery zakładki muszą się zmieścić przed postacią, która od 1200 px nachodzi na pasek (od ok. 51% szerokości). */
+/* Zakładki muszą się zmieścić przed postacią, która od 1200 px nachodzi na pasek (od ok. 51% szerokości);
+   przy większym kroju z makiety (23 px) „Media o mnie” wchodzi na postać przy 1200 px. */
 .mainnav ul {
   display: flex;
   gap: 4px;
@@ -1217,43 +1218,6 @@ main:focus {
   font-style: italic;
 }
 
-.about {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
-  gap: 42px;
-  align-items: start;
-}
-
-.about__figure {
-  margin: 0;
-}
-
-.about__figure img {
-  width: 100%;
-  padding: 20px 20px 0;
-  background: var(--night);
-  image-rendering: pixelated;
-}
-
-.about__figure figcaption {
-  margin-top: 8px;
-  font: 400 12px/1.5 var(--font-mono);
-  color: var(--muted);
-}
-
-.about__lead {
-  margin-block: 18px;
-  font-size: 23px;
-  line-height: 1.5;
-}
-
-.about__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 22px;
-}
-
 /* ---------- Media o mnie (src/pages/media.astro) ---------- */
 
 .media {
@@ -1494,8 +1458,12 @@ main:focus {
   text-align: center;
 }
 
-.notfound .about__links {
+.notfound__links {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
 }
 
 .notfound .page__title {
@@ -1910,15 +1878,6 @@ input[type='search'] {
     gap: 12px;
   }
 
-  .about {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
-
-  .about__figure {
-    max-width: 420px;
-  }
-
 }
 
 @media (max-width: 759px) {
@@ -1985,16 +1944,13 @@ input[type='search'] {
     width: calc(100% - 20px);
   }
 
-  /* Cztery zakładki nie mieszczą się w jednym rzędzie na telefonie: siatka 2 × 2 obok lupy. */
+  /* Trzy zakładki w jednym rzędzie obok lupy; na najwęższych ekranach mniejszy krój (niżej, do 374 px). */
   .mainnav ul {
-    display: grid;
-    grid-template-columns: repeat(2, max-content);
-    gap: 2px 4px;
-    padding-block: 4px;
+    gap: 2px;
   }
 
   .mainnav li a {
-    padding: 6px 9px;
+    padding: 9px 6px;
     font-size: 15px;
     letter-spacing: 0.04em;
   }
@@ -2156,13 +2112,20 @@ input[type='search'] {
   }
 }
 
+@media (max-width: 374px) {
+  .mainnav li a {
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+}
+
 @media (max-width: 339px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .mainnav li a {
-    padding-inline: 6px;
+    padding-inline: 4px;
     font-size: 13px;
   }
 

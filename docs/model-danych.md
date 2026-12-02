@@ -58,4 +58,4 @@ Pełna recenzja w Markdown…
 - **Errata** (`/errata/`, `/errata.json`), **statystyki**, **archiwum**, **RSS**, **sitemap**, **indeks wyszukiwarki** i **obrazki Open Graph** są generowane przy każdym buildzie. Nie ma ich osobnych kopii.
 - **Adresy:** `/ksiazki/<katalog>/`, a błąd to `/ksiazki/<katalog>/#blad-<id>`. Zmiana tytułu nie zmienia adresu.
 - **Status** wynika z miejsca: `src/content/books` (opublikowane), `content-private/drafts` (szkice), `content-private/archive` (archiwum).
-- **Ustawienia:** `src/data/settings.yaml`. **Kategorie:** `src/data/categories.yaml`. **O Ultrasie:** `src/data/o-ultrasie.md`.
+- **Ustawienia:** `src/data/settings.yaml`. **Kategorie:** `src/data/categories.yaml`.

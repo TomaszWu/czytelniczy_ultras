@@ -353,8 +353,8 @@ try {
   step('zaimportowany wpis wymaga weryfikacji przed publikacją');
 
   // --- nieudany build nie niszczy treści ---
-  const config = await readFile(path.join(root, 'src/pages/o-ultrasie.astro'), 'utf8');
-  await writeFile(path.join(root, 'src/pages/o-ultrasie.astro'), "---\nthrow new Error('celowa awaria');\n---\n");
+  const config = await readFile(path.join(root, 'src/pages/archiwum.astro'), 'utf8');
+  await writeFile(path.join(root, 'src/pages/archiwum.astro'), "---\nthrow new Error('celowa awaria');\n---\n");
   const head = git('rev-parse', 'HEAD');
   await page.goto(`${base}#/publikacja`);
   await page.getByRole('button', { name: 'Opublikuj' }).click();
@@ -362,7 +362,7 @@ try {
   assert.equal(git('rev-parse', 'HEAD'), head);
   assert.equal((await store.settings()).tagline, 'NOWE HASŁO.');
   await shot('editor-build-error');
-  await writeFile(path.join(root, 'src/pages/o-ultrasie.astro'), config);
+  await writeFile(path.join(root, 'src/pages/archiwum.astro'), config);
   step('nieudany build: czytelny komunikat, brak commita, treści nietknięte');
 
   assert.deepEqual(pageErrors, []);

@@ -80,7 +80,7 @@ Podstrona `/media/` (zakładka **Media o mnie**) pokazuje dłuższą wersję nag
 
 - **Start tylko po kliknięciu ▶.** Nic nie gra samo i nic nie dzieje się po najechaniu myszą. Film nie jest pobierany, dopóki ktoś go nie włączy.
 - **Na każdym urządzeniu.** Na telefonie film zajmuje całą szerokość.
-- **Niski nagłówek jak na Erracie i „O Ultrasie”**, bez dymku i bez paska statystyk. Krótki film jest tylko na stronie głównej. Gdyby kiedyś wrócił na tę podstronę, oba filmy i tak nie zagrają z dźwiękiem naraz: pełne nagranie zatrzymuje dymek (i wyłącza jego podgląd po najechaniu), a dymek z dźwiękiem zatrzymuje pełne nagranie.
+- **Niski nagłówek jak na Erracie**, bez dymku i bez paska statystyk. Krótki film jest tylko na stronie głównej. Gdyby kiedyś wrócił na tę podstronę, oba filmy i tak nie zagrają z dźwiękiem naraz: pełne nagranie zatrzymuje dymek (i wyłącza jego podgląd po najechaniu), a dymek z dźwiękiem zatrzymuje pełne nagranie.
 - **Miniatura** jest ta sama co w dymku (`speechPoster`), bez osobnego pliku.
 - **Czas w metryczce** („CZAS”) i proporcje odtwarzacza są odczytywane z pliku przy budowaniu strony. Po podmianie filmu zmienią się same.
 
