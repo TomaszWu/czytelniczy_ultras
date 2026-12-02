@@ -243,6 +243,40 @@ main:focus {
   left: 55%;
 }
 
+/*
+ * Biblioteczka z Batmanem (zwarty nagłówek podstron, Header.astro): prawy dolny róg, oparta o pasek nawigacji.
+ * Tylko od 1024 px (próg = WIDE w Header.astro). Szerokość = wolne miejsce na prawo od postaci
+ * (postać: left 55%, 172 px) minus 40 px odstępu, najwyżej 344 px jak w makiecie; proporcje grafiki zachowane.
+ * Rysunek to siatka 243 × 98 powiększona 2×, więc skalujemy bez wygładzania (ostre piksele, jak postać).
+ */
+.masthead__shelf {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .masthead__shelf {
+    display: block;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: min(344px, 45% - 212px);
+  }
+
+  .masthead__shelf img {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+  }
+}
+
+/* 1024–1199 px: postać stoi na 50% szerokości, więc jest więcej miejsca. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .masthead__shelf {
+    width: min(344px, 50% - 212px);
+  }
+}
+
 /* ---------- Dymek z nagraniem (VideoSpeechBubble.astro) ---------- */
 
 /* Ramka i ogonek jak w tekstowym dymku; całe wnętrze wypełnia film w oryginalnych proporcjach. */

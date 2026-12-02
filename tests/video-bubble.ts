@@ -76,15 +76,18 @@ async function open(context: BrowserContext, ready = true, path = '') {
   const media: string[] = [];
   /** Wszystko, co dotyczy nagrania: film, plakat, napisy, moduł odtwarzacza. */
   const related: string[] = [];
+  /** Grafika biblioteczki z Batmanem (zwarty nagłówek podstron). */
+  const shelf: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('request', (r) => {
     const url = r.url();
     if (url.endsWith('.mp4')) media.push(url);
     if (/\/media\/|video-bubble/.test(url)) related.push(url);
+    if (url.includes('batman-biblioteczka')) shelf.push(url);
   });
   await page.goto(new URL(path, base).href, { waitUntil: 'networkidle' });
   if (ready) await page.locator(`${BUBBLE}[data-ready]`).waitFor();
-  return { page, errors, media, related };
+  return { page, errors, media, related, shelf };
 }
 
 const DESKTOP = 1024;
@@ -257,9 +260,21 @@ try {
       assert.ok(report.navRoom >= 8, `${width}px: zakładki dochodzą do lupy (${report.navRoom}px odstępu)`);
     }
     assert.deepEqual(small.errors, []);
+    // Podstrona: biblioteczka z Batmanem też tylko od 1024 px — tu ukryta i niepobierana, nagłówek bez zmian.
+    const sub = await open(narrow, false, 'errata/');
+    const subReport = await sub.page.evaluate(() => ({
+      shelfRects: document.querySelector('.masthead__shelf')!.getClientRects().length,
+      mastheadHeight: Math.round(document.querySelector('.masthead')!.getBoundingClientRect().height),
+      overflow: document.documentElement.scrollWidth - innerWidth,
+    }));
+    assert.equal(subReport.shelfRects, 0, `${width}px: biblioteczka widoczna`);
+    assert.deepEqual(sub.shelf, [], `${width}px: pobrano biblioteczkę`);
+    assert.equal(subReport.mastheadHeight, width < 760 ? 118 : 188, `${width}px: wysokość nagłówka podstrony`);
+    assert.equal(subReport.overflow, 0);
+    assert.deepEqual(sub.errors, []);
     await narrow.close();
   }
-  step('telefon i tablet (320–1023 px): bez dymku, bez pobierania filmu, plakatu i modułu, zwarty nagłówek');
+  step('telefon i tablet (320–1023 px): bez dymku i biblioteczki, bez pobierania filmu, plakatu, modułu i grafiki, zwarty nagłówek');
 
   // ---------- Podstrony: bez dymku (ani filmu, ani tekstu) ----------
   for (const path of ['errata/', 'media/']) {
@@ -271,6 +286,54 @@ try {
     await wideSub.close();
   }
   step('podstrony (także „Ja w mediach”): w nagłówku bez dymku i tekstu, krótkie nagranie nie jest pobierane');
+
+  // ---------- Podstrony od 1024 px: biblioteczka z Batmanem na prawo od postaci ----------
+  for (const [width, path] of [[1920, 'errata/'], [1440, 'media/'], [1280, 'ksiazki/'], [1024, 'errata/']] as const) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+    let target: string = path;
+    if (path === 'ksiazki/') {
+      const probe = await ctx.newPage();
+      await probe.goto(new URL('', base).href);
+      target = (await probe.locator('a[href*="/ksiazki/"]').first().getAttribute('href'))!.replace(/^\//, '');
+      await probe.close();
+    }
+    const sub = await open(ctx, false, target);
+    const r = await sub.page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const img = document.querySelector<HTMLImageElement>('.masthead__shelf img')!;
+      const shelf = box('.masthead__shelf img');
+      const mascot = box('.masthead__mascot');
+      const ig = box('.masthead__ig');
+      return {
+        loaded: img.complete && img.naturalWidth === 486,
+        ratio: shelf.width / shelf.height,
+        width: shelf.width,
+        gapMascot: shelf.left - mascot.right,
+        navGap: box('.mainnav').top - shelf.bottom,
+        right: Math.round(ig.right - shelf.right),
+        mascotHeight: mascot.height,
+        mastheadHeight: box('.masthead').height,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    assert.ok(r.loaded, `${width}px ${target}: grafika biblioteczki się nie wczytała`);
+    assert.ok(Math.abs(r.ratio - 486 / 196) < 0.02, `${width}px: zniekształcone proporcje (${r.ratio})`);
+    assert.ok(r.width <= 344 && r.width >= 250, `${width}px: szerokość biblioteczki ${r.width}px`);
+    assert.ok(r.gapMascot >= 30, `${width}px: biblioteczka za blisko postaci (${r.gapMascot}px)`);
+    assert.ok(Math.abs(r.navGap) < 1, `${width}px: dół biblioteczki nie leży na pasku nawigacji (${r.navGap}px)`);
+    assert.equal(r.right, 0, `${width}px: prawa krawędź nie równa się z linkiem do Instagrama`);
+    assert.equal(r.mastheadHeight, 188, `${width}px: zmieniła się wysokość nagłówka`);
+    assert.equal(r.overflow, 0);
+    assert.equal(sub.shelf.length, 1);
+    assert.deepEqual(sub.errors, []);
+    await ctx.close();
+  }
+  const wideHome = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const homeWide = await open(wideHome);
+  assert.equal(await homeWide.page.locator('.masthead__shelf').count(), 0, 'strona główna: bez biblioteczki');
+  assert.deepEqual(homeWide.shelf, []);
+  await wideHome.close();
+  step('podstrony od 1024 px: biblioteczka z Batmanem obok postaci, na pasku nawigacji, w proporcjach; na stronie głównej jej nie ma');
 
   // ---------- „Ja w mediach”: pełne nagranie ----------
   const full = readMp4Info('public/media/ultras-full.mp4')!;

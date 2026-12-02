@@ -3,7 +3,7 @@
 Na stronie głównej, na ekranach **od 1024 px**, dymek obok Ultrasa jest odtwarzaczem archiwalnego nagrania telewizyjnego, od którego zaczął się projekt. To dodatek dla komputerów.
 
 - **Telefon i tablet (poniżej 1024 px):** nagłówek jest bez dymku, jak w makiecie mobilnej: logo po lewej, postać po prawej. Plakat, film i skrypt odtwarzacza nie są wtedy w ogóle pobierane.
-- **Pozostałe strony (także „Ja w mediach”):** w miejscu dymku nic nie ma, ani filmu, ani tekstu (decyzja autora z 2026-12-01).
+- **Pozostałe strony (także „Ja w mediach”):** dymku nie ma, ani filmu, ani tekstu (decyzja autora z 2026-12-01). Od 2026-12-02 w tym miejscu stoi dekoracyjna biblioteczka z Batmanem, także tylko od 1024 px (zob. [decyzje-projektowe.md](decyzje-projektowe.md)).
 
 Tekst z pola „Tekst w dymku” w Ustawieniach pojawia się tylko wtedy, gdy brakuje plakatu, i tylko na stronie głównej.
 

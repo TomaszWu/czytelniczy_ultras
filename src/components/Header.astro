@@ -1,6 +1,7 @@
 ---
 import logo from '../assets/brand/logo.webp';
 import mascot from '../assets/brand/ultras-reading.webp';
+import shelf from '../assets/brand/batman-biblioteczka.webp';
 import { getSettings, href } from '../lib/site.ts';
 import VideoSpeechBubble from './VideoSpeechBubble.astro';
 
@@ -10,6 +11,14 @@ interface Props {
 }
 const { variant, section } = Astro.props;
 const settings = getSettings();
+/**
+ * Element na prawo od postaci: strona główna — nagranie w dymku, pozostałe strony — biblioteczka z Batmanem.
+ * Oba tylko od 1024 px (ten sam próg w global.css); poniżej nic się nie wyświetla ani nie pobiera.
+ */
+const aside = variant === 'home' ? 'video' : 'bookshelf';
+const WIDE = '(min-width: 1024px)';
+/** Przezroczysty piksel zamiast grafiki na wąskich ekranach (żeby telefon nie pobierał biblioteczki). */
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 const nav = [
   { id: 'lektury', label: 'Lektury', url: href() },
   { id: 'errata', label: 'Errata', url: href('errata/') },
@@ -28,18 +37,27 @@ const nav = [
       </a>
       <img class="masthead__mascot" src={mascot.src} width={mascot.width} height={mascot.height} alt="" />
       {/* Dymek z nagraniem tylko na stronie głównej (nagłówek `home`) i tylko od 1024 px (próg = media query
-          w global.css). Na pozostałych stronach w tym miejscu nic nie ma. Tekst to zastępstwo, gdy brak plakatu. */}
+          w global.css). Tekst to zastępstwo, gdy brak plakatu. */}
       {
-        variant === 'home' && (
+        aside === 'video' && (
           <VideoSpeechBubble
             class="masthead__video"
-            media="(min-width: 1024px)"
+            media={WIDE}
             video={settings.speechVideo}
             poster={settings.speechPoster}
             captions={settings.speechCaptions}
           >
             {settings.speech && <p class="speech">{settings.speech}<span aria-hidden="true"> ▸</span></p>}
           </VideoSpeechBubble>
+        )
+      }
+      {/* Dekoracja (pusty alt): regał z kotem autora, Batmanem, w prawym dolnym rogu, oparty o pasek nawigacji. */}
+      {
+        aside === 'bookshelf' && (
+          <picture class="masthead__shelf">
+            <source media={WIDE} srcset={shelf.src} width={shelf.width} height={shelf.height} />
+            <img src={BLANK} width={shelf.width} height={shelf.height} alt="" />
+          </picture>
         )
       }
     </div>
