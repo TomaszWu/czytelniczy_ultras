@@ -1129,8 +1129,22 @@ a.masthead__cover {
   color: var(--muted);
 }
 
+/*
+ * Recenzja wyjustowana (prośba autora), z dzieleniem wyrazów jak w książce (lang="pl") — bez niego na telefonie
+ * powstają duże odstępy między słowami. Dzielenie jest tylko wizualne: tekst i kopiowanie bez zmian.
+ * Nagłówki w treści zostają do lewej.
+ */
 .book__review {
   grid-area: review;
+  text-align: justify;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  /* dzielone tylko wyrazy od 6 liter, po co najmniej 3 litery z każdej strony (bez „literacko-ść”, „kolejny-ch”) */
+  hyphenate-limit-chars: 6 3 3;
+}
+
+.book__review :is(h1, h2, h3, h4) {
+  text-align: left;
 }
 
 .prose {
