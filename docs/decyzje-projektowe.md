@@ -7,6 +7,7 @@ Grafiki (postać, logotyp, stopka, ikony, favicon) pochodzą z pakietu bez zmian
 
 | Element | Mockup / DESIGN.md | Implementacja | Uzasadnienie |
 |---|---|---|---|
+| Rok w napisie nad logotypem | „EST. 2026” | „EST. 2022” | Decyzja autora (2026-12-02): rok pierwszego posta na Instagramie (6 lipca 2022). Napis zmienia się w Ustawieniach. |
 | Numery „#096” na zdjęciach | widoczne w mockupie głównym | brak | Wymóg briefu i DESIGN.md §6: żadnych etykiet na fotografiach. |
 | Krój pikselowy | Pixelify Sans | **Tiny5** (OFL, polskie znaki) | Pixelify Sans w tych rozmiarach myli „C” z „O” i „Z” z „B” („CZYTAĆ” czytało się jak „OBYTAÓ”). DESIGN.md dopuszcza inny krój pikselowy z polskimi znakami. |
 | Tytuły na kartach książek | pikselowe w mockupie głównym | Literata (szeryfowy) | DESIGN.md §3 i nowsze makiety: tytuły książek literackim krojem. Literatura pozostaje na pierwszym planie. Zmiana to jedna linia CSS (`.card__title`). |
@@ -34,5 +35,4 @@ Grafiki (postać, logotyp, stopka, ikony, favicon) pochodzą z pakietu bez zmian
 - **Prawa do nagrania w dymku.** Nagranie to materiał TVN („Pod napięciem”). DESIGN.md §9 zaleca link do materiału zamiast publikacji kadru bez potwierdzenia uprawnień. Plik `public/media/ultras-original.mp4` jest w publicznym repozytorium i na stronie od 2026-12-01. Pełna wersja (`public/media/ultras-full.mp4`, 3:36, podstrona „Media o mnie”) też, od 2026-12-01.
 - **Plakat nagrania** to kadr z 0,9 s filmu, odpowiadający zrzutowi z pakietu wizualnego. Własny zrzut możesz podmienić w `public/media/ultras-poster.webp`.
 - **Hasło w dymku** („Książki trzeba czytać. Ale trzeba też myśleć.”) według DESIGN.md jest demonstracyjne, nie jest zweryfikowanym cytatem. Teraz go nie widać: na stronie głównej dymek odtwarza nagranie, a na pozostałych stronach dymku nie ma. Wraca tylko na stronie głównej, gdy brakuje plakatu. Można je zmienić w Ustawieniach.
-- **„EST. 2026”** pochodzi z mockupu. Można to zmienić w Ustawieniach.
 - **Logo na dresie postaci** jest częścią oryginalnej grafiki i zostało zachowane bez zmian.
