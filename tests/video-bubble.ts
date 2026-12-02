@@ -330,7 +330,7 @@ try {
       };
     });
     assert.ok(r.shelf, `${width}px ${target}: regał się nie wczytał`);
-    assert.ok(Math.abs(r.shelfRatio - 1042 / 825) < 0.02, `${width}px: zniekształcony regał (${r.shelfRatio})`);
+    assert.ok(Math.abs(r.shelfRatio - 1317 / 1038) < 0.02, `${width}px: zniekształcony regał (${r.shelfRatio})`);
     assert.ok(r.shelfGap >= 30, `${width}px: regał za blisko postaci (${r.shelfGap}px)`);
     assert.ok(Math.abs(r.shelfNav) < 1, `${width}px: dół regału nie leży na pasku nawigacji (${r.shelfNav}px)`);
     assert.equal(r.shelfRight, 0, `${width}px: prawa krawędź regału nie równa się z linkiem do Instagrama`);
