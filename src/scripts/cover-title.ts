@@ -4,7 +4,8 @@
  *
  * - Lista (okladki.json) zawiera tylko opublikowane lektury, których tytuł mieści się na okładce;
  *   napisy to gotowe bitmapy z builda (src/pages/okladki/[slug].png.ts).
- * - Wybór raz na sesję (sessionStorage); gdy zapamiętanej lektury już nie ma, losujemy inną.
+ * - Losowanie przy każdym wczytaniu strony (decyzja autora); sessionStorage pamięta tylko poprzednio pokazaną
+ *   lekturę, żeby nie wypadła dwa razy z rzędu.
  * - Strona główna: okładka jest linkiem do lektury z podpowiedzią (tytuł, autor) po najechaniu i przy fokusie.
  *   Pozostałe strony: ten sam napis drobno i przygaszony, bez linku.
  */
@@ -30,14 +31,14 @@ function remember(slug: string) {
   try {
     sessionStorage.setItem(KEY, slug);
   } catch {
-    // tryb prywatny / zablokowana pamięć — przy następnym wejściu wylosujemy ponownie
+    // tryb prywatny / zablokowana pamięć — wtedy powtórka bywa możliwa (ok. 1%)
   }
 }
 
-/** Zapamiętana lektura, jeśli nadal jest na liście; w przeciwnym razie losowa. */
-export function pick(list: CoverBook[], saved: string | null, random = Math.random): CoverBook | undefined {
-  if (!list.length) return undefined;
-  return list.find((book) => book.slug === saved) ?? list[Math.floor(random() * list.length)];
+/** Losowa lektura, inna niż poprzednio pokazana (o ile jest z czego wybierać). */
+export function pick(list: CoverBook[], previous: string | null, random = Math.random): CoverBook | undefined {
+  const pool = list.length > 1 ? list.filter((book) => book.slug !== previous) : list;
+  return pool[Math.floor(random() * pool.length)];
 }
 
 export async function attach(root: HTMLElement): Promise<void> {

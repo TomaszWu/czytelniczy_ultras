@@ -330,15 +330,16 @@ try {
       };
     });
     assert.ok(r.shelf, `${width}px ${target}: regał się nie wczytał`);
-    assert.ok(Math.abs(r.shelfRatio - 1317 / 1038) < 0.02, `${width}px: zniekształcony regał (${r.shelfRatio})`);
-    assert.ok(r.shelfGap >= 30, `${width}px: regał za blisko postaci (${r.shelfGap}px)`);
+    assert.ok(Math.abs(r.shelfRatio - 1317 / 794) < 0.02, `${width}px: zniekształcony regał (${r.shelfRatio})`);
+    assert.ok(Math.abs(r.shelfGap - 20) < 1, `${width}px: regał nie stoi 20 px od postaci (${r.shelfGap}px)`);
     assert.ok(Math.abs(r.shelfNav) < 1, `${width}px: dół regału nie leży na pasku nawigacji (${r.shelfNav}px)`);
-    assert.equal(r.shelfRight, 0, `${width}px: prawa krawędź regału nie równa się z linkiem do Instagrama`);
+    assert.ok(r.shelfRight >= 0, `${width}px: regał wychodzi za prawą krawędź treści (link do Instagrama)`);
     assert.ok(r.shelfTop >= 4, `${width}px: regał wchodzi na link do Instagrama`);
     if (width >= 1200) {
       assert.ok(r.table, `${width}px: stolik się nie wczytał`);
       assert.ok(Math.abs(r.tableRatio - 766 / 881) < 0.02, `${width}px: zniekształcony stolik (${r.tableRatio})`);
       assert.ok(r.tableGap >= 12, `${width}px: stolik wchodzi na postać (${r.tableGap}px)`);
+      assert.ok(Math.abs(r.tableGap - r.shelfGap) < 1, `${width}px: stolik i regał nie stoją symetrycznie (${r.tableGap} / ${r.shelfGap}px)`);
       assert.ok(r.tableLogo >= 40, `${width}px: stolik za blisko logo (${r.tableLogo}px)`);
       assert.ok(Math.abs(r.tableNav) < 1, `${width}px: dół stolika nie leży na pasku nawigacji`);
     } else {
@@ -372,22 +373,31 @@ try {
     });
     assert.ok(geometry.loaded && geometry.inside, `${width}px: napis poza książką`);
     assert.ok(Math.abs(geometry.scale - 1) < 0.02, `${width}px: napis nie skaluje się razem z postacią`);
-    // Ta sama lektura przez całą sesję: podstrona i powrót.
+    // Każde wczytanie strony losuje od nowa i nigdy nie powtarza poprzedniej lektury (podstrona, powrót, odświeżenie).
+    const slugOf = (url: string) => url.match(/([^/]+)(?:\/|\.png)$/)![1];
+    let previous = slugOf(first.href!);
     await home.page.goto(new URL('errata/', base).href, { waitUntil: 'networkidle' });
-    const quiet = await home.page.locator('[data-cover]:not([hidden]) img').getAttribute('src');
-    assert.equal(quiet, `/okladki/${first.href!.split('/').at(-2)}.png`, `${width}px: na podstronie inna lektura`);
+    const quiet = slugOf((await home.page.locator('[data-cover]:not([hidden]) img').getAttribute('src'))!);
+    assert.notEqual(quiet, previous, `${width}px: na podstronie ta sama lektura co przed chwilą`);
+    previous = quiet;
     await home.page.goto(new URL('', base).href, { waitUntil: 'networkidle' });
-    await cover.waitFor();
-    assert.equal(await cover.getAttribute('href'), first.href, `${width}px: po powrocie wylosowano inną lekturę`);
+    for (let i = 0; i < 3; i++) {
+      if (i) await home.page.reload({ waitUntil: 'networkidle' });
+      await cover.waitFor();
+      const current = slugOf((await cover.getAttribute('href'))!);
+      assert.notEqual(current, previous, `${width}px: po wczytaniu strony ta sama lektura (${current})`);
+      previous = current;
+    }
     // Klawiatura: fokus na okładce pokazuje pełny tytuł i autora.
     await cover.focus();
+    const label = await cover.getAttribute('aria-label');
     const tip = await home.page.locator('a.masthead__cover .masthead__cover-tip').evaluate((el) => ({
       shown: getComputedStyle(el).display !== 'none',
       title: el.querySelector('[data-cover-title]')!.textContent!,
       author: el.querySelector('[data-cover-author]')!.textContent!,
     }));
-    assert.ok(tip.shown && tip.title && first.label === `Losowa lektura: ${tip.title}${tip.author ? ` — ${tip.author}` : ''}`, `${width}px: podpowiedź ${JSON.stringify(tip)}`);
-    // Lektura usunięta z bloga: zapamiętany adres nie istnieje — losujemy inną.
+    assert.ok(tip.shown && tip.title && label === `Losowa lektura: ${tip.title}${tip.author ? ` — ${tip.author}` : ''}`, `${width}px: podpowiedź ${JSON.stringify(tip)}`);
+    // Poprzednio pokazanej lektury nie ma już na blogu: losowanie działa normalnie.
     await home.page.evaluate(() => sessionStorage.setItem('ultras:okladka', 'nie-ma-takiej-ksiazki'));
     await home.page.reload({ waitUntil: 'networkidle' });
     await cover.waitFor();
@@ -396,7 +406,7 @@ try {
     assert.deepEqual(home.errors, []);
     await ctx.close();
   }
-  step('strona główna: losowa lektura na okładce (link, podpowiedź z klawiatury), ta sama w całej sesji, nowa po usunięciu wpisu');
+  step('strona główna: losowa lektura na okładce (link, podpowiedź z klawiatury), przy każdym wczytaniu inna niż poprzednio');
 
   // ---------- „Ja w mediach”: pełne nagranie ----------
   const full = readMp4Info('public/media/ultras-full.mp4')!;

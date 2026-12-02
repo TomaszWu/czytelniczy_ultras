@@ -318,8 +318,8 @@ a.masthead__cover {
 
 /*
  * Dekoracje niskiego nagłówka (Header.astro), oparte o pasek nawigacji, bez ramek i cieni:
- * - regał z Batmanem: prawy dolny róg, 140 px wysokości (nad nim zostaje miejsce na link IG), od 1024 px;
- * - stolik z herbatą: 20 px na lewo od postaci (postać: left 55%), od 1200 px — przy węższym ekranie wchodziłby na logo.
+ * - regał z Batmanem (dwie półki): 20 px na prawo od postaci (postać: left 55%, 172 px), 140 px wysokości, od 1024 px;
+ * - stolik z herbatą: 20 px na lewo od postaci, od 1200 px — przy węższym ekranie wchodziłby na logo.
  * Grafiki są pomniejszone przy buildzie do dokładnego rozmiaru (1× i 2×), więc bez dodatkowego skalowania.
  */
 .masthead__decor {
@@ -335,7 +335,7 @@ a.masthead__cover {
 }
 
 .masthead__decor--shelf {
-  right: 0;
+  left: calc(55% + 172px + 20px);
 }
 
 .masthead__decor--table {
@@ -1919,6 +1919,10 @@ input[type='search'] {
 
   .top--compact .masthead__mascot {
     left: 50%;
+  }
+
+  .masthead__decor--shelf {
+    left: calc(50% + 172px + 20px);
   }
 }
 

@@ -277,10 +277,14 @@ describe('tytuł na okładce książki Ultrasa', async () => {
     expect(lit).toBeGreaterThan(100);
   });
 
-  it('losowanie: zapamiętana lektura zostaje, usunięta — losujemy inną', () => {
+  it('losowanie: za każdym razem, nigdy ta sama lektura co poprzednio', () => {
     const list = ['a', 'b', 'c'].map((slug) => ({ slug, title: slug, author: '', url: `/${slug}/`, image: `/${slug}.png` }));
-    expect(pick(list, 'b')!.slug).toBe('b');
+    for (const r of [0, 0.34, 0.5, 0.67, 0.99]) expect(pick(list, 'b', () => r)!.slug).not.toBe('b');
+    expect(pick(list, 'b', () => 0)!.slug).toBe('a');
+    expect(pick(list, 'b', () => 0.99)!.slug).toBe('c');
+    expect(pick(list, null, () => 0.5)!.slug).toBe('b');
     expect(pick(list, 'usunieta', () => 0.99)!.slug).toBe('c');
+    expect(pick([list[0]!], 'a')!.slug).toBe('a');
     expect(pick([], 'b')).toBeUndefined();
   });
 });
