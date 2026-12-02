@@ -76,18 +76,18 @@ async function open(context: BrowserContext, ready = true, path = '') {
   const media: string[] = [];
   /** Wszystko, co dotyczy nagrania: film, plakat, napisy, moduł odtwarzacza. */
   const related: string[] = [];
-  /** Grafika biblioteczki z Batmanem (zwarty nagłówek podstron). */
-  const shelf: string[] = [];
+  /** Dekoracje nagłówka i napis na okładce: regał, stolik, lista lektur, bitmapy tytułów, moduł skryptu. */
+  const decor: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('request', (r) => {
     const url = r.url();
     if (url.endsWith('.mp4')) media.push(url);
     if (/\/media\/|video-bubble/.test(url)) related.push(url);
-    if (url.includes('batman-biblioteczka')) shelf.push(url);
+    if (/regal-batman|stolik-herbata|okladki|cover-title/.test(url)) decor.push(url);
   });
   await page.goto(new URL(path, base).href, { waitUntil: 'networkidle' });
   if (ready) await page.locator(`${BUBBLE}[data-ready]`).waitFor();
-  return { page, errors, media, related, shelf };
+  return { page, errors, media, related, decor };
 }
 
 const DESKTOP = 1024;
@@ -153,7 +153,7 @@ try {
   await page.mouse.move(outside.x, outside.y);
   await page.waitForTimeout(700);
   s = await snapshot(page);
-  assert.ok(s.state === 'playing' && !s.paused && s.time > 0.5, 'gra dalej po zjechaniu myszą');
+  assert.ok(s.state === 'playing' && !s.paused && s.time > 0.5, `gra dalej po zjechaniu myszą: ${JSON.stringify(s)}`);
   assert.ok(!s.controlsVisible, 'przyciski chowają się, gdy mysz opuści dymek');
   step('zjechanie podczas odtwarzania: film gra dalej');
 
@@ -260,21 +260,23 @@ try {
       assert.ok(report.navRoom >= 8, `${width}px: zakładki dochodzą do lupy (${report.navRoom}px odstępu)`);
     }
     assert.deepEqual(small.errors, []);
-    // Podstrona: biblioteczka z Batmanem też tylko od 1024 px — tu ukryta i niepobierana, nagłówek bez zmian.
+    assert.deepEqual(small.decor, [], `${width}px: strona główna pobrała ${small.decor.join(', ')}`);
+    assert.ok(await small.page.locator('[data-cover]').evaluate((el) => (el as HTMLElement).hidden), `${width}px: napis na okładce`);
+    // Podstrona: regał, stolik i napis na okładce też tylko na dużych ekranach — tu ukryte i niepobierane.
     const sub = await open(narrow, false, 'errata/');
     const subReport = await sub.page.evaluate(() => ({
-      shelfRects: document.querySelector('.masthead__shelf')!.getClientRects().length,
+      decorRects: [...document.querySelectorAll('.masthead__decor, [data-cover]')].reduce((n, el) => n + el.getClientRects().length, 0),
       mastheadHeight: Math.round(document.querySelector('.masthead')!.getBoundingClientRect().height),
       overflow: document.documentElement.scrollWidth - innerWidth,
     }));
-    assert.equal(subReport.shelfRects, 0, `${width}px: biblioteczka widoczna`);
-    assert.deepEqual(sub.shelf, [], `${width}px: pobrano biblioteczkę`);
+    assert.equal(subReport.decorRects, 0, `${width}px: dekoracje albo napis widoczne`);
+    assert.deepEqual(sub.decor, [], `${width}px: pobrano ${sub.decor.join(', ')}`);
     assert.equal(subReport.mastheadHeight, width < 760 ? 118 : 188, `${width}px: wysokość nagłówka podstrony`);
     assert.equal(subReport.overflow, 0);
     assert.deepEqual(sub.errors, []);
     await narrow.close();
   }
-  step('telefon i tablet (320–1023 px): bez dymku i biblioteczki, bez pobierania filmu, plakatu, modułu i grafiki, zwarty nagłówek');
+  step('telefon i tablet (320–1023 px): bez dymku, dekoracji i napisu na okładce, nic z nich nie jest pobierane, zwarty nagłówek');
 
   // ---------- Podstrony: bez dymku (ani filmu, ani tekstu) ----------
   for (const path of ['errata/', 'media/']) {
@@ -287,8 +289,8 @@ try {
   }
   step('podstrony (także „Ja w mediach”): w nagłówku bez dymku i tekstu, krótkie nagranie nie jest pobierane');
 
-  // ---------- Podstrony od 1024 px: biblioteczka z Batmanem na prawo od postaci ----------
-  for (const [width, path] of [[1920, 'errata/'], [1440, 'media/'], [1280, 'ksiazki/'], [1024, 'errata/']] as const) {
+  // ---------- Podstrony od 1024 px: stolik po lewej od postaci (od 1200 px), regał z Batmanem po prawej ----------
+  for (const [width, path] of [[1920, 'errata/'], [1440, 'media/'], [1280, 'ksiazki/'], [1200, 'errata/'], [1024, 'errata/']] as const) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 } });
     let target: string = path;
     if (path === 'ksiazki/') {
@@ -298,42 +300,103 @@ try {
       await probe.close();
     }
     const sub = await open(ctx, false, target);
+    await sub.page.locator('[data-cover]:not([hidden])').waitFor();
     const r = await sub.page.evaluate(() => {
       const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
-      const img = document.querySelector<HTMLImageElement>('.masthead__shelf img')!;
-      const shelf = box('.masthead__shelf img');
+      const loaded = (s: string) => {
+        const img = document.querySelector<HTMLImageElement>(s)!;
+        return img.complete && img.naturalWidth > 1 && img.getClientRects().length > 0;
+      };
+      const shelf = box('.masthead__decor--shelf img');
+      const table = box('.masthead__decor--table img');
       const mascot = box('.masthead__mascot');
-      const ig = box('.masthead__ig');
+      const nav = box('.mainnav');
       return {
-        loaded: img.complete && img.naturalWidth === 486,
-        ratio: shelf.width / shelf.height,
-        width: shelf.width,
-        gapMascot: shelf.left - mascot.right,
-        navGap: box('.mainnav').top - shelf.bottom,
-        right: Math.round(ig.right - shelf.right),
-        mascotHeight: mascot.height,
+        shelf: loaded('.masthead__decor--shelf img'),
+        table: loaded('.masthead__decor--table img'),
+        shelfRatio: shelf.width / shelf.height,
+        shelfGap: shelf.left - mascot.right,
+        shelfNav: nav.top - shelf.bottom,
+        shelfRight: Math.round(box('.masthead__ig').right - shelf.right),
+        shelfTop: shelf.top - box('.masthead__ig').bottom,
+        tableGap: mascot.left - table.right,
+        tableLogo: table.left - box('.masthead__brand').right,
+        tableNav: nav.top - table.bottom,
+        tableRatio: table.width / table.height,
+        cover: loaded('[data-cover] img'),
+        coverLink: document.querySelectorAll('a[data-cover]').length,
         mastheadHeight: box('.masthead').height,
         overflow: document.documentElement.scrollWidth - innerWidth,
       };
     });
-    assert.ok(r.loaded, `${width}px ${target}: grafika biblioteczki się nie wczytała`);
-    assert.ok(Math.abs(r.ratio - 486 / 196) < 0.02, `${width}px: zniekształcone proporcje (${r.ratio})`);
-    assert.ok(r.width <= 344 && r.width >= 250, `${width}px: szerokość biblioteczki ${r.width}px`);
-    assert.ok(r.gapMascot >= 30, `${width}px: biblioteczka za blisko postaci (${r.gapMascot}px)`);
-    assert.ok(Math.abs(r.navGap) < 1, `${width}px: dół biblioteczki nie leży na pasku nawigacji (${r.navGap}px)`);
-    assert.equal(r.right, 0, `${width}px: prawa krawędź nie równa się z linkiem do Instagrama`);
+    assert.ok(r.shelf, `${width}px ${target}: regał się nie wczytał`);
+    assert.ok(Math.abs(r.shelfRatio - 1042 / 825) < 0.02, `${width}px: zniekształcony regał (${r.shelfRatio})`);
+    assert.ok(r.shelfGap >= 30, `${width}px: regał za blisko postaci (${r.shelfGap}px)`);
+    assert.ok(Math.abs(r.shelfNav) < 1, `${width}px: dół regału nie leży na pasku nawigacji (${r.shelfNav}px)`);
+    assert.equal(r.shelfRight, 0, `${width}px: prawa krawędź regału nie równa się z linkiem do Instagrama`);
+    assert.ok(r.shelfTop >= 4, `${width}px: regał wchodzi na link do Instagrama`);
+    if (width >= 1200) {
+      assert.ok(r.table, `${width}px: stolik się nie wczytał`);
+      assert.ok(Math.abs(r.tableRatio - 766 / 881) < 0.02, `${width}px: zniekształcony stolik (${r.tableRatio})`);
+      assert.ok(r.tableGap >= 12, `${width}px: stolik wchodzi na postać (${r.tableGap}px)`);
+      assert.ok(r.tableLogo >= 40, `${width}px: stolik za blisko logo (${r.tableLogo}px)`);
+      assert.ok(Math.abs(r.tableNav) < 1, `${width}px: dół stolika nie leży na pasku nawigacji`);
+    } else {
+      assert.ok(!r.table, `${width}px: stolik nie mieści się między logo a postacią`);
+    }
+    assert.ok(r.cover, `${width}px: brak przygaszonego napisu na okładce`);
+    assert.equal(r.coverLink, 0, `${width}px: na podstronie okładka nie jest linkiem`);
     assert.equal(r.mastheadHeight, 188, `${width}px: zmieniła się wysokość nagłówka`);
     assert.equal(r.overflow, 0);
-    assert.equal(sub.shelf.length, 1);
     assert.deepEqual(sub.errors, []);
     await ctx.close();
   }
-  const wideHome = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  const homeWide = await open(wideHome);
-  assert.equal(await homeWide.page.locator('.masthead__shelf').count(), 0, 'strona główna: bez biblioteczki');
-  assert.deepEqual(homeWide.shelf, []);
-  await wideHome.close();
-  step('podstrony od 1024 px: biblioteczka z Batmanem obok postaci, na pasku nawigacji, w proporcjach; na stronie głównej jej nie ma');
+  step('podstrony od 1024 px: regał z Batmanem i (od 1200 px) stolik na pasku nawigacji, w proporcjach, bez kolizji; przygaszony napis');
+
+  // ---------- Strona główna: losowa lektura na okładce książki Ultrasa ----------
+  for (const width of [1440, 1024]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+    const home = await open(ctx);
+    assert.equal(await home.page.locator('.masthead__decor').count(), 0, `${width}px: strona główna bez regału i stolika`);
+    const cover = home.page.locator('a.masthead__cover:not([hidden])');
+    await cover.waitFor();
+    const first = { href: await cover.getAttribute('href'), label: await cover.getAttribute('aria-label') };
+    assert.match(first.label ?? '', /^Losowa lektura: .+/);
+    const book = await ctx.request.get(new URL(first.href!, base).href);
+    assert.equal(book.status(), 200, `${width}px: link okładki prowadzi do ${first.href}`);
+    const geometry = await home.page.evaluate(() => {
+      const mascot = document.querySelector('.masthead__mascot')!.getBoundingClientRect();
+      const img = document.querySelector<HTMLImageElement>('a.masthead__cover img')!;
+      const cover = img.getBoundingClientRect();
+      return { loaded: img.naturalWidth === 91, inside: cover.left >= mascot.left && cover.right <= mascot.right && cover.bottom <= mascot.bottom, scale: cover.width / 91 / (mascot.width / 342) };
+    });
+    assert.ok(geometry.loaded && geometry.inside, `${width}px: napis poza książką`);
+    assert.ok(Math.abs(geometry.scale - 1) < 0.02, `${width}px: napis nie skaluje się razem z postacią`);
+    // Ta sama lektura przez całą sesję: podstrona i powrót.
+    await home.page.goto(new URL('errata/', base).href, { waitUntil: 'networkidle' });
+    const quiet = await home.page.locator('[data-cover]:not([hidden]) img').getAttribute('src');
+    assert.equal(quiet, `/okladki/${first.href!.split('/').at(-2)}.png`, `${width}px: na podstronie inna lektura`);
+    await home.page.goto(new URL('', base).href, { waitUntil: 'networkidle' });
+    await cover.waitFor();
+    assert.equal(await cover.getAttribute('href'), first.href, `${width}px: po powrocie wylosowano inną lekturę`);
+    // Klawiatura: fokus na okładce pokazuje pełny tytuł i autora.
+    await cover.focus();
+    const tip = await home.page.locator('a.masthead__cover .masthead__cover-tip').evaluate((el) => ({
+      shown: getComputedStyle(el).display !== 'none',
+      title: el.querySelector('[data-cover-title]')!.textContent!,
+      author: el.querySelector('[data-cover-author]')!.textContent!,
+    }));
+    assert.ok(tip.shown && tip.title && first.label === `Losowa lektura: ${tip.title}${tip.author ? ` — ${tip.author}` : ''}`, `${width}px: podpowiedź ${JSON.stringify(tip)}`);
+    // Lektura usunięta z bloga: zapamiętany adres nie istnieje — losujemy inną.
+    await home.page.evaluate(() => sessionStorage.setItem('ultras:okladka', 'nie-ma-takiej-ksiazki'));
+    await home.page.reload({ waitUntil: 'networkidle' });
+    await cover.waitFor();
+    assert.notEqual(await home.page.evaluate(() => sessionStorage.getItem('ultras:okladka')), 'nie-ma-takiej-ksiazki');
+    assert.equal((await ctx.request.get(new URL((await cover.getAttribute('href'))!, base).href)).status(), 200);
+    assert.deepEqual(home.errors, []);
+    await ctx.close();
+  }
+  step('strona główna: losowa lektura na okładce (link, podpowiedź z klawiatury), ta sama w całej sesji, nowa po usunięciu wpisu');
 
   // ---------- „Ja w mediach”: pełne nagranie ----------
   const full = readMp4Info('public/media/ultras-full.mp4')!;

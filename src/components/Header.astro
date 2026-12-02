@@ -1,7 +1,10 @@
 ---
+import { getImage } from 'astro:assets';
 import logo from '../assets/brand/logo.webp';
 import mascot from '../assets/brand/ultras-reading.webp';
-import shelf from '../assets/brand/batman-biblioteczka.webp';
+import shelf from '../assets/brand/regal-batman.webp';
+import table from '../assets/brand/stolik-herbata.webp';
+import { COVER_REGION } from '../../core/cover.ts';
 import { getSettings, href } from '../lib/site.ts';
 import VideoSpeechBubble from './VideoSpeechBubble.astro';
 
@@ -12,13 +15,31 @@ interface Props {
 const { variant, section } = Astro.props;
 const settings = getSettings();
 /**
- * Element na prawo od postaci: strona główna — nagranie w dymku, pozostałe strony — biblioteczka z Batmanem.
- * Oba tylko od 1024 px (ten sam próg w global.css); poniżej nic się nie wyświetla ani nie pobiera.
+ * Elementy obok postaci: strona główna — nagranie w dymku; pozostałe strony — dekoracje: regał z Batmanem
+ * po prawej (od 1024 px) i stolik z herbatą po lewej (od 1200 px, wcześniej wchodziłby na logo).
+ * Poniżej progów nic się nie wyświetla ani nie pobiera (ten sam próg w global.css).
  */
-const aside = variant === 'home' ? 'video' : 'bookshelf';
+const aside = variant === 'home' ? 'video' : 'decor';
 const WIDE = '(min-width: 1024px)';
-/** Przezroczysty piksel zamiast grafiki na wąskich ekranach (żeby telefon nie pobierał biblioteczki). */
+const WIDER = '(min-width: 1200px)';
+/** Przezroczysty piksel zamiast grafiki na wąskich ekranach (żeby telefon nie pobierał dekoracji). */
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+/** Dekoracje pomniejszone przy buildzie do rozmiaru wyświetlania (1× i 2×); proporcje z pliku. */
+async function decor(src: typeof shelf, height: number) {
+  const width = Math.round((height * src.width) / src.height);
+  const [one, two] = await Promise.all(
+    [1, 2].map((density) => getImage({ src, width: width * density, height: height * density, format: 'webp', quality: 92 })),
+  );
+  return { width, height, srcset: `${one!.src} 1x, ${two!.src} 2x` };
+}
+const decorations = aside === 'decor' ? { shelf: await decor(shelf, 140), table: await decor(table, 105) } : undefined;
+/** Napis na okładce (src/scripts/cover-title.ts): obszar okładki w % postaci, żeby skalował się razem z nią. */
+const coverBox = {
+  left: `${(COVER_REGION.x / mascot.width) * 100}%`,
+  top: `${(COVER_REGION.y / mascot.height) * 100}%`,
+  width: `${(COVER_REGION.width / mascot.width) * 100}%`,
+};
 const nav = [
   { id: 'lektury', label: 'Lektury', url: href() },
   { id: 'errata', label: 'Errata', url: href('errata/') },
@@ -35,7 +56,25 @@ const nav = [
         <img src={logo.src} width={logo.width} height={logo.height} alt={settings.siteName} />
         <span class="masthead__tagline">{settings.tagline}</span>
       </a>
-      <img class="masthead__mascot" src={mascot.src} width={mascot.width} height={mascot.height} alt="" />
+      <div class="masthead__mascot" data-cover-root data-cover-source={href('okladki.json')} data-cover-media={WIDE}>
+        <img class="masthead__sprite" src={mascot.src} width={mascot.width} height={mascot.height} alt="" />
+        {/* Tytuł losowej lektury na okładce książki: na stronie głównej link z podpowiedzią, gdzie indziej drobny napis. */}
+        {
+          variant === 'home' ? (
+            <a class="masthead__cover" data-cover hidden style={coverBox}>
+              <img src={BLANK} width={COVER_REGION.width} height={COVER_REGION.height} alt="" />
+              <span class="masthead__cover-tip" aria-hidden="true">
+                <span class="masthead__cover-title" data-cover-title />
+                <span class="masthead__cover-author" data-cover-author />
+              </span>
+            </a>
+          ) : (
+            <span class="masthead__cover masthead__cover--quiet" data-cover hidden aria-hidden="true" style={coverBox}>
+              <img src={BLANK} width={COVER_REGION.width} height={COVER_REGION.height} alt="" />
+            </span>
+          )
+        }
+      </div>
       {/* Dymek z nagraniem tylko na stronie głównej (nagłówek `home`) i tylko od 1024 px (próg = media query
           w global.css). Tekst to zastępstwo, gdy brak plakatu. */}
       {
@@ -51,13 +90,19 @@ const nav = [
           </VideoSpeechBubble>
         )
       }
-      {/* Dekoracja (pusty alt): regał z kotem autora, Batmanem, w prawym dolnym rogu, oparty o pasek nawigacji. */}
+      {/* Dekoracje (pusty alt), oparte o pasek nawigacji: stolik z herbatą po lewej od postaci, regał z kotem autora po prawej. */}
       {
-        aside === 'bookshelf' && (
-          <picture class="masthead__shelf">
-            <source media={WIDE} srcset={shelf.src} width={shelf.width} height={shelf.height} />
-            <img src={BLANK} width={shelf.width} height={shelf.height} alt="" />
-          </picture>
+        decorations && (
+          <>
+            <picture class="masthead__decor masthead__decor--table">
+              <source media={WIDER} srcset={decorations.table.srcset} width={decorations.table.width} height={decorations.table.height} />
+              <img src={BLANK} width={decorations.table.width} height={decorations.table.height} alt="" />
+            </picture>
+            <picture class="masthead__decor masthead__decor--shelf">
+              <source media={WIDE} srcset={decorations.shelf.srcset} width={decorations.shelf.width} height={decorations.shelf.height} />
+              <img src={BLANK} width={decorations.shelf.width} height={decorations.shelf.height} alt="" />
+            </picture>
+          </>
         )
       }
     </div>
@@ -83,3 +128,19 @@ const nav = [
     </div>
   </nav>
 </div>
+
+<script>
+  // Lekki starter: listę lektur i moduł napisu na okładce pobieramy dopiero od 1024 px (na telefonie nic).
+  for (const root of document.querySelectorAll<HTMLElement>('[data-cover-root]')) {
+    const query = matchMedia(root.dataset.coverMedia || 'all');
+    let started = false;
+    const start = () => {
+      if (started || !query.matches) return;
+      started = true;
+      query.removeEventListener('change', start);
+      void import('../scripts/cover-title.ts').then(({ attach }) => attach(root));
+    };
+    query.addEventListener('change', start);
+    start();
+  }
+</script>

@@ -8,6 +8,8 @@ import { errata, stats, verdict } from '../core/catalog.ts';
 import { parseDocument, serializeDocument } from '../core/frontmatter.ts';
 import { hasPrivateMetadata, processImage } from '../core/images.ts';
 import { cropBox, findMarks } from '../core/marks.ts';
+import { COVER_REGION, coverMask, coverText, drawable, normalize, rasterize, wraps } from '../core/cover.ts';
+import { pick } from '../src/scripts/cover-title.ts';
 import { isValidIsbn } from '../core/isbn.ts';
 import { formatDuration, isoDuration, readMp4Info } from '../core/mp4.ts';
 import { parseMarc } from '../core/isbn-lookup.ts';
@@ -226,5 +228,59 @@ describe('zaznaczenia błędów na zdjęciach', () => {
     delete cleared.errors[0]!.photos[0]!.focus;
     entry = await store.save(entry.slug, cleared, '', entry.revision);
     expect(entry.data.errors[0]!.photos[0]!.focus).toBeUndefined();
+  });
+});
+
+describe('tytuł na okładce książki Ultrasa', async () => {
+  const sprite = await sharp('src/assets/brand/ultras-reading.webp').ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const mask = coverMask(sprite.data, sprite.info.width);
+  const lines = (title: string) => coverText(title, mask)?.lines ?? null;
+
+  it('krótkie tytuły w całości, z podtytułem — sam tytuł główny', () => {
+    expect(lines('Hyperion')).toEqual(['HYPERION']);
+    expect(lines('Kocia filozofia. Sens życia według kotów')).toEqual(['KOCIA', 'FILOZOFIA']);
+    expect(lines('Czarodziejska góra')).toEqual(['CZARODZIEJSKA', 'GÓRA']);
+    expect(lines('Żądło')).toEqual(['ŻĄDŁO']);
+    expect(lines('Urban. Biografia')).toEqual(['URBAN']);
+  });
+
+  it('za długi tytuł: pierwszy człon albo poza losowaniem', () => {
+    expect(lines('Słuszny opór. Konstruktorzy bomb, rebelianci i legendarny proces')).toEqual(['SŁUSZNY', 'OPÓR']);
+    expect(lines('Buddenbrookowie')).toBeNull();
+    expect(lines('Diagnoza psychoanalityczna')).toBeNull();
+  });
+
+  it('nie dzieli słów i nie zostawia jednoliterowych słów na końcu linii', () => {
+    for (const title of ['Witajcie w Ameryce', 'Król Warmii i Saturna', 'O mrówkach i dinozaurach', 'Lincoln w Bardo']) {
+      const result = lines(title)!;
+      expect(result.join(' ')).toBe(normalize(title));
+      for (const line of result.slice(0, -1)) expect(line).not.toMatch(/(^|\s)\S$/u);
+    }
+    expect(wraps('A B C').every((option) => option.length <= 3)).toBe(true);
+  });
+
+  it('polskie znaki mają własne glify, obce tracą tylko znaki diakrytyczne', () => {
+    expect(drawable('AĄBCĆDEĘFGHIJKLŁMNŃOÓPQRSŚTUVWXYZŹŻ0123456789.,:-?!()')).toBe(true);
+    expect(normalize('Škvorecký – „Tchórze”')).toBe('SKVORECKY - "TCHÓRZE"');
+  });
+
+  it('cały napis leży na ciemnej okładce, w kremowej bitmapie o rozmiarze obszaru okładki', () => {
+    const layout = coverText('Telegram konsula Blooda. Nixon', mask)!;
+    const pixels = rasterize(layout);
+    expect(pixels.length).toBe(COVER_REGION.width * COVER_REGION.height);
+    let lit = 0;
+    pixels.forEach((on, i) => {
+      if (!on) return;
+      lit++;
+      expect(mask[i]).toBe(1);
+    });
+    expect(lit).toBeGreaterThan(100);
+  });
+
+  it('losowanie: zapamiętana lektura zostaje, usunięta — losujemy inną', () => {
+    const list = ['a', 'b', 'c'].map((slug) => ({ slug, title: slug, author: '', url: `/${slug}/`, image: `/${slug}.png` }));
+    expect(pick(list, 'b')!.slug).toBe('b');
+    expect(pick(list, 'usunieta', () => 0.99)!.slug).toBe('c');
+    expect(pick([], 'b')).toBeUndefined();
   });
 });
