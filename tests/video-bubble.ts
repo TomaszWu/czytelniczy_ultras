@@ -270,9 +270,9 @@ try {
     assert.deepEqual(sub.errors, []);
     await wideSub.close();
   }
-  step('podstrony (także „Media o mnie”): w nagłówku bez dymku i tekstu, krótkie nagranie nie jest pobierane');
+  step('podstrony (także „Ja w mediach”): w nagłówku bez dymku i tekstu, krótkie nagranie nie jest pobierane');
 
-  // ---------- „Media o mnie”: pełne nagranie ----------
+  // ---------- „Ja w mediach”: pełne nagranie ----------
   const full = readMp4Info('public/media/ultras-full.mp4')!;
   const LONG = '.media__video';
   const longState = (p: Page) =>
@@ -299,12 +299,12 @@ try {
   assert.equal(attrs.poster, new URL('media/ultras-poster.webp', base).pathname, 'ta sama miniatura co w dymku na stronie głównej');
   assert.ok(Math.abs(attrs.ratio - full.width / full.height) < 0.01, `proporcje filmu: ${attrs.ratio}`);
   assert.equal(await mp.page.locator('.media__facts time').textContent(), formatDuration(full.duration), 'czas z pliku');
-  assert.equal(await mp.page.locator('.mainnav a[aria-current="page"]').textContent(), 'Media o mnie');
+  assert.equal(await mp.page.locator('.mainnav a[aria-current="page"]').textContent(), 'Ja w mediach');
   assert.deepEqual(mp.media, [], 'film nie jest pobierany przy wczytaniu');
   // Nagłówek jak na Erracie: zwarty wariant, bez statystyk.
   assert.equal(await mp.page.locator('.top--compact').count(), 1, 'zwarty nagłówek jak na pozostałych podstronach');
   assert.equal(await mp.page.locator('.stats').count(), 0, 'bez paska statystyk');
-  step(`„Media o mnie”: zwarty nagłówek, pełne nagranie ${full.width}×${full.height}, ${formatDuration(full.duration)}, ta sama miniatura, nic się nie pobiera`);
+  step(`„Ja w mediach”: zwarty nagłówek, pełne nagranie ${full.width}×${full.height}, ${formatDuration(full.duration)}, ta sama miniatura, nic się nie pobiera`);
 
   const longBox = (await mp.page.locator(LONG).boundingBox())!;
   await mp.page.mouse.move(longBox.x + longBox.width / 2, longBox.y + longBox.height / 3);
@@ -339,7 +339,7 @@ try {
   await untilLong(mm.page, (x) => !x.paused && x.time > 0.3, 'pełne nagranie na telefonie');
   assert.deepEqual(mm.errors, []);
   await mediaPhone.close();
-  step('„Media o mnie” na telefonie: pełne nagranie na całą szerokość i działa');
+  step('„Ja w mediach” na telefonie: pełne nagranie na całą szerokość i działa');
 
   // ---------- Zmiana szerokości okna ----------
   const resizing = await browser.newContext({ viewport: { width: 1440, height: 900 } });

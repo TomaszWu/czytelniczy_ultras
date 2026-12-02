@@ -3,11 +3,11 @@
 Na stronie głównej, na ekranach **od 1024 px**, dymek obok Ultrasa jest odtwarzaczem archiwalnego nagrania telewizyjnego, od którego zaczął się projekt. To dodatek dla komputerów.
 
 - **Telefon i tablet (poniżej 1024 px):** nagłówek jest bez dymku, jak w makiecie mobilnej: logo po lewej, postać po prawej. Plakat, film i skrypt odtwarzacza nie są wtedy w ogóle pobierane.
-- **Pozostałe strony (także „Media o mnie”):** w miejscu dymku nic nie ma, ani filmu, ani tekstu (decyzja autora z 2026-12-01).
+- **Pozostałe strony (także „Ja w mediach”):** w miejscu dymku nic nie ma, ani filmu, ani tekstu (decyzja autora z 2026-12-01).
 
 Tekst z pola „Tekst w dymku” w Ustawieniach pojawia się tylko wtedy, gdy brakuje plakatu, i tylko na stronie głównej.
 
-Dłuższa wersja nagrania jest na podstronie **Media o mnie** (`/media/`), na wszystkich urządzeniach; zob. [niżej](#pełne-nagranie-podstrona-media-o-mnie).
+Dłuższa wersja nagrania jest na podstronie **Ja w mediach** (`/media/`), na wszystkich urządzeniach; zob. [niżej](#pełne-nagranie-podstrona-ja-w-mediach).
 
 ## Jak działa
 
@@ -74,9 +74,9 @@ ffmpeg -i "oryginal.mp4" \
 ffmpeg -ss 0.9 -i public/media/ultras-original.mp4 -frames:v 1 -c:v libwebp -quality 82 public/media/ultras-poster.webp
 ```
 
-## Pełne nagranie (podstrona „Media o mnie”)
+## Pełne nagranie (podstrona „Ja w mediach”)
 
-Podstrona `/media/` (zakładka **Media o mnie**) pokazuje dłuższą wersję nagrania w zwykłym odtwarzaczu przeglądarki. Ma przyciski pauzy, głośności, przewijania, pełnego ekranu i obsługę klawiatury (spacja).
+Podstrona `/media/` (zakładka **Ja w mediach**) pokazuje dłuższą wersję nagrania w zwykłym odtwarzaczu przeglądarki. Ma przyciski pauzy, głośności, przewijania, pełnego ekranu i obsługę klawiatury (spacja).
 
 - **Start tylko po kliknięciu ▶.** Nic nie gra samo i nic nie dzieje się po najechaniu myszą. Film nie jest pobierany, dopóki ktoś go nie włączy.
 - **Na każdym urządzeniu.** Na telefonie film zajmuje całą szerokość.
@@ -91,7 +91,7 @@ Podstrona `/media/` (zakładka **Media o mnie**) pokazuje dłuższą wersję nag
 
 Gdy pliku filmu brakuje, w ramce zostaje sama miniatura, a wiersz „CZAS” znika. Wystarczy dodać plik i opublikować stronę, bez zmian w kodzie.
 
-Kod: [media.astro](../src/pages/media.astro) (strona), [TvIcon.astro](../src/components/TvIcon.astro) (pikselowy telewizor), [core/mp4.ts](../core/mp4.ts) (czas i wymiary z pliku), sekcja „Media o mnie” w [global.css](../src/styles/global.css).
+Kod: [media.astro](../src/pages/media.astro) (strona), [TvIcon.astro](../src/components/TvIcon.astro) (pikselowy telewizor), [core/mp4.ts](../core/mp4.ts) (czas i wymiary z pliku), sekcja „Ja w mediach” w [global.css](../src/styles/global.css).
 
 ## Kontrola
 
@@ -108,8 +108,8 @@ Test w Chrome sprawdza:
 - koniec nagrania;
 - klawiaturę i „ogranicz ruch”;
 - szerokości 320–1023 px: brak dymku, brak pobierania filmu, plakatu i modułu, zwarty nagłówek, brak poziomego przewijania;
-- podstrony (także „Media o mnie”): brak dymku i tekstu w nagłówku, krótkie nagranie nie jest pobierane;
-- „Media o mnie”: ta sama miniatura i rzeczywisty czas, brak pobierania i odtwarzania bez polecenia, start z klawiatury, wersję na telefon;
+- podstrony (także „Ja w mediach”): brak dymku i tekstu w nagłówku, krótkie nagranie nie jest pobierane;
+- „Ja w mediach”: ta sama miniatura i rzeczywisty czas, brak pobierania i odtwarzania bez polecenia, start z klawiatury, wersję na telefon;
 - zmianę szerokości okna w trakcie odtwarzania;
 - brak pliku.
 

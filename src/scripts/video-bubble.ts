@@ -7,7 +7,7 @@
  * - playing — po kliknięciu: od początku, z dźwiękiem, niezależnie od myszy; ⇄ paused;
  * - static  — film niedostępny (brak pliku, nieobsługiwany format): sam plakat.
  * Koniec nagrania wraca do idle. Dźwięk nigdy nie startuje bez kliknięcia.
- * Gdy na stronie gra inny film (pełne nagranie na „Media o mnie”), dymek wraca do idle i nie ma podglądu po najechaniu.
+ * Gdy na stronie gra inny film (pełne nagranie na „Ja w mediach”), dymek wraca do idle i nie ma podglądu po najechaniu.
  *
  * Moduł ładuje starter z VideoSpeechBubble.astro dopiero, gdy ekran spełnia `data-media` (w nagłówku: od 1024 px).
  * Gdy ekran przestaje go spełniać (np. zwężenie okna), film jest zatrzymywany i zwalniany.
@@ -78,7 +78,7 @@ class VideoBubble {
     video.addEventListener('play', () => this.state === 'paused' && this.setState('playing'));
 
     document.addEventListener('visibilitychange', () => document.hidden && this.onHidden());
-    // Jeden dźwięk naraz: gdy na stronie zacznie grać inny film (np. pełne nagranie na „Media o mnie”), dymek wraca do plakatu.
+    // Jeden dźwięk naraz: gdy na stronie zacznie grać inny film (np. pełne nagranie na „Ja w mediach”), dymek wraca do plakatu.
     // `play` nie bubbluje — łapiemy je w fazie capture.
     document.addEventListener(
       'play',

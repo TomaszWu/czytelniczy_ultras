@@ -27,7 +27,7 @@ npm install
 | `npm run import:instagram -- <zip> [--dry-run] [--ai]` | Import historii z eksportu Meta (tworzy szkice) |
 | `npm run optimize:images [-- --dry-run]` | Naprawa ręcznie dodanych zdjęć (EXIF, rozmiar, format) |
 | `npm run photos:focus [-- --dry-run]` | Miejsce czerwonego zaznaczenia na zdjęciach błędów (miniatury w Erracie) |
-| `npm run test:video` | Dymek z nagraniem na stronie głównej i podstrona „Media o mnie” w Chrome (najpierw `npm run build`) |
+| `npm run test:video` | Dymek z nagraniem na stronie głównej i podstrona „Ja w mediach” w Chrome (najpierw `npm run build`) |
 | `npm run screenshots` | Zrzuty ekranu zbudowanej strony (1440/1024/768/390/320 px) + kontrola przewijania |
 | `npm run demo` / `dev:demo` / `editor:demo` / `build:demo` | Treści demonstracyjne w `demo/` (poza repozytorium) |
 
@@ -55,5 +55,5 @@ docs/                           dokumentacja dla autora
 - [Publikowanie, GitHub Pages i odzyskiwanie wersji](docs/publikowanie.md)
 - [Import z Instagrama](docs/import-instagram.md)
 - [Model danych](docs/model-danych.md)
-- [Nagrania: dymek na stronie głównej i „Media o mnie”](docs/nagranie-w-dymku.md)
+- [Nagrania: dymek na stronie głównej i „Ja w mediach”](docs/nagranie-w-dymku.md)
 - [Decyzje projektowe i odstępstwa od DESIGN.md](docs/decyzje-projektowe.md)

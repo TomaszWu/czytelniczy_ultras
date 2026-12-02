@@ -1,6 +1,6 @@
 ---
 /**
- * „Media o mnie”: pełne archiwalne nagranie w natywnym odtwarzaczu HTML5.
+ * „Ja w mediach”: pełne archiwalne nagranie w natywnym odtwarzaczu HTML5.
  * Nagłówek niski, jak na pozostałych podstronach (np. Errata): bez dymku z filmem i bez statystyk.
  *
  * Plik, napisy: `mediaVideo`, `mediaCaptions` w settings.yaml; plakat ten sam co w dymku (`speechPoster`).
@@ -23,15 +23,15 @@ const poster = exists(settings.speechPoster) ? href(settings.speechPoster) : und
 // Proporcje ekranu = proporcje filmu; bez filmu — proporcje plakatu w dymku (528×358).
 const ratio = video ? `${video.width} / ${video.height}` : '528 / 358';
 
-const title = 'Media o mnie';
-const lead = 'Trafiłem do telewizji, zanim jeszcze powstał ten blog.';
+const title = 'Ja w mediach';
+// Bez podtytułu na stronie (decyzja autora); opis tylko dla wyszukiwarek i podglądu linku.
+const description = 'Czytelniczy Ultras w mediach: archiwalny materiał TVN „Pod napięciem”.';
 ---
 
-<Base title={title} description={lead} section="media">
+<Base title={title} description={description} section="media">
   <div class="wrap page media">
     <p class="media__label">Archiwum medialne / 001</p>
-    <h1 class="page__title page__title--italic">Media o mnie.</h1>
-    <p class="page__lead media__lead">{lead}</p>
+    <h1 class="page__title page__title--italic media__title">Ja w mediach.</h1>
 
     <div class="media__body">
       <figure class="media__player">

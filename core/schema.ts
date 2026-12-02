@@ -145,7 +145,7 @@ export const settingsSchema = z.object({
   speechPoster: localPublicPath.default('media/ultras-poster.webp'),
   speechCaptions: localPublicPath.default('media/ultras-original.vtt'),
   /**
-   * Pełne nagranie na podstronie „Media o mnie” (plakat ten sam co w dymku: `speechPoster`).
+   * Pełne nagranie na podstronie „Ja w mediach” (plakat ten sam co w dymku: `speechPoster`).
    * Brak pliku = sam plakat, bez czasu w metryczce; brak napisów = bez napisów.
    */
   mediaVideo: localPublicPath.default('media/ultras-full.mp4'),

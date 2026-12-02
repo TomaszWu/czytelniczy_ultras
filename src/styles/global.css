@@ -549,7 +549,7 @@ main:focus {
 }
 
 /* Zakładki muszą się zmieścić przed postacią, która od 1200 px nachodzi na pasek (od ok. 51% szerokości);
-   przy większym kroju z makiety (23 px) „Media o mnie” wchodzi na postać przy 1200 px. */
+   przy większym kroju z makiety (23 px) „Ja w mediach” wchodzi na postać przy 1200 px. */
 .mainnav ul {
   display: flex;
   gap: 4px;
@@ -1218,7 +1218,7 @@ main:focus {
   font-style: italic;
 }
 
-/* ---------- Media o mnie (src/pages/media.astro) ---------- */
+/* ---------- Ja w mediach (src/pages/media.astro) ---------- */
 
 .media {
   padding-top: 28px;
@@ -1242,7 +1242,7 @@ main:focus {
   background: var(--ink);
 }
 
-.media__lead {
+.media__title {
   margin-bottom: 28px;
 }
 
