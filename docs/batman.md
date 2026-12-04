@@ -9,7 +9,7 @@ do czasu ziewa, a gdy kursor zbliży się do niego, czasem zeskakuje za regał, 
 | Plik | Co to jest |
 |---|---|
 | `src/assets/brand/regal-batman.webp` | Oryginał autora — **kopia zapasowa** i obraz statyczny. Nigdy nie jest zmieniany. |
-| `src/assets/brand/batman-ziewanie/faza-01…06.webp` | Twarz z klatek ziewnięcia narysowanych przez autora (wycinek, niżej). |
+| `src/assets/brand/batman-ziewanie/faza-01…06.webp` | Twarz z klatek ziewnięcia z odchyleniem głowy, złożonych z referencji autora (wycinek, niżej). |
 | `src/assets/brand/batman-skok/klatka-01…30.webp` | Obszar kota z klatek skoku autora (27 różnych z 32; wycinek, niżej). |
 | `scripts/batman.ts` (`npm run batman:frames`) | Generator: z oryginału wycina kota, odtwarza regał pod nim, robi klatki głowy. |
 | `src/assets/brand/batman-1x.webp`, `batman-2x.webp` | Arkusze klatek w rozmiarze wyświetlania (1× i 2×), wynik generatora. |
@@ -43,28 +43,44 @@ w obszarze głowy.
 | `spoczynek` | oryginał |
 | `mrugniecie-1`, `mrugniecie-2` | powieka do połowy i zamknięte oko: skóra w kolorach sierści tuż nad i pod okiem (w blokach jak piksele oryginału), brzeg powieki w kolorze konturu oka |
 | `ucho-lewe-1/2`, `ucho-prawe-1/2` | ucho zgięte na zewnątrz o 6° i 13° — kąt rośnie od nasady do czubka, nasada zostaje przy głowie |
-| `ziewniecie-1` … `ziewniecie-6` | klatki autora, bez żadnych zmian |
+| `ziewniecie-1` … `ziewniecie-6` | twarz z referencji autora na oryginalnej głowie (niżej) |
 
-### Ziewnięcie — klatki autora
+### Ziewnięcie z odchyleniem głowy — z referencji autora
 
-Autor przygotował 6 klatek na oryginale (1317 × 794, archiwum `batman-ziewanie-6-klatek.zip`, 2026-12-04;
-archiwum nie trafia do repozytorium). Poza twarzą (x 406–554, y 161–293) są bajt w bajt identyczne
-z oryginałem, więc w repozytorium leży tylko wycinek z twarzą (x 400–559, y 155–299, bezstratny WebP z dokładnymi
-pikselami, ok. 27 KB na klatkę). Generator wkleja go w oryginał i dostaje dokładnie dostarczoną klatkę — sprawdzone
-przy imporcie piksel w piksel. Nowe klatki: zapisać wycinek tak samo (`FACE` w `scripts/batman.ts`).
+Autor przekazał 6 referencji ruchu i mimiki (archiwum `batman-ziewanie-odchylenie-glowy-referencje.zip`,
+2026-12-04; nie trafia do repozytorium, rozpakowane w `content-private/warsztat/batman-ziewanie-odchylenie/pakiet/`).
+To nie są gotowe klatki: cała scena jest wygenerowana od nowa (1615 × 974, inna skala, jaśniejsza i gładsza
+sierść, nieco inne uszy, twarz o innych proporcjach — oczy i nos wyżej, broda niżej). Zgodnie z instrukcją autora
+z referencji przeniesiona jest tylko twarz, na oryginał:
 
-| Klatka | Faza | Czas (instrukcja autora → na stronie) |
+- **dopasowanie** — referencja nałożona na oryginał (skala i przesunięcie wyznaczone na dolnej półce, potem twarz
+  dopasowana do twarzy oryginału);
+- **co się zmienia** — w klatkach 1 i 6 tylko oczy (dokładnie w miejscu oczu oryginału; pod spodem oczy oryginału
+  zamalowane sierścią z sąsiednich wierszy), w 2 oczy, nos i pyszczek, w 3–5 cała twarz z obrysem i otwartą
+  paszczą — tak, jak leży w referencji względem głowy, czyli wyżej: głowa się unosi i odchyla, a żuchwa opada;
+- **co zostaje z oryginału** — uszy (kształt, wielkość, położenie — nic ich nie przycina), czubek głowy, łapy,
+  tułów, ogon, regał, książki i roślina;
+- **wygląd** — sierść we wklejonej części dostaje odcienie sierści twarzy oryginału (dopasowanie histogramów)
+  i blokową fakturę pixel artu (bloki 7 px), a brzegi wklejki kolor otaczającej sierści; kontury, oczy, język i kły
+  zostają z referencji.
+
+Skrypt składający klatki: `content-private/warsztat/batman-ziewanie-odchylenie/sklad.mts` (tam też gotowe klatki
+w pełnej rozdzielczości i podgląd GIF). Poza obszarem x 380–578, y 108–304 klatki są bajt w bajt identyczne
+z oryginałem, więc w repozytorium leży tylko ten wycinek (bezstratny WebP z dokładnymi pikselami, ok. 40 KB na
+klatkę; `FACE` w `scripts/batman.ts`); oryginał + wycinek = gotowa klatka (sprawdzone piksel w piksel).
+
+| Klatka | Faza | Czas (autor) |
 |---|---|---|
-| `ziewniecie-1` | przymrużenie oczu | 180 → 240 ms |
-| `ziewniecie-2` | początek ziewania | 200 → 220 ms |
-| `ziewniecie-3` | otwieranie pyszczka | 250 → 260 ms |
-| `ziewniecie-4` | pełne ziewnięcie | 650 → 800–950 ms (losowo) |
-| `ziewniecie-5` | zamykanie pyszczka | 300 ms |
-| `ziewniecie-6` | rozluźnienie | 350 → 420 ms |
+| `ziewniecie-1` | lekko przymruża turkusowe oczy | 200 ms |
+| `ziewniecie-2` | uchyla pyszczek, unosi nos | 250 ms |
+| `ziewniecie-3` | odchyla głowę, zamyka oczy, szerzej otwiera szczękę | 300 ms |
+| `ziewniecie-4` | pełne ziewnięcie: różowy język, cztery drobne kły | 850 ms |
+| `ziewniecie-5` | zamyka pyszczek, opuszcza głowę | 350 ms |
+| `ziewniecie-6` | rozluźnia twarz, oczy jeszcze zamknięte | 450 ms |
 | `spoczynek` | powrót — dokładnie oryginał | |
 
-Razem ok. 2,3 s. Czasy autora były punktem wyjścia; po obejrzeniu w nagłówku: wolniejszy start, dłuższe
-zatrzymanie w szczycie (nie zawsze tak samo długie) i spokojniejsze rozluźnienie.
+Razem 2,4 s. Bez klatek pośrednich: klatki autora z jego czasami. Poprzednia wersja (6 klatek narysowanych przez
+autora na oryginale, bez odchylenia głowy) jest w historii Git (commit 27b1148).
 
 ### Skok za regał — klatki autora
 
@@ -117,7 +133,7 @@ oryginał. Kolejność i czasy: `JUMP_STEPS` w `core/batman.ts` (przepisane z `a
 ## Wydajność
 
 - Do wczytania strony widać tylko dotychczasowy obraz statyczny (14 KB / 37 KB). Moduł (ok. 4 KB) i arkusz
-  (41 KB przy 1×, 115 KB przy 2×) pobierają się po zdarzeniu `load`, w wolnej chwili przeglądarki, z niskim
+  (42 KB przy 1×, 115 KB przy 2×) pobierają się po zdarzeniu `load`, w wolnej chwili przeglądarki, z niskim
   priorytetem — i tylko od 1024 px bez ograniczonego ruchu. Wszystkie klatki są w jednym arkuszu, wczytanym
   i zdekodowanym przed pierwszym ruchem — bez migotania.
 - Arkusz skoku (118 KB przy 1×, 324 KB przy 2×) pobiera się w tle dopiero po ożyciu kota, w wolnej chwili

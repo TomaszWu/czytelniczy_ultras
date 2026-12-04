@@ -25,7 +25,7 @@ export const FRAMES = [
   'ucho-lewe-2',
   'ucho-prawe-1',
   'ucho-prawe-2',
-  // ziewnięcie: klatki narysowane przez autora (src/assets/brand/batman-ziewanie/)
+  // ziewnięcie z odchyleniem głowy: twarz z referencji autora na oryginale (src/assets/brand/batman-ziewanie/)
   'ziewniecie-1',
   'ziewniecie-2',
   'ziewniecie-3',

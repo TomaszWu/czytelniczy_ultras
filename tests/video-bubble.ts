@@ -418,7 +418,8 @@ try {
     assert.ok(log.every((e) => e.frame && e.jump === null && e.layers === IDLE), 'tylko znane klatki głowy; nic się nie przesuwa ani nie znika');
     assert.equal(log.at(-1)?.frame, 'spoczynek', 'po ruchu powrót do spoczynku');
 
-    // Ziewnięcie z klatek autora: fazy po kolei, ok. 2–3 s, bez innych ruchów w trakcie, na końcu dokładnie oryginał.
+    // Ziewnięcie z odchyleniem głowy: fazy po kolei w czasach autora (razem 2,4 s), bez innych ruchów w trakcie,
+    // na końcu dokładnie oryginał.
     await page.clock.runFor(50_000);
     const yawnLog = await journal();
     const start = yawnLog.findIndex((e) => e.frame === 'ziewniecie-1');
@@ -429,8 +430,11 @@ try {
       ['ziewniecie-1', 'ziewniecie-2', 'ziewniecie-3', 'ziewniecie-4', 'ziewniecie-5', 'ziewniecie-6', 'spoczynek'],
       'fazy ziewnięcia',
     );
-    const took = sequence.at(-1)!.at - sequence[0]!.at;
-    assert.ok(took >= 2000 && took <= 3000, `ziewnięcie trwa ${took} ms`);
+    const phases = sequence.slice(1).map((e, i) => Math.round(e.at - sequence[i]!.at));
+    assert.ok(
+      [200, 250, 300, 850, 350, 450].every((ms, i) => Math.abs(phases[i]! - ms) <= 20),
+      `czasy faz ziewnięcia: ${phases.join('/')} ms (autor: 200/250/300/850/350/450)`,
+    );
     assert.ok(yawnLog.every((e) => e.frame && e.jump === null && e.layers === IDLE), 'ziewnięcie: tylko klatki głowy');
     // (koniec sekwencji to klatka „spoczynek”, która — jak sprawdzono wyżej — jest identyczna z obrazem statycznym)
 
@@ -535,7 +539,7 @@ try {
     assert.equal(await calmSub.page.locator('.batman[data-zywy], .batman__scene').count(), 0, 'ograniczony ruch: bez animacji');
     await still2.close();
   }
-  step('Batman: w spoczynku identyczny z obrazem statycznym; mruga, rusza uszami i ziewa (klatki autora, 2–3 s); przy kursorze skok za regał z klatek i czasów autora, najwyżej raz na 60 s, przerwany w karcie w tle; potem dokładnie oryginał; stoi poza ekranem, w karcie w tle i przy ograniczonym ruchu');
+  step('Batman: w spoczynku identyczny z obrazem statycznym; mruga, rusza uszami i ziewa (z odchyleniem głowy, czasy autora, 2,4 s); przy kursorze skok za regał z klatek i czasów autora, najwyżej raz na 60 s, przerwany w karcie w tle; potem dokładnie oryginał; stoi poza ekranem, w karcie w tle i przy ograniczonym ruchu');
 
   // ---------- Strona główna: losowa lektura na okładce książki Ultrasa ----------
   for (const width of [1440, 1024]) {

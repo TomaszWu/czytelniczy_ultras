@@ -202,17 +202,18 @@ export function attach(root: HTMLElement) {
   }
 
   /**
-   * Ziewnięcie z klatek autora (ok. 2,3 s): powolne przymrużenie, otwieranie pyszczka, zatrzymanie w szczycie,
-   * zamykanie, rozluźnienie z zamkniętymi oczami i powrót dokładnie do oryginału.
+   * Ziewnięcie z odchyleniem głowy (2,4 s, czasy autora): przymrużenie, uniesienie nosa i uchylenie pyszczka,
+   * odchylenie głowy z zamkniętymi oczami, pełne ziewnięcie, zamykanie i opuszczanie głowy, rozluźnienie
+   * z zamkniętymi oczami i powrót dokładnie do oryginału.
    */
   async function yawn() {
     await play([
-      ['ziewniecie-1', 240], // przymrużenie oczu
-      ['ziewniecie-2', 220], // początek ziewania
-      ['ziewniecie-3', 260], // otwieranie pyszczka
-      ['ziewniecie-4', random(800, 950)], // pełne ziewnięcie
-      ['ziewniecie-5', 300], // zamykanie pyszczka
-      ['ziewniecie-6', 420], // rozluźnienie
+      ['ziewniecie-1', 200], // przymrużenie oczu
+      ['ziewniecie-2', 250], // uchyla pyszczek, unosi nos
+      ['ziewniecie-3', 300], // odchyla głowę, zamyka oczy, szerzej otwiera szczękę
+      ['ziewniecie-4', 850], // pełne ziewnięcie
+      ['ziewniecie-5', 350], // zamyka pyszczek, opuszcza głowę
+      ['ziewniecie-6', 450], // rozluźnienie, oczy jeszcze zamknięte
       ['spoczynek', 0],
     ]);
   }

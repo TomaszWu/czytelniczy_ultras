@@ -3,7 +3,7 @@
  * npm run batman:frames -- --podglad <katalog> — dodatkowo warstwy i klatki w pełnej rozdzielczości (PNG).
  *
  * Wejście: src/assets/brand/regal-batman.webp — oryginał autora (kopia zapasowa, nigdy nie jest zmieniany)
- * i src/assets/brand/batman-ziewanie/faza-01…06.webp — twarz z klatek ziewnięcia narysowanych przez autora.
+ * i src/assets/brand/batman-ziewanie/faza-01…06.webp — twarz z klatek ziewnięcia (z referencji autora).
  * Wyjście: src/assets/brand/batman-1x.webp i batman-2x.webp — arkusze w rozmiarze wyświetlania (układ: core/batman.ts).
  * Uruchomić ponownie po zmianie oryginału, klatek albo wysokości regału (DISPLAY_HEIGHT).
  *
@@ -11,7 +11,7 @@
  * - regał z książkami i aloesem bez kota — miejsca zasłonięte przez kota odtworzone z sąsiednich pikseli
  *   (wierzch niebieskiej książki pod łapami, deska pod brzuchem z odcinka deski obok kota);
  * - kot: wyłącznie jego piksele; w klatkach mrugania i uszu zmienione są tylko fragmenty niezbędne do ruchu
- *   (powieki, zgięte uszy). Klatki ziewnięcia to klatki autora bez żadnych zmian.
+ *   (powieki, zgięte uszy). W klatkach ziewnięcia zmieniona jest tylko twarz (gotowe wycinki, niżej).
  *
  * Skok za regał: osobny arkusz batman-skok-1x/2x.webp z 32 klatek autora (src/assets/brand/batman-skok/).
  */
@@ -254,15 +254,17 @@ function bendEar(frame: Bitmap, ear: Ear, degrees: number) {
   }
 }
 
-// ---------------------------------------------------------------- ziewnięcie (klatki autora)
+// ---------------------------------------------------------------- ziewnięcie (z referencji autora)
 
 /**
- * Klatki ziewnięcia narysował autor na oryginale (1317 × 794, archiwum batman-ziewanie-6-klatek.zip, 2026-12-04).
- * Poza twarzą są bajt w bajt identyczne z oryginałem, więc w repozytorium leży tylko ten wycinek (bezstratny
- * WebP z dokładnymi pikselami): oryginał + wycinek = dostarczona klatka, bez żadnych zmian.
+ * Ziewnięcie z odchyleniem głowy: twarz z 6 referencji autora (batman-ziewanie-odchylenie-glowy-referencje.zip,
+ * 2026-12-04) przeniesiona na oryginał — uszy, czubek głowy, ciało i regał zostają z oryginału (opis: docs/batman.md).
+ * Klatki złożono raz, poza repozytorium (content-private/warsztat/batman-ziewanie-odchylenie/sklad.mts); poza
+ * obszarem FACE są bajt w bajt identyczne z oryginałem, więc w repozytorium leży tylko ten wycinek (bezstratny WebP
+ * z dokładnymi pikselami): oryginał + wycinek = gotowa klatka.
  */
 const YAWN_DIR = 'src/assets/brand/batman-ziewanie';
-const FACE = { x: 400, y: 155, width: 160, height: 145 };
+const FACE = { x: 380, y: 108, width: 199, height: 197 };
 const YAWN_FRAMES = ['ziewniecie-1', 'ziewniecie-2', 'ziewniecie-3', 'ziewniecie-4', 'ziewniecie-5', 'ziewniecie-6'] as const satisfies readonly Frame[];
 
 async function yawnFaces() {
@@ -276,7 +278,7 @@ async function yawnFaces() {
   );
 }
 
-/** Klatka autora (oryginał z jego twarzą), z której zostaje sam kot — jego maska z tej klatki (otwarty pyszczek). */
+/** Klatka ziewnięcia (oryginał z twarzą z wycinka), z której zostaje sam kot — jego maska z tej klatki (otwarty pyszczek). */
 function yawnFrame(original: Bitmap, face: Bitmap) {
   const frame = original.clone();
   for (let y = 0; y < face.height; y++) {
