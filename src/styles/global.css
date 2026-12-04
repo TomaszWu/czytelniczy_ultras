@@ -351,18 +351,19 @@ a.masthead__cover {
 /*
  * Batman (src/scripts/batman.ts): warstwy animacji nad statycznym regałem, w tym samym prostokącie.
  * Pokazują się dopiero po wczytaniu arkusza (data-zywy) i wyglądają w spoczynku identycznie jak obraz statyczny.
- * Klatka = object-position w arkuszu — bez zmian układu i wysokości nagłówka.
+ * Klatka = object-position w arkuszu — bez zmian układu i wysokości nagłówka. Przy skoku za regał zwykłe
+ * warstwy są ukryte (hidden), a widać tło regału bez kota i kadr kota z arkusza skoku.
  */
 .batman {
   pointer-events: none;
 }
 
+/* Bez przycinania: w skoku kot wystaje do 16 px ponad regał (wolne miejsce w nagłówku). */
 .batman__scene {
   position: absolute;
   inset: 0;
-  overflow: hidden;
   visibility: hidden;
-  contain: strict;
+  contain: size layout style;
 }
 
 .batman[data-zywy] .batman__scene {
@@ -378,6 +379,10 @@ a.masthead__cover {
   display: block;
   max-width: none;
   object-fit: none;
+}
+
+.batman .batman__layer[hidden] {
+  display: none;
 }
 
 @media (min-width: 1200px) {

@@ -8,7 +8,7 @@ import { errata, stats, verdict } from '../core/catalog.ts';
 import { parseDocument, serializeDocument } from '../core/frontmatter.ts';
 import { hasPrivateMetadata, processImage } from '../core/images.ts';
 import { cropBox, findMarks } from '../core/marks.ts';
-import { DISPLAY_HEIGHT, DISPLAY_WIDTH, FRAMES, FULL_CELLS, HEAD, SHEET, fullCell, headCell } from '../core/batman.ts';
+import { DISPLAY_HEIGHT, DISPLAY_WIDTH, FRAMES, FULL_CELLS, HEAD, JUMP, JUMP_CELLS, JUMP_SHEET, JUMP_STEPS, SHEET, fullCell, headCell, isJumpRest, jumpCell } from '../core/batman.ts';
 import { COVER_REGION, coverMask, coverText, drawable, normalize, rasterize, wraps } from '../core/cover.ts';
 import { pick } from '../src/scripts/cover-title.ts';
 import { isValidIsbn } from '../core/isbn.ts';
@@ -310,5 +310,28 @@ describe('Batman: arkusz animacji', () => {
       expect([meta.width, meta.height]).toEqual([SHEET.width * density, SHEET.height * density]);
     }
     expect(DISPLAY_WIDTH).toBe(232);
+  });
+
+  it('skok: komórki w arkuszu skoku bez nakładania, czasy autora, obszar w wolnym miejscu nad regałem', async () => {
+    const boxes = [
+      { x: 0, y: 0, width: DISPLAY_WIDTH, height: DISPLAY_HEIGHT },
+      ...JUMP_CELLS.map((frame) => ({ ...jumpCell(frame), width: JUMP.width, height: JUMP.height })),
+    ];
+    for (const [i, a] of boxes.entries()) {
+      expect(a.x >= 0 && a.y >= 0 && a.x + a.width <= JUMP_SHEET.width && a.y + a.height <= JUMP_SHEET.height).toBe(true);
+      for (const b of boxes.slice(i + 1)) {
+        expect(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y).toBe(true);
+      }
+    }
+    for (const v of [JUMP.x, JUMP.y, JUMP.width, JUMP.height]) expect(Math.abs(v % 4)).toBe(0);
+    // kot w skali oryginału wystaje ponad regał, ale nie wyżej niż wolne miejsce w nagłówku (regał zaczyna się 48 px niżej)
+    expect(JUMP.y).toBeGreaterThanOrEqual(-16);
+    expect(JUMP.x >= 0 && JUMP.x + JUMP.width <= DISPLAY_WIDTH).toBe(true);
+    expect(JUMP_STEPS.reduce((sum, [, ms]) => sum + ms, 0)).toBe(7370);
+    expect(JUMP_STEPS.every(([frame]) => isJumpRest(frame) || jumpCell(frame))).toBe(true);
+    for (const density of [1, 2]) {
+      const meta = await sharp(`src/assets/brand/batman-skok-${density}x.webp`).metadata();
+      expect([meta.width, meta.height]).toEqual([JUMP_SHEET.width * density, JUMP_SHEET.height * density]);
+    }
   });
 });

@@ -4,12 +4,28 @@
  * (i zawsze bez JS) widać statyczny regał z oryginału.
  *
  * Warstwy z jednego arkusza (batman-1x/2x.webp, układ w core/batman.ts): regał bez kota, ciało kota i klatka
- * głowy. Klatkę wybiera object-position — nic się nie przesuwa i nie zmienia układu strony.
+ * głowy. Skok za regał ma osobny arkusz (batman-skok-1x/2x.webp, pobierany w tle po ożyciu kota): tło regału
+ * bez obszaru kota i kadr kota z bieżącej klatki. Klatkę wybiera object-position — nic się nie przesuwa i nie
+ * zmienia układu strony.
  *
  * Zachowanie (zawsze jeden ruch naraz; czas płynie tylko, gdy karta jest aktywna, a regał widoczny):
- * mruganie co 5–15 s (czasem podwójne albo powolne), ruch ucha co 10–30 s, ziewnięcie co 60–180 s.
+ * mruganie co 5–15 s (czasem podwójne albo powolne), ruch ucha co 10–30 s, ziewnięcie co 60–180 s;
+ * kursor myszy w pobliżu kota: w 25% przypadków (najwyżej raz na 60 s) skok za regał, wychylenie, mrugnięcie
+ * i powrót — klatki i czasy autora. Karta w tle albo nagłówek poza ekranem w trakcie skoku: od razu oryginał.
  */
-import { DISPLAY_HEIGHT, DISPLAY_WIDTH, HEAD, fullCell, headCell, type Frame, type FullCell } from '../../core/batman.ts';
+import {
+  DISPLAY_HEIGHT,
+  DISPLAY_WIDTH,
+  HEAD,
+  JUMP,
+  JUMP_STEPS,
+  fullCell,
+  headCell,
+  isJumpRest,
+  jumpCell,
+  type Frame,
+  type FullCell,
+} from '../../core/batman.ts';
 
 const random = (min: number, max: number) => min + Math.random() * (max - min);
 const chance = (p: number) => Math.random() < p;
@@ -70,19 +86,23 @@ export function attach(root: HTMLElement) {
   const src = root.dataset.batmanSrc;
   const srcset = root.dataset.batmanSheet;
   if (!src || !srcset) return;
+  const jumpSrc = root.dataset.batmanJumpSrc;
+  const jumpSrcset = root.dataset.batmanJump;
 
   // ---------- warstwy
   const scene = document.createElement('div');
   scene.className = 'batman__scene';
   scene.setAttribute('aria-hidden', 'true');
-  const layer = (name: string, box: { x: number; y: number; width: number; height: number }) => {
+  const layer = (name: string, box: { x: number; y: number; width: number; height: number }, sheet = true) => {
     const img = new Image(box.width, box.height);
     img.className = `batman__layer batman__layer--${name}`;
     img.alt = '';
     img.decoding = 'async';
     img.fetchPriority = 'low';
-    img.srcset = srcset;
-    img.src = src;
+    if (sheet) {
+      img.srcset = srcset;
+      img.src = src;
+    }
     Object.assign(img.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px` });
     return img;
   };
@@ -95,11 +115,28 @@ export function attach(root: HTMLElement) {
   const shelf = full('regal');
   const body = full('cialo');
   const head = layer('glowa', HEAD);
-  scene.append(shelf, body, head);
+  // skok: tło regału bez obszaru kota i kadr kota; arkusz skoku dociąga się później (loadJump)
+  const jumpBackground = layer('skok-tlo', { x: 0, y: 0, width: DISPLAY_WIDTH, height: DISPLAY_HEIGHT }, false);
+  const jumpFrame = layer('skok', JUMP, false);
+  jumpBackground.style.objectPosition = '0px 0px';
+  jumpBackground.hidden = jumpFrame.hidden = true;
+  scene.append(shelf, body, head, jumpBackground, jumpFrame);
 
   function show(frame: Frame) {
     const { x, y } = headCell(frame);
     head.style.objectPosition = `${-x}px ${-y}px`;
+  }
+  /** Klatka skoku (numer klatki autora) albo null — z powrotem zwykłe warstwy w spoczynku (oryginał). */
+  function showJump(frame: number | null) {
+    const jumping = frame !== null && !isJumpRest(frame);
+    if (jumping) {
+      const { x, y } = jumpCell(frame);
+      jumpFrame.style.objectPosition = `${-x}px ${-y}px`;
+    } else {
+      show('spoczynek');
+    }
+    shelf.hidden = body.hidden = head.hidden = jumping;
+    jumpBackground.hidden = jumpFrame.hidden = !jumping;
   }
   show('spoczynek');
   root.append(scene);
@@ -108,7 +145,21 @@ export function attach(root: HTMLElement) {
   const clock = new Clock();
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let onScreen = true;
-  const sync = () => (document.hidden || !onScreen ? clock.pause() : clock.resume());
+  let jumping = false;
+  let jumpAborted = false;
+  const sync = () => {
+    if (document.hidden || !onScreen) {
+      clock.pause();
+      // skok przerwany (karta w tle, nagłówek poza ekranem): od razu oryginał, bez czekania na powrót
+      if (jumping) {
+        jumpAborted = true;
+        showJump(null);
+        clock.wake();
+      }
+    } else {
+      clock.resume();
+    }
+  };
   document.addEventListener('visibilitychange', sync);
   new IntersectionObserver(([entry]) => {
     onScreen = !!entry?.isIntersecting;
@@ -166,6 +217,81 @@ export function attach(root: HTMLElement) {
     ]);
   }
 
+  // ---------- skok za regał (klatki i czasy autora)
+  let jumpReady = false;
+  let jumpWanted = false;
+  let lastJump = -Infinity;
+  let resting = false;
+
+  /** Arkusz skoku w tle, po ożyciu kota; skok możliwy dopiero, gdy obie warstwy są zdekodowane. */
+  function loadJump() {
+    if (!jumpSrc || !jumpSrcset) return;
+    for (const img of [jumpBackground, jumpFrame]) {
+      img.srcset = jumpSrcset;
+      img.src = jumpSrc;
+    }
+    Promise.all([jumpBackground.decode(), jumpFrame.decode()])
+      .then(() => (jumpReady = true))
+      .catch(() => undefined);
+  }
+
+  async function jump() {
+    jumping = true;
+    jumpAborted = false;
+    for (const [frame, ms] of JUMP_STEPS) {
+      if (!alive || jumpAborted) break;
+      showJump(frame);
+      await pause(ms);
+    }
+    jumping = false;
+    showJump(null);
+    lastJump = clock.now();
+  }
+
+  /** Kursor wszedł w pobliże kota: czasem (25%, najwyżej raz na 60 s) skok — po bieżącym ruchu, nigdy w trakcie. */
+  function nearCat() {
+    if (!alive || !jumpReady || jumping || jumpWanted || clock.paused) return;
+    if (clock.now() - lastJump < 60_000 || !chance(0.25)) return;
+    jumpWanted = true;
+    if (resting) clock.wake();
+  }
+
+  const pointer = { x: 0, y: 0, present: false };
+  let inZone = false;
+  let checkRequested = false;
+  const NEAR = 16; // margines wokół obszaru kota (px)
+  const check = () => {
+    checkRequested = false;
+    const rect = root.getBoundingClientRect();
+    const inside =
+      pointer.present &&
+      pointer.x >= rect.left + JUMP.x - NEAR &&
+      pointer.x <= rect.left + JUMP.x + JUMP.width + NEAR &&
+      pointer.y >= rect.top + JUMP.y - NEAR &&
+      pointer.y <= rect.top + JUMP.y + JUMP.height + NEAR;
+    if (inside && !inZone) nearCat();
+    inZone = inside;
+  };
+  const schedule = () => {
+    if (checkRequested) return;
+    checkRequested = true;
+    requestAnimationFrame(check);
+  };
+  addEventListener(
+    'pointermove',
+    (event) => {
+      if (event.pointerType !== 'mouse') return; // tylko precyzyjny kursor
+      Object.assign(pointer, { x: event.clientX, y: event.clientY, present: true });
+      schedule();
+    },
+    { passive: true },
+  );
+  document.documentElement.addEventListener('mouseleave', () => {
+    pointer.present = false;
+    schedule();
+  });
+  addEventListener('scroll', schedule, { passive: true });
+
   // ---------- życie
   type Action = 'blink' | 'ear' | 'yawn';
   const actions: Record<Action, () => Promise<void>> = { blink, ear: flick, yawn };
@@ -178,15 +304,27 @@ export function attach(root: HTMLElement) {
   async function life() {
     const now = clock.now();
     const due: Record<Action, number> = { blink: now + interval.blink(), ear: now + interval.ear(), yawn: now + interval.yawn() };
-    while (alive) {
-      const [next, when] = (Object.entries(due) as [Action, number][]).reduce((a, b) => (b[1] < a[1] ? b : a));
-      await clock.sleep(Math.max(0, when - clock.now()));
-      if (!alive) return;
-      await actions[next]();
-      due[next] = clock.now() + interval[next]();
-      // odstęp po każdym ruchu: nic nie nakłada się ani nie następuje tuż po sobie (także zaległe zdarzenia)
+    // odstęp po każdym ruchu: nic nie nakłada się ani nie następuje tuż po sobie (także zaległe zdarzenia)
+    const breather = () => {
       const after = clock.now() + random(900, 1600);
       for (const action of Object.keys(due) as Action[]) due[action] = Math.max(due[action], after);
+    };
+    while (alive) {
+      if (jumpWanted) {
+        jumpWanted = false;
+        await jump();
+        breather();
+        continue;
+      }
+      const [next, when] = (Object.entries(due) as [Action, number][]).reduce((a, b) => (b[1] < a[1] ? b : a));
+      resting = true;
+      const woken = await clock.sleep(Math.max(0, when - clock.now()));
+      resting = false;
+      if (!alive) return;
+      if (woken) continue; // przerwane — np. kursor przy kocie
+      await actions[next]();
+      due[next] = clock.now() + interval[next]();
+      breather();
     }
   }
 
@@ -206,8 +344,9 @@ export function attach(root: HTMLElement) {
   function stop() {
     wanted = false;
     alive = false;
+    jumpWanted = false;
     clock.wake();
-    show('spoczynek');
+    showJump(null);
   }
   calm.addEventListener('change', () => (calm.matches ? stop() : start()));
 
@@ -216,6 +355,8 @@ export function attach(root: HTMLElement) {
     .then(() => {
       root.dataset.zywy = '';
       start();
+      if ('requestIdleCallback' in window) requestIdleCallback(loadJump, { timeout: 2000 });
+      else setTimeout(loadJump, 300);
     })
     .catch(() => scene.remove());
 }

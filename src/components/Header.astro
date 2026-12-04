@@ -5,6 +5,8 @@ import mascot from '../assets/brand/ultras-reading.webp';
 import shelf from '../assets/brand/regal-batman.webp';
 import batmanSheet1x from '../assets/brand/batman-1x.webp';
 import batmanSheet2x from '../assets/brand/batman-2x.webp';
+import batmanJump1x from '../assets/brand/batman-skok-1x.webp';
+import batmanJump2x from '../assets/brand/batman-skok-2x.webp';
 import table from '../assets/brand/stolik-herbata.webp';
 import { DISPLAY_HEIGHT } from '../../core/batman.ts';
 import { COVER_REGION } from '../../core/cover.ts';
@@ -112,6 +114,8 @@ const nav = [
               data-batman-media={WIDE}
               data-batman-src={batmanSheet1x.src}
               data-batman-sheet={`${batmanSheet1x.src} 1x, ${batmanSheet2x.src} 2x`}
+              data-batman-jump-src={batmanJump1x.src}
+              data-batman-jump={`${batmanJump1x.src} 1x, ${batmanJump2x.src} 2x`}
             >
               <picture class="batman__static">
                 <source media={WIDE} srcset={decorations.shelf.srcset} width={decorations.shelf.width} height={decorations.shelf.height} />
