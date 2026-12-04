@@ -365,7 +365,7 @@ try {
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('request', (r) => /batman-[12]x/.test(r.url()) && sheets.push(r.url()));
     await page.addInitScript('window.__name = (fn) => fn');
-    // Przy 0.1 odstępy są krótkie: mrugnięcie co 6 s (zawsze powolne), ucho co 12 s.
+    // Przy 0.1 odstępy są krótkie: mrugnięcie co 6 s (zawsze powolne), ucho co 12 s, ziewnięcie po 72 s.
     await page.addInitScript(() => (Math.random = () => 0.1));
     await page.clock.install();
     await page.goto(new URL('errata/', base).href, { waitUntil: 'load' });
@@ -383,14 +383,14 @@ try {
       w.__batman = [];
       const head = document.querySelector<HTMLElement>('.batman__layer--glowa')!;
       const layers = [...document.querySelectorAll<HTMLElement>('.batman__scene *')];
-      const record = () => w.__batman.push(`${head.style.objectPosition}|${layers.map((el) => el.style.transform + (el.hidden ? 'H' : '')).join('')}`);
+      const record = () => w.__batman.push(`${performance.now()}|${head.style.objectPosition}|${layers.map((el) => el.style.transform + (el.hidden ? 'H' : '')).join('')}`);
       for (const el of layers) new MutationObserver(record).observe(el, { attributes: true });
     });
     const journal = async () => {
       const raw = await page.evaluate(() => (window as unknown as { __batman: string[] }).__batman.splice(0));
       return raw.map((line) => {
-        const [position, moved] = line.split('|');
-        return { frame: frameAt.get(position!), moved: moved! };
+        const [at, position, moved] = line.split('|');
+        return { at: Number(at), frame: frameAt.get(position!), moved: moved! };
       });
     };
     const geometry = () =>
@@ -406,6 +406,22 @@ try {
     assert.ok([...seen].some((f) => f?.startsWith('ucho-')), `ruch uszu: ${[...seen].join(', ')}`);
     assert.ok(log.every((e) => e.frame && e.moved === ''), 'tylko znane klatki głowy; nic się nie przesuwa ani nie znika');
     assert.equal(log.at(-1)?.frame, 'spoczynek', 'po ruchu powrót do spoczynku');
+
+    // Ziewnięcie z klatek autora: fazy po kolei, ok. 2–3 s, bez innych ruchów w trakcie, na końcu dokładnie oryginał.
+    await page.clock.runFor(50_000);
+    const yawnLog = await journal();
+    const start = yawnLog.findIndex((e) => e.frame === 'ziewniecie-1');
+    assert.ok(start >= 0, `ziewnięcie co 60–180 s: ${[...new Set(yawnLog.map((e) => e.frame))].join(', ')}`);
+    const sequence = yawnLog.slice(start, start + 7);
+    assert.deepEqual(
+      sequence.map((e) => e.frame),
+      ['ziewniecie-1', 'ziewniecie-2', 'ziewniecie-3', 'ziewniecie-4', 'ziewniecie-5', 'ziewniecie-6', 'spoczynek'],
+      'fazy ziewnięcia',
+    );
+    const took = sequence.at(-1)!.at - sequence[0]!.at;
+    assert.ok(took >= 2000 && took <= 3000, `ziewnięcie trwa ${took} ms`);
+    assert.ok(yawnLog.every((e) => e.frame && e.moved === ''), 'ziewnięcie: tylko klatki głowy');
+    // (koniec sekwencji to klatka „spoczynek”, która — jak sprawdzono wyżej — jest identyczna z obrazem statycznym)
 
     // Kursor przy głowie: kot nie ucieka (chowanie za regał jest w przygotowaniu), nagłówek bez zmian.
     await page.mouse.move(shelfBox.x + 80, shelfBox.y + 25, { steps: 4 });
@@ -456,7 +472,7 @@ try {
     assert.equal(await calmSub.page.locator('.batman[data-zywy], .batman__scene').count(), 0, 'ograniczony ruch: bez animacji');
     await still2.close();
   }
-  step('Batman: w spoczynku identyczny z obrazem statycznym; mruga i rusza uszami, bez przesuwania; stoi poza ekranem, w karcie w tle i przy ograniczonym ruchu');
+  step('Batman: w spoczynku identyczny z obrazem statycznym; mruga, rusza uszami i ziewa (klatki autora po kolei, 2–3 s, potem dokładnie oryginał), bez przesuwania; stoi poza ekranem, w karcie w tle i przy ograniczonym ruchu');
 
   // ---------- Strona główna: losowa lektura na okładce książki Ultrasa ----------
   for (const width of [1440, 1024]) {

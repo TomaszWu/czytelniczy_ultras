@@ -2,18 +2,18 @@
  * npm run batman:frames                        — arkusze animacji Batmana z oryginalnej grafiki regału.
  * npm run batman:frames -- --podglad <katalog> — dodatkowo warstwy i klatki w pełnej rozdzielczości (PNG).
  *
- * Wejście: src/assets/brand/regal-batman.webp — oryginał autora (kopia zapasowa, nigdy nie jest zmieniany).
+ * Wejście: src/assets/brand/regal-batman.webp — oryginał autora (kopia zapasowa, nigdy nie jest zmieniany)
+ * i src/assets/brand/batman-ziewanie/faza-01…06.webp — twarz z klatek ziewnięcia narysowanych przez autora.
  * Wyjście: src/assets/brand/batman-1x.webp i batman-2x.webp — arkusze w rozmiarze wyświetlania (układ: core/batman.ts).
- * Uruchomić ponownie po zmianie oryginału albo wysokości regału (DISPLAY_HEIGHT).
+ * Uruchomić ponownie po zmianie oryginału, klatek albo wysokości regału (DISPLAY_HEIGHT).
  *
  * Warstwy (wszystko z pikseli oryginału):
  * - regał z książkami i aloesem bez kota — miejsca zasłonięte przez kota odtworzone z sąsiednich pikseli
  *   (wierzch niebieskiej książki pod łapami, deska pod brzuchem z odcinka deski obok kota);
- * - kot: wyłącznie jego piksele; w klatkach zmienione są tylko fragmenty niezbędne do ruchu (powieki,
- *   zgięte uszy). Wygląd, proporcje i kolory jak w oryginale.
+ * - kot: wyłącznie jego piksele; w klatkach mrugania i uszu zmienione są tylko fragmenty niezbędne do ruchu
+ *   (powieki, zgięte uszy). Klatki ziewnięcia to klatki autora bez żadnych zmian.
  *
- * Inne ruchy (chowanie za regał, ziewanie, wstawanie) są w przygotowaniu — wymagają nowych grafik autora
- * (lista: docs/batman.md).
+ * Chowanie za regał i wstawanie są w przygotowaniu — wymagają nowych grafik autora (lista: docs/batman.md).
  */
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -236,10 +236,41 @@ function bendEar(frame: Bitmap, ear: Ear, degrees: number) {
   }
 }
 
+// ---------------------------------------------------------------- ziewnięcie (klatki autora)
+
+/**
+ * Klatki ziewnięcia narysował autor na oryginale (1317 × 794, archiwum batman-ziewanie-6-klatek.zip, 2026-12-04).
+ * Poza twarzą są bajt w bajt identyczne z oryginałem, więc w repozytorium leży tylko ten wycinek (bezstratny
+ * WebP z dokładnymi pikselami): oryginał + wycinek = dostarczona klatka, bez żadnych zmian.
+ */
+const YAWN_DIR = 'src/assets/brand/batman-ziewanie';
+const FACE = { x: 400, y: 155, width: 160, height: 145 };
+const YAWN_FRAMES = ['ziewniecie-1', 'ziewniecie-2', 'ziewniecie-3', 'ziewniecie-4', 'ziewniecie-5', 'ziewniecie-6'] as const satisfies readonly Frame[];
+
+async function yawnFaces() {
+  return Promise.all(
+    YAWN_FRAMES.map(async (_, i) => {
+      const file = path.join(YAWN_DIR, `faza-${String(i + 1).padStart(2, '0')}.webp`);
+      const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      if (info.width !== FACE.width || info.height !== FACE.height) throw new Error(`${file}: ${info.width}×${info.height}, oczekiwano ${FACE.width}×${FACE.height}`);
+      return new Bitmap(info.width, info.height, new Uint8ClampedArray(data));
+    }),
+  );
+}
+
+/** Klatka autora (oryginał z jego twarzą), z której zostaje sam kot — jego maska z tej klatki (otwarty pyszczek). */
+function yawnFrame(original: Bitmap, face: Bitmap) {
+  const frame = original.clone();
+  for (let y = 0; y < face.height; y++) {
+    frame.data.set(face.data.subarray(y * face.width * 4, (y + 1) * face.width * 4), ((FACE.y + y) * frame.width + FACE.x) * 4);
+  }
+  return frame.keep((x, y) => inCatRegion(x, y) && frame.alpha(x, y) > 0);
+}
+
 // ---------------------------------------------------------------- klatki
 
 /** Warstwy i klatki w rozdzielczości oryginału. */
-function sourceCells(original: Bitmap) {
+function sourceCells(original: Bitmap, faces: Bitmap[]) {
   const isCat = catMask(original);
   const shelf = shelfWithoutCat(original, isCat);
   const cat = original.clone().keep(isCat);
@@ -258,6 +289,7 @@ function sourceCells(original: Bitmap) {
     'ucho-lewe-2': derive((f) => bendEar(f, EAR_LEFT, -13)),
     'ucho-prawe-1': derive((f) => bendEar(f, EAR_RIGHT, 6)),
     'ucho-prawe-2': derive((f) => bendEar(f, EAR_RIGHT, 13)),
+    ...(Object.fromEntries(YAWN_FRAMES.map((name, i) => [name, yawnFrame(original, faces[i]!)])) as Record<(typeof YAWN_FRAMES)[number], Bitmap>),
   };
   return { full, frames };
 }
@@ -342,7 +374,7 @@ async function sheet(full: Record<FullCell | 'spoczynek', Bitmap>, frames: Recor
 
 async function main() {
   const original = await load(INPUT);
-  const { full, frames } = sourceCells(original);
+  const { full, frames } = sourceCells(original, await yawnFaces());
   for (const density of [1, 2]) console.log(await sheet(full, frames, density));
 
   if (previewDir) {

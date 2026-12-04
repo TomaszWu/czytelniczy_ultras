@@ -7,7 +7,7 @@
  * głowy. Klatkę wybiera object-position — nic się nie przesuwa i nie zmienia układu strony.
  *
  * Zachowanie (zawsze jeden ruch naraz; czas płynie tylko, gdy karta jest aktywna, a regał widoczny):
- * mruganie co 5–15 s (czasem podwójne albo powolne), ruch ucha co 10–30 s.
+ * mruganie co 5–15 s (czasem podwójne albo powolne), ruch ucha co 10–30 s, ziewnięcie co 60–180 s.
  */
 import { DISPLAY_HEIGHT, DISPLAY_WIDTH, HEAD, fullCell, headCell, type Frame, type FullCell } from '../../core/batman.ts';
 
@@ -150,17 +150,34 @@ export function attach(root: HTMLElement) {
     }
   }
 
+  /**
+   * Ziewnięcie z klatek autora (ok. 2,3 s): powolne przymrużenie, otwieranie pyszczka, zatrzymanie w szczycie,
+   * zamykanie, rozluźnienie z zamkniętymi oczami i powrót dokładnie do oryginału.
+   */
+  async function yawn() {
+    await play([
+      ['ziewniecie-1', 240], // przymrużenie oczu
+      ['ziewniecie-2', 220], // początek ziewania
+      ['ziewniecie-3', 260], // otwieranie pyszczka
+      ['ziewniecie-4', random(800, 950)], // pełne ziewnięcie
+      ['ziewniecie-5', 300], // zamykanie pyszczka
+      ['ziewniecie-6', 420], // rozluźnienie
+      ['spoczynek', 0],
+    ]);
+  }
+
   // ---------- życie
-  type Action = 'blink' | 'ear';
-  const actions: Record<Action, () => Promise<void>> = { blink, ear: flick };
+  type Action = 'blink' | 'ear' | 'yawn';
+  const actions: Record<Action, () => Promise<void>> = { blink, ear: flick, yawn };
   const interval: Record<Action, () => number> = {
     blink: () => random(5_000, 15_000),
     ear: () => random(10_000, 30_000),
+    yawn: () => random(60_000, 180_000),
   };
 
   async function life() {
     const now = clock.now();
-    const due: Record<Action, number> = { blink: now + interval.blink(), ear: now + interval.ear() };
+    const due: Record<Action, number> = { blink: now + interval.blink(), ear: now + interval.ear(), yawn: now + interval.yawn() };
     while (alive) {
       const [next, when] = (Object.entries(due) as [Action, number][]).reduce((a, b) => (b[1] < a[1] ? b : a));
       await clock.sleep(Math.max(0, when - clock.now()));
