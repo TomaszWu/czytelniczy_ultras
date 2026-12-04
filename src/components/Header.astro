@@ -3,7 +3,10 @@ import { getImage } from 'astro:assets';
 import logo from '../assets/brand/logo.webp';
 import mascot from '../assets/brand/ultras-reading.webp';
 import shelf from '../assets/brand/regal-batman.webp';
+import batmanSheet1x from '../assets/brand/batman-1x.webp';
+import batmanSheet2x from '../assets/brand/batman-2x.webp';
 import table from '../assets/brand/stolik-herbata.webp';
+import { DISPLAY_HEIGHT } from '../../core/batman.ts';
 import { COVER_REGION } from '../../core/cover.ts';
 import { getSettings, href } from '../lib/site.ts';
 import VideoSpeechBubble from './VideoSpeechBubble.astro';
@@ -25,15 +28,18 @@ const WIDER = '(min-width: 1200px)';
 /** Przezroczysty piksel zamiast grafiki na wąskich ekranach (żeby telefon nie pobierał dekoracji). */
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
-/** Dekoracje pomniejszone przy buildzie do rozmiaru wyświetlania (1× i 2×); proporcje z pliku. */
+/**
+ * Dekoracje pomniejszone przy buildzie do rozmiaru wyświetlania (1× i 2×); proporcje z pliku. `fill` = dokładnie
+ * ta sama siatka pikseli co arkusz animacji Batmana (scripts/batman.ts), więc podmiana na warstwy jest niewidoczna.
+ */
 async function decor(src: typeof shelf, height: number) {
   const width = Math.round((height * src.width) / src.height);
   const [one, two] = await Promise.all(
-    [1, 2].map((density) => getImage({ src, width: width * density, height: height * density, format: 'webp', quality: 92 })),
+    [1, 2].map((density) => getImage({ src, width: width * density, height: height * density, fit: 'fill', format: 'webp', quality: 92 })),
   );
   return { width, height, srcset: `${one!.src} 1x, ${two!.src} 2x` };
 }
-const decorations = aside === 'decor' ? { shelf: await decor(shelf, 140), table: await decor(table, 105) } : undefined;
+const decorations = aside === 'decor' ? { shelf: await decor(shelf, DISPLAY_HEIGHT), table: await decor(table, 105) } : undefined;
 /** Napis na okładce (src/scripts/cover-title.ts): obszar okładki w % postaci, żeby skalował się razem z nią. */
 const coverBox = {
   left: `${(COVER_REGION.x / mascot.width) * 100}%`,
@@ -98,10 +104,20 @@ const nav = [
               <source media={WIDER} srcset={decorations.table.srcset} width={decorations.table.width} height={decorations.table.height} />
               <img src={BLANK} width={decorations.table.width} height={decorations.table.height} alt="" />
             </picture>
-            <picture class="masthead__decor masthead__decor--shelf">
-              <source media={WIDE} srcset={decorations.shelf.srcset} width={decorations.shelf.width} height={decorations.shelf.height} />
-              <img src={BLANK} width={decorations.shelf.width} height={decorations.shelf.height} alt="" />
-            </picture>
+            {/* Regał z Batmanem: statyczny obraz z oryginału; od 1024 px, po wczytaniu strony, skrypt kładzie na nim
+                warstwy animacji (src/scripts/batman.ts) — tylko bez prefers-reduced-motion. */}
+            <div
+              class="masthead__decor masthead__decor--shelf batman"
+              data-batman
+              data-batman-media={WIDE}
+              data-batman-src={batmanSheet1x.src}
+              data-batman-sheet={`${batmanSheet1x.src} 1x, ${batmanSheet2x.src} 2x`}
+            >
+              <picture class="batman__static">
+                <source media={WIDE} srcset={decorations.shelf.srcset} width={decorations.shelf.width} height={decorations.shelf.height} />
+                <img src={BLANK} width={decorations.shelf.width} height={decorations.shelf.height} alt="" />
+              </picture>
+            </div>
           </>
         )
       }
@@ -141,6 +157,27 @@ const nav = [
       void import('../scripts/cover-title.ts').then(({ attach }) => attach(root));
     };
     query.addEventListener('change', start);
+    start();
+  }
+
+  // Batman ożywa dopiero po wczytaniu strony, od 1024 px i bez prefers-reduced-motion; inaczej zostaje statyczny
+  // regał i nic więcej się nie pobiera (ani moduł, ani arkusz klatek).
+  for (const root of document.querySelectorAll<HTMLElement>('[data-batman]')) {
+    const wide = matchMedia(root.dataset.batmanMedia || 'all');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let started = false;
+    const start = () => {
+      if (started || !wide.matches || calm.matches) return;
+      started = true;
+      wide.removeEventListener('change', start);
+      calm.removeEventListener('change', start);
+      const go = () => void import('../scripts/batman.ts').then(({ attach }) => attach(root));
+      const later = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 600));
+      if (document.readyState === 'complete') later();
+      else addEventListener('load', later, { once: true });
+    };
+    wide.addEventListener('change', start);
+    calm.addEventListener('change', start);
     start();
   }
 </script>

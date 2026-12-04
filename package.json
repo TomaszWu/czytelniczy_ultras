@@ -56,6 +56,7 @@
     "photos:focus": "tsx scripts/photo-focus.ts",
     "screenshots": "tsx scripts/screenshots.ts",
     "test:e2e": "tsx tests/e2e.ts",
-    "test:video": "tsx tests/video-bubble.ts"
+    "test:video": "tsx tests/video-bubble.ts",
+    "batman:frames": "tsx scripts/batman.ts"
   }
 }

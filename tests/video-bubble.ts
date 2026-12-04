@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium, type BrowserContext, type Page } from 'playwright';
+import { FRAMES, headCell } from '../core/batman.ts';
 import { formatDuration, readMp4Info } from '../core/mp4.ts';
 
 const port = 4331;
@@ -83,7 +84,7 @@ async function open(context: BrowserContext, ready = true, path = '') {
     const url = r.url();
     if (url.endsWith('.mp4')) media.push(url);
     if (/\/media\/|video-bubble/.test(url)) related.push(url);
-    if (/regal-batman|stolik-herbata|okladki|cover-title/.test(url)) decor.push(url);
+    if (/batman|stolik-herbata|okladki|cover-title/.test(url)) decor.push(url);
   });
   await page.goto(new URL(path, base).href, { waitUntil: 'networkidle' });
   if (ready) await page.locator(`${BUBBLE}[data-ready]`).waitFor();
@@ -353,6 +354,109 @@ try {
     await ctx.close();
   }
   step('podstrony od 1024 px: regał z Batmanem i (od 1200 px) stolik na pasku nawigacji, w proporcjach, bez kolizji; przygaszony napis');
+
+  // ---------- Batman: żywy kot na regale (zegar strony pod kontrolą testu, losowanie stałe = 0.1) ----------
+  {
+    const frameAt = new Map(FRAMES.map((frame) => [`${-headCell(frame).x}px ${-headCell(frame).y}px`, frame]));
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+    const page = await ctx.newPage();
+    const errors: string[] = [];
+    const sheets: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('request', (r) => /batman-[12]x/.test(r.url()) && sheets.push(r.url()));
+    await page.addInitScript('window.__name = (fn) => fn');
+    // Przy 0.1 odstępy są krótkie: mrugnięcie co 6 s (zawsze powolne), ucho co 12 s.
+    await page.addInitScript(() => (Math.random = () => 0.1));
+    await page.clock.install();
+    await page.goto(new URL('errata/', base).href, { waitUntil: 'load' });
+    const shelfBox = (await page.locator('.batman').boundingBox())!;
+    const clip = { x: shelfBox.x, y: shelfBox.y, width: shelfBox.width, height: shelfBox.height };
+    const still = await page.screenshot({ clip });
+    await page.clock.runFor(4000);
+    await page.locator('.batman[data-zywy]').waitFor();
+    assert.ok(still.equals(await page.screenshot({ clip })), 'warstwy w spoczynku różnią się od statycznego regału');
+    assert.equal(new Set(sheets).size, 1, `arkusz klatek pobrany raz (${sheets.join(', ')})`);
+
+    // Dziennik klatek w samej stronie (każda zmiana atrybutów warstw: klatka głowy i ewentualny ruch).
+    await page.evaluate(() => {
+      const w = window as unknown as { __batman: string[] };
+      w.__batman = [];
+      const head = document.querySelector<HTMLElement>('.batman__layer--glowa')!;
+      const layers = [...document.querySelectorAll<HTMLElement>('.batman__scene *')];
+      const record = () => w.__batman.push(`${head.style.objectPosition}|${layers.map((el) => el.style.transform + (el.hidden ? 'H' : '')).join('')}`);
+      for (const el of layers) new MutationObserver(record).observe(el, { attributes: true });
+    });
+    const journal = async () => {
+      const raw = await page.evaluate(() => (window as unknown as { __batman: string[] }).__batman.splice(0));
+      return raw.map((line) => {
+        const [position, moved] = line.split('|');
+        return { frame: frameAt.get(position!), moved: moved! };
+      });
+    };
+    const geometry = () =>
+      page.evaluate(() => ({
+        masthead: document.querySelector('.masthead')!.getBoundingClientRect().height,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      }));
+
+    await page.clock.runFor(30_000);
+    const log = await journal();
+    const seen = new Set(log.map((e) => e.frame));
+    assert.ok(['mrugniecie-1', 'mrugniecie-2'].every((f) => seen.has(f as never)), `mruganie: ${[...seen].join(', ')}`);
+    assert.ok([...seen].some((f) => f?.startsWith('ucho-')), `ruch uszu: ${[...seen].join(', ')}`);
+    assert.ok(log.every((e) => e.frame && e.moved === ''), 'tylko znane klatki głowy; nic się nie przesuwa ani nie znika');
+    assert.equal(log.at(-1)?.frame, 'spoczynek', 'po ruchu powrót do spoczynku');
+
+    // Kursor przy głowie: kot nie ucieka (chowanie za regał jest w przygotowaniu), nagłówek bez zmian.
+    await page.mouse.move(shelfBox.x + 80, shelfBox.y + 25, { steps: 4 });
+    await page.clock.runFor(8000);
+    assert.ok((await journal()).every((e) => e.frame && e.moved === ''), 'kursor nie przesuwa kota');
+    assert.deepEqual(await geometry(), { masthead: 188, overflow: 0 }, 'ruch kota nie zmienia nagłówka');
+    const navOk = await page.evaluate(() => {
+      const link = document.querySelector<HTMLAnchorElement>('.mainnav a[href*="media"]')!;
+      const r = link.getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('a') === link;
+    });
+    assert.ok(navOk, 'nawigacja pod regałem klikalna');
+
+    // Nagłówek poza ekranem albo karta w tle: kot stoi (zero zmian klatek przez minutę).
+    // (IntersectionObserver działa w rytmie renderowania, nie zegara strony — stąd krótkie prawdziwe czekanie)
+    const settle = async () => {
+      await page.waitForTimeout(300);
+      await journal();
+    };
+    await page.mouse.move(5, 5);
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await settle();
+    await page.clock.runFor(60_000);
+    assert.deepEqual(await journal(), [], 'animacja poza ekranem');
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await settle();
+    await page.clock.runFor(60_000);
+    assert.deepEqual(await journal(), [], 'animacja w karcie w tle');
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await settle();
+    await page.clock.runFor(20_000);
+    assert.ok((await journal()).length > 0, 'po powrocie do karty kot znów żyje');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+
+    // prefers-reduced-motion: statyczny regał, bez modułu i arkusza klatek.
+    const still2 = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const calmSub = await open(still2, false, 'errata/');
+    await calmSub.page.waitForTimeout(1500);
+    assert.ok(!calmSub.decor.some((u) => /batman-[12]x|\/batman\.[\w-]+\.js/.test(u)), `ograniczony ruch: pobrano ${calmSub.decor.join(', ')}`);
+    assert.equal(await calmSub.page.locator('.batman[data-zywy], .batman__scene').count(), 0, 'ograniczony ruch: bez animacji');
+    await still2.close();
+  }
+  step('Batman: w spoczynku identyczny z obrazem statycznym; mruga i rusza uszami, bez przesuwania; stoi poza ekranem, w karcie w tle i przy ograniczonym ruchu');
 
   // ---------- Strona główna: losowa lektura na okładce książki Ultrasa ----------
   for (const width of [1440, 1024]) {

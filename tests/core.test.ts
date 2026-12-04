@@ -8,6 +8,7 @@ import { errata, stats, verdict } from '../core/catalog.ts';
 import { parseDocument, serializeDocument } from '../core/frontmatter.ts';
 import { hasPrivateMetadata, processImage } from '../core/images.ts';
 import { cropBox, findMarks } from '../core/marks.ts';
+import { DISPLAY_HEIGHT, DISPLAY_WIDTH, FRAMES, FULL_CELLS, HEAD, SHEET, fullCell, headCell } from '../core/batman.ts';
 import { COVER_REGION, coverMask, coverText, drawable, normalize, rasterize, wraps } from '../core/cover.ts';
 import { pick } from '../src/scripts/cover-title.ts';
 import { isValidIsbn } from '../core/isbn.ts';
@@ -286,5 +287,28 @@ describe('tytuł na okładce książki Ultrasa', async () => {
     expect(pick(list, 'usunieta', () => 0.99)!.slug).toBe('c');
     expect(pick([list[0]!], 'a')!.slug).toBe('a');
     expect(pick([], 'b')).toBeUndefined();
+  });
+});
+
+describe('Batman: arkusz animacji', () => {
+  it('komórki mieszczą się w arkuszu i nie nachodzą na siebie; pliki mają wymiary układu', async () => {
+    const boxes = [
+      ...FULL_CELLS.map((name) => ({ ...fullCell(name), width: DISPLAY_WIDTH, height: DISPLAY_HEIGHT })),
+      ...FRAMES.map((frame) => ({ ...headCell(frame), width: HEAD.width, height: HEAD.height })),
+    ];
+    for (const [i, a] of boxes.entries()) {
+      expect(a.x >= 0 && a.y >= 0 && a.x + a.width <= SHEET.width && a.y + a.height <= SHEET.height).toBe(true);
+      for (const b of boxes.slice(i + 1)) {
+        const apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+        expect(apart).toBe(true);
+      }
+    }
+    // Granice komórek i obszaru głowy na wielokrotnościach 4 px: bloki kompresji WebP nie łączą sąsiednich komórek.
+    for (const v of [HEAD.x, HEAD.y, HEAD.width, HEAD.height, DISPLAY_WIDTH, DISPLAY_HEIGHT]) expect(v % 4).toBe(0);
+    for (const density of [1, 2]) {
+      const meta = await sharp(`src/assets/brand/batman-${density}x.webp`).metadata();
+      expect([meta.width, meta.height]).toEqual([SHEET.width * density, SHEET.height * density]);
+    }
+    expect(DISPLAY_WIDTH).toBe(232);
   });
 });

@@ -348,6 +348,38 @@ a.masthead__cover {
   }
 }
 
+/*
+ * Batman (src/scripts/batman.ts): warstwy animacji nad statycznym regałem, w tym samym prostokącie.
+ * Pokazują się dopiero po wczytaniu arkusza (data-zywy) i wyglądają w spoczynku identycznie jak obraz statyczny.
+ * Klatka = object-position w arkuszu — bez zmian układu i wysokości nagłówka.
+ */
+.batman {
+  pointer-events: none;
+}
+
+.batman__scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  contain: strict;
+}
+
+.batman[data-zywy] .batman__scene {
+  visibility: visible;
+}
+
+.batman[data-zywy] .batman__static {
+  visibility: hidden;
+}
+
+.batman .batman__layer {
+  position: absolute;
+  display: block;
+  max-width: none;
+  object-fit: none;
+}
+
 @media (min-width: 1200px) {
   .masthead__decor--table {
     display: block;
