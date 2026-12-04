@@ -9,7 +9,7 @@
  * zmienia układu strony.
  *
  * Zachowanie (zawsze jeden ruch naraz; czas płynie tylko, gdy karta jest aktywna, a regał widoczny):
- * mruganie co 5–15 s (czasem podwójne albo powolne), ruch ucha co 10–30 s, ziewnięcie co 60–180 s;
+ * mruganie co 5–15 s (czasem podwójne albo powolne), ruch ucha co 10–30 s, ziewnięcie co 30–90 s;
  * kursor myszy w pobliżu kota: w 25% przypadków (najwyżej raz na 60 s) skok za regał, wychylenie, mrugnięcie
  * i powrót — klatki i czasy autora. Karta w tle albo nagłówek poza ekranem w trakcie skoku: od razu oryginał.
  */
@@ -299,7 +299,7 @@ export function attach(root: HTMLElement) {
   const interval: Record<Action, () => number> = {
     blink: () => random(5_000, 15_000),
     ear: () => random(10_000, 30_000),
-    yawn: () => random(60_000, 180_000),
+    yawn: () => random(30_000, 90_000),
   };
 
   async function life() {

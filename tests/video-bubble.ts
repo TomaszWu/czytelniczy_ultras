@@ -423,7 +423,7 @@ try {
     await page.clock.runFor(50_000);
     const yawnLog = await journal();
     const start = yawnLog.findIndex((e) => e.frame === 'ziewniecie-1');
-    assert.ok(start >= 0, `ziewnięcie co 60–180 s: ${[...new Set(yawnLog.map((e) => e.frame))].join(', ')}`);
+    assert.ok(start >= 0, `ziewnięcie co 30–90 s: ${[...new Set(yawnLog.map((e) => e.frame))].join(', ')}`);
     const sequence = yawnLog.slice(start, start + 7);
     assert.deepEqual(
       sequence.map((e) => e.frame),

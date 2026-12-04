@@ -118,7 +118,7 @@ oryginał. Kolejność i czasy: `JUMP_STEPS` w `core/batman.ts` (przepisane z `a
 ## Zachowanie
 
 - Mruganie co 5–15 s (czasem podwójne albo powolne „kocie mrugnięcie”), ruch ucha co 10–30 s (czasem dwa razy),
-  ziewnięcie co 60–180 s.
+  ziewnięcie co 30–90 s.
 - Skok za regał: gdy kursor myszy wejdzie w pobliże kota (jego obszar z marginesem 16 px), w 25% przypadków,
   najwyżej raz na 60 s (od końca poprzedniego skoku). Ruch kursora w tej strefie go nie restartuje. Jeśli kot
   akurat mruga albo ziewa, skok zaczyna się po tym ruchu. Tylko precyzyjny kursor (mysz), dopiero gdy arkusz
