@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium, type BrowserContext, type Page } from 'playwright';
-import { FRAMES, JUMP_SAME, JUMP_STEPS, headCell, isJumpRest, jumpCell } from '../core/batman.ts';
+import { CAT, FRAMES, JUMP_SAME, JUMP_STEPS, PROVOCATION, headCell, isJumpRest, jumpCell } from '../core/batman.ts';
 import { formatDuration, readMp4Info } from '../core/mp4.ts';
 
 const port = 4331;
@@ -358,8 +358,8 @@ try {
   // ---------- Batman: żywy kot na regale (zegar strony pod kontrolą testu, losowanie stałe = 0.1) ----------
   {
     const frameAt = new Map(FRAMES.map((frame) => [`${-headCell(frame).x}px ${-headCell(frame).y}px`, frame]));
-    const jumpSteps = JUMP_STEPS.filter(([frame]) => !isJumpRest(frame));
-    const jumpAt = new Map(jumpSteps.map(([frame]) => [`${-jumpCell(frame).x}px ${-jumpCell(frame).y}px`, JUMP_SAME[frame] ?? frame]));
+    const jumpSteps = JUMP_STEPS.filter(({ frame }) => !isJumpRest(frame));
+    const jumpAt = new Map(jumpSteps.map(({ frame }) => [`${-jumpCell(frame).x}px ${-jumpCell(frame).y}px`, JUMP_SAME[frame] ?? frame]));
     const IDLE = 'VVVHH'; // widoczne: regał, ciało, głowa; ukryte: tło skoku, kadr skoku
     const JUMPING = 'HHHVV';
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
@@ -371,8 +371,7 @@ try {
     page.on('request', (r) => /batman-[12]x/.test(r.url()) && sheets.push(r.url()));
     page.on('request', (r) => /batman-skok-[12]x/.test(r.url()) && jumpSheets.push(r.url()));
     await page.addInitScript('window.__name = (fn) => fn');
-    // Przy 0.1 odstępy są krótkie: mrugnięcie co 6 s (zawsze powolne), ucho co 12 s, ziewnięcie po 72 s;
-    // kursor przy kocie zawsze wywołuje skok (0,1 < 25%), o ile minęła przerwa 60 s.
+    // Przy 0.1 odstępy są krótkie: mrugnięcie co 6 s (zawsze powolne), ucho co 12 s, ziewnięcie po 72 s.
     await page.addInitScript(() => (Math.random = () => 0.1));
     await page.clock.install();
     await page.goto(new URL('errata/', base).href, { waitUntil: 'load' });
@@ -438,36 +437,55 @@ try {
     assert.ok(yawnLog.every((e) => e.frame && e.jump === null && e.layers === IDLE), 'ziewnięcie: tylko klatki głowy');
     // (koniec sekwencji to klatka „spoczynek”, która — jak sprawdzono wyżej — jest identyczna z obrazem statycznym)
 
-    // Kursor w pobliżu kota: skok za regał — klatki i czasy autora, potem dokładnie oryginał.
-    assert.equal(new Set(jumpSheets).size, 1, `arkusz skoku pobrany raz, w tle (${jumpSheets.join(', ')})`);
-    const away = async () => {
-      await page.mouse.move(shelfBox.x - 250, shelfBox.y + 120, { steps: 2 });
-      await page.clock.runFor(200);
+    // Zaczepka kursorem: osobne wejścia kursora na kota (z daleka na środek kota). Dwa to za mało; trzecie uruchamia
+    // chowanie się — 50 klatek autora po kolei, w jego czasach, bez innych ruchów w trakcie, potem dokładnie oryginał.
+    assert.equal(new Set(jumpSheets).size, 1, `arkusz klatek pobrany raz, w tle (${jumpSheets.join(', ')})`);
+    const catPoint = { x: shelfBox.x + CAT.x + CAT.width / 2, y: shelfBox.y + CAT.y + CAT.height / 2 };
+    const provoke = async (times: number) => {
+      for (let i = 0; i < times; i++) {
+        await page.mouse.move(shelfBox.x - 250, shelfBox.y + 120, { steps: 2 });
+        await page.clock.runFor(400);
+        await page.mouse.move(catPoint.x, catPoint.y, { steps: 4 });
+        await page.clock.runFor(400);
+      }
     };
-    await away();
-    await page.mouse.move(shelfBox.x + 120, shelfBox.y + 30, { steps: 4 });
+    await provoke(PROVOCATION.count - 1);
     await page.clock.runFor(3000);
-    assert.deepEqual(await geometry(), { masthead: 188, overflow: 0 }, 'skok nie zmienia nagłówka');
-    await page.clock.runFor(6000);
+    assert.ok((await journal()).every((e) => e.jump === null), 'dwie prowokacje: kot leży dalej');
+    await provoke(1);
+    await page.clock.runFor(2000);
+    assert.deepEqual(await geometry(), { masthead: 188, overflow: 0 }, 'animacja nie zmienia nagłówka');
+    await provoke(PROVOCATION.count); // w trakcie: kursor niczego nie restartuje
+    await page.clock.runFor(17_000);
     const jumpLog = await journal();
     const shown: { frame: number; at: number }[] = [];
     for (const e of jumpLog) if (e.jump !== null && shown.at(-1)?.frame !== e.jump) shown.push({ frame: e.jump, at: e.at });
     assert.deepEqual(
       shown.map((e) => e.frame),
-      jumpSteps.map(([frame]) => JUMP_SAME[frame] ?? frame),
-      'klatki skoku w kolejności autora',
+      jumpSteps.map(({ frame }) => JUMP_SAME[frame] ?? frame),
+      'klatki autora po kolei, według manifestu',
     );
-    assert.ok(jumpLog.every((e) => (e.jump === null ? e.layers === IDLE : e.layers === JUMPING)), 'w skoku tylko tło i kadr skoku');
     const back = jumpLog.find((e) => e.at > shown[0]!.at && e.jump === null)!;
-    const expected = jumpSteps.reduce((sum, [, ms]) => sum + ms, 0);
-    assert.ok(Math.abs(back.at - shown[0]!.at - expected) < 40, `skok trwa ${back.at - shown[0]!.at} ms (autor: ${expected} ms)`);
-    assert.ok(back.frame === 'spoczynek' && back.layers === IDLE, 'po skoku dokładnie oryginał');
-    assert.equal(JUMP_STEPS.reduce((sum, [, ms]) => sum + ms, 0), 7370, 'czasy z animation.json');
-    // Ponownie przy kocie przed upływem 60 s: bez skoku.
-    await away();
-    await page.mouse.move(shelfBox.x + 120, shelfBox.y + 30, { steps: 4 });
+    const times = [...shown.map((e) => e.at), back.at];
+    const durations = times.slice(1).map((at, i) => Math.round(at - times[i]!));
+    assert.ok(
+      durations.every((ms, i) => Math.abs(ms - jumpSteps[i]!.ms) <= 25),
+      `czasy klatek: ${durations.join('/')} ms (manifest: ${jumpSteps.map((s) => s.ms).join('/')})`,
+    );
+    const during = jumpLog.filter((e) => e.at >= shown[0]!.at && e.at <= back.at);
+    assert.ok(during.every((e) => (e.jump === null ? e.layers === IDLE : e.layers === JUMPING)), 'w animacji tylko tło i kadr klatki');
+    assert.ok(during.every((e) => e.frame === 'spoczynek'), 'w trakcie żadnych innych ruchów kota');
+    assert.ok(back.frame === 'spoczynek' && back.layers === IDLE, 'po lądowaniu dokładnie oryginał');
+    // Ponownie zaczepiany przed upływem 60 s: bez animacji; po 60 s trzecia prowokacja znów chowa kota.
+    await provoke(PROVOCATION.count);
     await page.clock.runFor(8000);
-    assert.ok((await journal()).every((e) => e.jump === null), 'przerwa między skokami co najmniej 60 s');
+    assert.ok((await journal()).every((e) => e.jump === null), 'przerwa między animacjami co najmniej 60 s');
+    await page.clock.runFor(60_000);
+    await journal();
+    await provoke(PROVOCATION.count);
+    await page.clock.runFor(4000);
+    assert.ok((await journal()).some((e) => e.jump !== null), 'po przerwie trzecia prowokacja znów uruchamia animację');
+    await page.clock.runFor(17_000);
     const navOk = await page.evaluate(() => {
       const link = document.querySelector<HTMLAnchorElement>('.mainnav a[href*="media"]')!;
       const r = link.getBoundingClientRect();
@@ -504,7 +522,7 @@ try {
     assert.deepEqual(errors, []);
     await ctx.close();
 
-    // Skok przerwany (karta w tle): od razu oryginał.
+    // Animacja przerwana (karta w tle): od razu oryginał.
     const trial = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const trialPage = await trial.newPage();
     await trialPage.addInitScript('window.__name = (fn) => fn');
@@ -516,20 +534,31 @@ try {
     await trialPage.waitForFunction(() => document.querySelector<HTMLImageElement>('.batman__layer--skok')!.naturalWidth > 0);
     await trialPage.clock.runFor(500);
     const trialBox = (await trialPage.locator('.batman').boundingBox())!;
-    await trialPage.mouse.move(trialBox.x - 250, trialBox.y + 120, { steps: 2 });
-    await trialPage.clock.runFor(200);
-    await trialPage.mouse.move(trialBox.x + 120, trialBox.y + 30, { steps: 4 });
+    for (let i = 0; i < PROVOCATION.count; i++) {
+      await trialPage.mouse.move(trialBox.x - 250, trialBox.y + 120, { steps: 2 });
+      await trialPage.clock.runFor(400);
+      await trialPage.mouse.move(trialBox.x + CAT.x + CAT.width / 2, trialBox.y + CAT.y + CAT.height / 2, { steps: 4 });
+      await trialPage.clock.runFor(400);
+    }
     for (let t = 0; t < 4000 && (await trialPage.locator('.batman__layer--skok').isHidden()); t += 100) await trialPage.clock.runFor(100);
-    assert.ok(await trialPage.locator('.batman__layer--skok').isVisible(), 'skok po najechaniu kursorem');
+    assert.ok(await trialPage.locator('.batman__layer--skok').isVisible(), 'chowanie się po trzeciej prowokacji kursorem');
     await trialPage.evaluate(() => {
       Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
       document.dispatchEvent(new Event('visibilitychange'));
     });
     assert.ok(
       (await trialPage.locator('.batman__layer--skok').isHidden()) && (await trialPage.locator('.batman__layer--glowa').isVisible()),
-      'karta w tle w trakcie skoku: od razu oryginał',
+      'karta w tle w trakcie animacji: od razu oryginał',
     );
     await trial.close();
+
+    // Bez precyzyjnego kursora (ekran dotykowy): kot żyje, ale arkusza klatek chowania się nie pobiera.
+    const touch = await browser.newContext({ viewport: { width: 1280, height: 800 }, isMobile: true, hasTouch: true });
+    const touchSub = await open(touch, false, 'errata/');
+    await touchSub.page.waitForTimeout(3000);
+    assert.ok(await touchSub.page.locator('.batman[data-zywy]').count(), 'ekran dotykowy: kot żyje');
+    assert.ok(!touchSub.decor.some((u) => /batman-skok-[12]x/.test(u)), `ekran dotykowy: pobrano ${touchSub.decor.join(', ')}`);
+    await touch.close();
 
     // prefers-reduced-motion: statyczny regał, bez modułu i arkusza klatek.
     const still2 = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -539,7 +568,7 @@ try {
     assert.equal(await calmSub.page.locator('.batman[data-zywy], .batman__scene').count(), 0, 'ograniczony ruch: bez animacji');
     await still2.close();
   }
-  step('Batman: w spoczynku identyczny z obrazem statycznym; mruga, rusza uszami i ziewa (z odchyleniem głowy, czasy autora, 2,4 s); przy kursorze skok za regał z klatek i czasów autora, najwyżej raz na 60 s, przerwany w karcie w tle; potem dokładnie oryginał; stoi poza ekranem, w karcie w tle i przy ograniczonym ruchu');
+  step('Batman: w spoczynku identyczny z obrazem statycznym; mruga, rusza uszami i ziewa (z odchyleniem głowy, czasy autora, 2,4 s); po trzeciej prowokacji kursorem chowa się za regał — 50 klatek autora po kolei w czasach z manifestu, bez restartu w trakcie, najwyżej raz na 60 s, przerwane w karcie w tle; potem dokładnie oryginał; bez myszy arkusz się nie pobiera; stoi poza ekranem, w karcie w tle i przy ograniczonym ruchu');
 
   // ---------- Strona główna: losowa lektura na okładce książki Ultrasa ----------
   for (const width of [1440, 1024]) {

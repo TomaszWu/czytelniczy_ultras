@@ -13,7 +13,8 @@
  * - kot: wyłącznie jego piksele; w klatkach mrugania i uszu zmienione są tylko fragmenty niezbędne do ruchu
  *   (powieki, zgięte uszy). W klatkach ziewnięcia zmieniona jest tylko twarz (gotowe wycinki, niżej).
  *
- * Skok za regał: osobny arkusz batman-skok-1x/2x.webp z 32 klatek autora (src/assets/brand/batman-skok/).
+ * Chowanie się za regał: osobny arkusz batman-skok-1x/2x.webp z 50 klatek autora (28 różnych; wycinki
+ * w src/assets/brand/batman-skok/, kolejność i czasy w jego animation.json — core/batman.ts). Klatki bez zmian.
  */
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -321,27 +322,12 @@ function sourceCells(original: Bitmap, faces: Bitmap[]) {
  */
 async function shrink(bitmap: Bitmap, density: number) {
   const width = DISPLAY_WIDTH * density;
-  const height = (DISPLAY_HEIGHT + (bitmap.height === SOURCE.height + PAD ? PAD_CSS : 0)) * density;
+  const height = DISPLAY_HEIGHT * density;
   const webp = await sharp(Buffer.from(bitmap.data), { raw: { width: bitmap.width, height: bitmap.height, channels: 4 } })
     .webp({ lossless: true })
     .toBuffer();
   const data = await sharp(webp).resize({ width, height, fit: 'fill' }).ensureAlpha().raw().toBuffer();
   return new Bitmap(width, height, new Uint8ClampedArray(data));
-}
-
-/**
- * Zapas nad oryginałem dla klatek, w których kot wystaje ponad regał: 397 px oryginału = dokładnie 70 px CSS
- * (794/140 = 397/70), więc płótno z zapasem pomniejsza się w obszarze oryginału bajt w bajt tak samo jak oryginał.
- */
-const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
-const PAD = SOURCE.height / gcd(SOURCE.height, DISPLAY_HEIGHT);
-const PAD_CSS = DISPLAY_HEIGHT / gcd(SOURCE.height, DISPLAY_HEIGHT);
-if (PAD_CSS < -JUMP.y) throw new Error('zapas nad regałem mniejszy niż wysunięcie obszaru skoku');
-
-function padTop(bitmap: Bitmap) {
-  const out = new Bitmap(bitmap.width, bitmap.height + PAD);
-  out.data.set(bitmap.data, bitmap.width * PAD * 4);
-  return out;
 }
 
 function blit(target: Bitmap, source: Bitmap, sx: number, sy: number, w: number, h: number, tx: number, ty: number) {
@@ -407,15 +393,19 @@ async function sheet(full: Record<FullCell | 'spoczynek', Bitmap>, frames: Recor
   return file;
 }
 
-// ---------------------------------------------------------------- skok za regał (klatki autora)
+// ---------------------------------------------------------------- chowanie się za regał (klatki autora)
 
 /**
- * 32 klatki autora (pełne sceny 1317 × 794, pakiet batman-skoki-materialy-claude.zip, 2026-12-04) są poza obszarem
- * kota (x 382–1016, y 0–415) bajt w bajt identyczne z oryginałem; w repozytorium leży tylko wycinek JUMP_SOURCE
- * każdej różnej klatki (bezstratny WebP z dokładnymi pikselami). Oryginał + wycinek = dostarczona klatka.
+ * 50 klatek autora (pełne sceny 1317 × 794, pakiet batman-skoki-kolejnosc-dla-claude.zip, 2026-12-05): 1 i 50 to
+ * oryginał, a pozostałe różnią się od niego tylko w obszarze kota JUMP_SOURCE. Poza nim w klatkach jest jedynie
+ * niewidoczny szum przezroczystości (alfa ≤ 2/255; w klatkach 4–6 i 35–37 także półprzezroczysta obwódka regału
+ * nałożona dwa razy — ta sama barwa, w rozmiarze wyświetlania różnica rzędu kilku poziomów jasności), którego nie
+ * przenosimy: tam zostaje oryginał. W repozytorium leży wycinek JUMP_SOURCE każdej różnej klatki (bezstratny WebP
+ * z dokładnymi pikselami; eksport i kontrola poza repozytorium: content-private/warsztat/batman-skoki-kolejnosc/eksport.mts).
+ * Oryginał + wycinek = klatka autora; kot nie jest skalowany ani poprawiany.
  */
 const JUMP_DIR = 'src/assets/brand/batman-skok';
-const JUMP_SOURCE = { x: 380, y: 0, width: 640, height: 416 };
+const JUMP_SOURCE = { x: 308, y: 0, width: 857, height: 416 };
 
 async function jumpFrames(original: Bitmap) {
   const frames = new Map<number, Bitmap>();
@@ -431,127 +421,36 @@ async function jumpFrames(original: Bitmap) {
     }
     frames.set(frame, scene);
   }
-  for (const [copy, of] of Object.entries(JUMP_SAME)) if (!frames.has(of)) throw new Error(`klatka skoku ${copy} = ${of}, a ${of} nie ma w arkuszu`);
+  for (const [copy, of] of Object.entries(JUMP_SAME)) if (!frames.has(of)) throw new Error(`klatka ${copy} = ${of}, a ${of} nie ma w arkuszu`);
   return frames;
 }
 
-/**
- * Kot w klatkach ruchu z pakietu jest mniejszy niż kot leżący na regale i w kolejnych klatkach zmienia rozmiar
- * (autor: „jak się rusza, nagle się zmniejsza, a jak siada, znowu się powiększa”). Klatki złożono z pomocniczych
- * póz z pakietu (sprites/pose-*.png), które są narysowane we wspólnej skali — rozstaw oczu ok. 54,8 px przy
- * głowie w trzech czwartych, a w oryginale 92,3 px — ale wklejono je w różnych powiększeniach (×1,18–1,63).
- * Dopasowanie póz do klatek (2026-12-04, poza, obrót, skala; błąd 4–11/255) dało powiększenia poniżej; żeby kot
- * miał rozmiar oryginału, pozę trzeba wkleić w powiększeniu 92,3/54,8 = ×1,6855, czyli kota w klatce powiększyć
- * o ×1,6855 / (powiększenie w klatce). Głowa przy wychylaniu (klatki 10–20) to oryginalna głowa (skala 1);
- * w 22–23 wklejono ją w skali 0,884 i 0,891.
- *
- * Powiększenie jest równomierne (proporcje bez zmian), wokół punktu na linii deski (y = 390; od 391 w dół deska
- * zasłania kota): stopy i cięcie przez deskę zostają na miejscu. Środek: środek widocznego kota, a w klatce 8
- * (widać tylko grzbiet) — środek pozy z dopasowania.
- */
-const PLANK_TOP = 390;
-const TARGET = 92.3 / 54.76;
-const JUMP_PLACED: Readonly<Record<number, number>> = {
-  1: 1.601, // pose-00
-  2: 1.382, // pose-01
-  3: 1.416, // pose-02
-  4: 1.461, // pose-06
-  5: 1.379, // pose-03
-  6: 1.379,
-  7: 1.379,
-  8: 1.375,
-  24: 1.462, // pose-12
-  25: 1.176, // pose-13, obrót −14°
-  26: 1.612, // pose-14, obrót −30°
-  27: 1.366, // pose-15, obrót 10°
-  28: 1.465, // pose-06
-  29: 1.416, // pose-02
-  30: 1.633, // pose-07
-};
-const JUMP_HEAD: Readonly<Record<number, number>> = { 22: 0.884, 23: 0.891 };
-const JUMP_ANCHOR_X: Readonly<Record<number, number>> = { 8: 809 };
-
-function catScale(frame: number) {
-  if (frame in JUMP_PLACED) return TARGET / JUMP_PLACED[frame]!;
-  if (frame in JUMP_HEAD) return 1 / JUMP_HEAD[frame]!;
-  return 1;
-}
-
-/** Klatka z kotem w skali oryginału, na płótnie z zapasem u góry. `empty` = klatka 9 (regał bez kota). */
-async function normalizeCat(scene: Bitmap, empty: Bitmap, frame: number) {
-  const scale = catScale(frame);
-  if (scale === 1) return padTop(scene);
-  // kot = piksele różne od pustego regału (nad deską)
-  let [x0, y0, x1, y1] = [Infinity, Infinity, -1, -1];
-  const cat = new Bitmap(scene.width, scene.height);
-  for (let y = 0; y <= PLANK_TOP; y++) {
-    for (let x = 0; x < scene.width; x++) {
-      const i = (y * scene.width + x) * 4;
-      if ([0, 1, 2, 3].every((k) => scene.data[i + k] === empty.data[i + k])) continue;
-      cat.data.set(scene.data.subarray(i, i + 4), i);
-      [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)];
-    }
-  }
-  const [w, h] = [x1 - x0 + 1, y1 - y0 + 1];
-  const crop = new Bitmap(w, h);
-  blit(crop, cat, x0, y0, w, h, 0, 0);
-  const [W2, H2] = [Math.round(w * scale), Math.round(h * scale)];
-  const { data } = await sharp(Buffer.from(crop.data), { raw: { width: w, height: h, channels: 4 } })
-    .resize({ width: W2, height: H2, fit: 'fill', kernel: 'lanczos3' })
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const big = new Bitmap(W2, H2, new Uint8ClampedArray(data));
-  const ax = JUMP_ANCHOR_X[frame] ?? (x0 + x1 + 1) / 2;
-  const ay = PLANK_TOP + 1;
-  const [tx, ty] = [Math.round(ax + (x0 - ax) * scale), Math.round(ay + (y0 - ay) * scale)];
-  if (ty < -PAD) throw new Error(`klatka skoku ${frame}: kot wystaje ponad zapas`);
-  // pusty regał, na nim powiększony kot (nad deską; od 391 w dół zasłania go deska)
-  const out = padTop(empty);
-  for (let y = 0; y < H2; y++) {
-    const Y = ty + y;
-    if (Y > PLANK_TOP) break;
-    for (let x = 0; x < W2; x++) {
-      const X = tx + x;
-      if (X < 0 || X >= out.width) continue;
-      const [r, g, b, a] = big.get(x, y);
-      if (!a) continue;
-      const [R, G, B, A] = out.get(X, Y + PAD);
-      const alpha = a / 255;
-      const outA = a + A * (1 - alpha);
-      const mix = (c: number, C: number) => (outA ? (c * a + C * A * (1 - alpha)) / outA : 0);
-      out.set(X, Y + PAD, [Math.round(mix(r, R)), Math.round(mix(g, G)), Math.round(mix(b, B)), Math.round(outA)]);
-    }
-  }
-  return out;
-}
-
-/** Arkusz skoku: tło (oryginał bez obszaru JUMP) i obszar JUMP każdej klatki, pomniejszone jak obraz statyczny. */
+/** Arkusz: tło (oryginał bez obszaru JUMP) i obszar JUMP każdej klatki, pomniejszone jak obraz statyczny. */
 async function jumpSheet(original: Bitmap, scenes: Map<number, Bitmap>, density: number) {
   const d = density;
   const out = new Bitmap(JUMP_SHEET.width * d, JUMP_SHEET.height * d);
   const [W, H] = [DISPLAY_WIDTH * d, DISPLAY_HEIGHT * d];
-  const top = PAD_CSS * d; // wiersz y = 0 regału w pomniejszonym płótnie z zapasem
   const box = { x: JUMP.x * d, y: JUMP.y * d, w: JUMP.width * d, h: JUMP.height * d };
   const inJump = (x: number, y: number) => x >= box.x && x < box.x + box.w && y >= box.y && y < box.y + box.h;
-  const background = await shrink(original, d);
+  const rest = await shrink(original, d);
+  const background = rest.clone();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (inJump(x, y)) background.data[(y * W + x) * 4 + 3] = 0;
   blit(out, background, 0, 0, W, H, 0, 0);
-  const rest = await shrink(padTop(original), d);
   let [bx0, by0, bx1, by1] = [Infinity, Infinity, -1, -1];
   for (const [frame, scene] of scenes) {
     const shrunk = await shrink(scene, d);
     for (let i = 0; i < shrunk.data.length; i += 4) {
       if ([0, 1, 2, 3].every((k) => shrunk.data[i + k] === rest.data[i + k])) continue;
-      const [x, y] = [(i / 4) % W, Math.floor(i / 4 / W) - top];
+      const [x, y] = [(i / 4) % W, Math.floor(i / 4 / W)];
       [bx0, by0, bx1, by1] = [Math.min(bx0, x), Math.min(by0, y), Math.max(bx1, x), Math.max(by1, y)];
       if (!inJump(x, y)) {
-        throw new Error(`klatka skoku ${frame} (${d}×) zmienia się poza obszarem JUMP w punkcie ${x / d},${y / d} — powiększ JUMP`);
+        throw new Error(`klatka ${frame} (${d}×) zmienia się poza obszarem JUMP w punkcie ${x / d},${y / d} — powiększ JUMP`);
       }
     }
     const { x, y } = jumpCell(frame);
-    blit(out, shrunk, box.x, top + box.y, box.w, box.h, x * d, y * d);
+    blit(out, shrunk, box.x, box.y, box.w, box.h, x * d, y * d);
   }
-  console.log(`  zmiany skoku (${d}×): x ${bx0 / d}–${(bx1 + 1) / d}, y ${by0 / d}–${(by1 + 1) / d} px CSS`);
+  console.log(`  zmiany względem oryginału (${d}×): x ${bx0 / d}–${(bx1 + 1) / d}, y ${by0 / d}–${(by1 + 1) / d} px CSS`);
   bleed(out);
   const file = JUMP_OUTPUT(d);
   await sharp(Buffer.from(out.data), { raw: { width: out.width, height: out.height, channels: 4 } })
@@ -564,10 +463,7 @@ async function main() {
   const original = await load(INPUT);
   const { full, frames } = sourceCells(original, await yawnFaces());
   for (const density of [1, 2]) console.log(await sheet(full, frames, density));
-  const jump = await jumpFrames(original);
-  const empty = jump.get(9)!;
-  const scenes = new Map<number, Bitmap>();
-  for (const [frame, scene] of jump) scenes.set(frame, await normalizeCat(scene, empty, frame));
+  const scenes = await jumpFrames(original);
   for (const density of [1, 2]) console.log(await jumpSheet(original, scenes, density));
   if (previewDir) {
     await mkdir(previewDir, { recursive: true });

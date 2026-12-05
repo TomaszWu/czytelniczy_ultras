@@ -4,21 +4,26 @@
  * (i zawsze bez JS) widać statyczny regał z oryginału.
  *
  * Warstwy z jednego arkusza (batman-1x/2x.webp, układ w core/batman.ts): regał bez kota, ciało kota i klatka
- * głowy. Skok za regał ma osobny arkusz (batman-skok-1x/2x.webp, pobierany w tle po ożyciu kota): tło regału
- * bez obszaru kota i kadr kota z bieżącej klatki. Klatkę wybiera object-position — nic się nie przesuwa i nie
- * zmienia układu strony.
+ * głowy. Chowanie się za regał ma osobny arkusz z gotowymi klatkami autora (batman-skok-1x/2x.webp, pobierany
+ * w tle po ożyciu kota, tylko przy precyzyjnym kursorze): tło regału bez obszaru kota i kadr bieżącej klatki.
+ * Klatkę wybiera object-position — nic się nie przesuwa i nie zmienia układu strony; obrazy nie są skalowane
+ * w CSS (arkusze mają już rozmiar wyświetlania, 1× i 2×).
  *
  * Zachowanie (zawsze jeden ruch naraz; czas płynie tylko, gdy karta jest aktywna, a regał widoczny):
- * mruganie co 5–15 s (czasem podwójne albo powolne), ruch ucha co 10–30 s, ziewnięcie co 30–90 s;
- * kursor myszy w pobliżu kota: w 25% przypadków (najwyżej raz na 60 s) skok za regał, wychylenie, mrugnięcie
- * i powrót — klatki i czasy autora. Karta w tle albo nagłówek poza ekranem w trakcie skoku: od razu oryginał.
+ * mruganie co 5–15 s (czasem podwójne albo powolne), ruch ucha co 10–30 s, ziewnięcie co 30–90 s.
+ * Zaczepiany kursorem myszy — trzecie osobne wejście kursora na kota (PROVOCATION) — chowa się za regał,
+ * trzy razy się wychyla (patrzy; mruga; rusza uchem) i wraca na półkę: 50 klatek autora raz, dokładnie według
+ * jego manifestu (16,5 s), najwyżej raz na 60 s. W trakcie kursor niczego nie zmienia, a inne ruchy czekają.
+ * Karta w tle albo nagłówek poza ekranem w trakcie: od razu oryginał.
  */
 import {
+  CAT,
   DISPLAY_HEIGHT,
   DISPLAY_WIDTH,
   HEAD,
   JUMP,
   JUMP_STEPS,
+  PROVOCATION,
   fullCell,
   headCell,
   isJumpRest,
@@ -115,7 +120,7 @@ export function attach(root: HTMLElement) {
   const shelf = full('regal');
   const body = full('cialo');
   const head = layer('glowa', HEAD);
-  // skok: tło regału bez obszaru kota i kadr kota; arkusz skoku dociąga się później (loadJump)
+  // chowanie się: tło regału bez obszaru kota i kadr bieżącej klatki; arkusz dociąga się później (loadJump)
   const jumpBackground = layer('skok-tlo', { x: 0, y: 0, width: DISPLAY_WIDTH, height: DISPLAY_HEIGHT }, false);
   const jumpFrame = layer('skok', JUMP, false);
   jumpBackground.style.objectPosition = '0px 0px';
@@ -126,7 +131,7 @@ export function attach(root: HTMLElement) {
     const { x, y } = headCell(frame);
     head.style.objectPosition = `${-x}px ${-y}px`;
   }
-  /** Klatka skoku (numer klatki autora) albo null — z powrotem zwykłe warstwy w spoczynku (oryginał). */
+  /** Klatka autora (numer z manifestu) albo null — z powrotem zwykłe warstwy w spoczynku (oryginał). */
   function showJump(frame: number | null) {
     const jumping = frame !== null && !isJumpRest(frame);
     if (jumping) {
@@ -150,7 +155,7 @@ export function attach(root: HTMLElement) {
   const sync = () => {
     if (document.hidden || !onScreen) {
       clock.pause();
-      // skok przerwany (karta w tle, nagłówek poza ekranem): od razu oryginał, bez czekania na powrót
+      // chowanie się przerwane (karta w tle, nagłówek poza ekranem): od razu oryginał, bez czekania na powrót
       if (jumping) {
         jumpAborted = true;
         showJump(null);
@@ -218,15 +223,18 @@ export function attach(root: HTMLElement) {
     ]);
   }
 
-  // ---------- skok za regał (klatki i czasy autora)
+  // ---------- chowanie się za regał (klatki i czasy autora)
   let jumpReady = false;
   let jumpWanted = false;
   let lastJump = -Infinity;
   let resting = false;
 
-  /** Arkusz skoku w tle, po ożyciu kota; skok możliwy dopiero, gdy obie warstwy są zdekodowane. */
+  /**
+   * Wszystkie klatki naraz (jeden arkusz) w tle, po ożyciu kota — tylko przy precyzyjnym kursorze, bo bez myszy
+   * kota nie da się zaczepić. Animacja jest możliwa dopiero, gdy obie warstwy są zdekodowane: bez mignięć.
+   */
   function loadJump() {
-    if (!jumpSrc || !jumpSrcset) return;
+    if (!jumpSrc || !jumpSrcset || !matchMedia('(any-pointer: fine)').matches) return;
     for (const img of [jumpBackground, jumpFrame]) {
       img.srcset = jumpSrcset;
       img.src = jumpSrc;
@@ -236,10 +244,11 @@ export function attach(root: HTMLElement) {
       .catch(() => undefined);
   }
 
+  /** Cała sekwencja raz, krok po kroku według manifestu autora; kończy się oryginałem (klatka 50). */
   async function jump() {
     jumping = true;
     jumpAborted = false;
-    for (const [frame, ms] of JUMP_STEPS) {
+    for (const { frame, ms } of JUMP_STEPS) {
       if (!alive || jumpAborted) break;
       showJump(frame);
       await pause(ms);
@@ -249,10 +258,21 @@ export function attach(root: HTMLElement) {
     lastJump = clock.now();
   }
 
-  /** Kursor wszedł w pobliże kota: czasem (25%, najwyżej raz na 60 s) skok — po bieżącym ruchu, nigdy w trakcie. */
-  function nearCat() {
+  /**
+   * Zaczepka: każde osobne wejście kursora na kota to jedna prowokacja; trzecia z rzędu (każda najwyżej 10 s po
+   * poprzedniej) uruchamia chowanie się — po bieżącym ruchu (np. ziewnięciu), nigdy równolegle z nim. W trakcie
+   * animacji, w przerwie po niej (60 s) i w karcie w tle wejścia się nie liczą.
+   */
+  let provocations = 0;
+  let lastProvocation = -Infinity;
+  function provoked() {
     if (!alive || !jumpReady || jumping || jumpWanted || clock.paused) return;
-    if (clock.now() - lastJump < 60_000 || !chance(0.25)) return;
+    const now = clock.now();
+    if (now - lastJump < PROVOCATION.cooldownMs || now - lastProvocation < PROVOCATION.gapMs) return;
+    provocations = now - lastProvocation > PROVOCATION.windowMs ? 1 : provocations + 1;
+    lastProvocation = now;
+    if (provocations < PROVOCATION.count) return;
+    provocations = 0;
     jumpWanted = true;
     if (resting) clock.wake();
   }
@@ -260,17 +280,17 @@ export function attach(root: HTMLElement) {
   const pointer = { x: 0, y: 0, present: false };
   let inZone = false;
   let checkRequested = false;
-  const NEAR = 16; // margines wokół obszaru kota (px)
   const check = () => {
     checkRequested = false;
     const rect = root.getBoundingClientRect();
+    const { near } = PROVOCATION;
     const inside =
       pointer.present &&
-      pointer.x >= rect.left + JUMP.x - NEAR &&
-      pointer.x <= rect.left + JUMP.x + JUMP.width + NEAR &&
-      pointer.y >= rect.top + JUMP.y - NEAR &&
-      pointer.y <= rect.top + JUMP.y + JUMP.height + NEAR;
-    if (inside && !inZone) nearCat();
+      pointer.x >= rect.left + CAT.x - near &&
+      pointer.x <= rect.left + CAT.x + CAT.width + near &&
+      pointer.y >= rect.top + CAT.y - near &&
+      pointer.y <= rect.top + CAT.y + CAT.height + near;
+    if (inside && !inZone) provoked();
     inZone = inside;
   };
   const schedule = () => {
@@ -322,7 +342,7 @@ export function attach(root: HTMLElement) {
       const woken = await clock.sleep(Math.max(0, when - clock.now()));
       resting = false;
       if (!alive) return;
-      if (woken) continue; // przerwane — np. kursor przy kocie
+      if (woken) continue; // przerwane — np. zaczepka kursorem
       await actions[next]();
       due[next] = clock.now() + interval[next]();
       breather();

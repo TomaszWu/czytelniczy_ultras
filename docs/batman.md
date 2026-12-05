@@ -2,7 +2,8 @@
 
 Kot autora (Devon Rex) leży na regale w zwartym nagłówku podstron (Errata, „Ja w mediach”, książki i pozostałe;
 na stronie głównej jest dymek z nagraniem). Od 1024 px, po wczytaniu strony, kot mruga, rusza uszami, od czasu
-do czasu ziewa, a gdy kursor zbliży się do niego, czasem zeskakuje za regał, wychyla się, mruga i wraca.
+do czasu ziewa, a zaczepiony kursorem (trzecie osobne wejście kursora na kota) chowa się za regał, trzy razy się
+wychyla i wraca na półkę.
 
 ## Pliki
 
@@ -10,15 +11,16 @@ do czasu ziewa, a gdy kursor zbliży się do niego, czasem zeskakuje za regał, 
 |---|---|
 | `src/assets/brand/regal-batman.webp` | Oryginał autora — **kopia zapasowa** i obraz statyczny. Nigdy nie jest zmieniany. |
 | `src/assets/brand/batman-ziewanie/faza-01…06.webp` | Twarz z klatek ziewnięcia z odchyleniem głowy, złożonych z referencji autora (wycinek, niżej). |
-| `src/assets/brand/batman-skok/klatka-01…30.webp` | Obszar kota z klatek skoku autora (27 różnych z 32; wycinek, niżej). |
+| `src/assets/brand/batman-skok/klatka-02…49.webp` | Obszar kota z klatek chowania się za regał (28 różnych z 50; wycinek, niżej). |
+| `src/assets/brand/batman-skok/animation.json` | Manifest autora bez zmian: kolejność klatek, czasy, etapy. Skrypt czyta go wprost. |
 | `scripts/batman.ts` (`npm run batman:frames`) | Generator: z oryginału wycina kota, odtwarza regał pod nim, robi klatki głowy. |
 | `src/assets/brand/batman-1x.webp`, `batman-2x.webp` | Arkusze klatek w rozmiarze wyświetlania (1× i 2×), wynik generatora. |
-| `src/assets/brand/batman-skok-1x.webp`, `batman-skok-2x.webp` | Arkusze skoku: tło regału bez obszaru kota i kadr kota z każdej klatki skoku. |
-| `core/batman.ts` | Układ arkuszy, lista klatek, sekwencja i czasy skoku — wspólne dla generatora, nagłówka i skryptu. |
+| `src/assets/brand/batman-skok-1x.webp`, `batman-skok-2x.webp` | Arkusze chowania się: tło regału bez obszaru kota i kadr każdej różnej klatki autora. |
+| `core/batman.ts` | Układ arkuszy, lista klatek, kroki chowania się (z manifestu), tempo etapów, zaczepka — wspólne dla generatora, nagłówka i skryptu. |
 | `src/scripts/batman.ts` | Animacja: mały automat stanów w TypeScripcie, bez bibliotek. |
 
 Podgląd warstw i klatek w pełnej rozdzielczości (PNG): `npm run batman:frames -- --podglad <katalog>`.
-Generator trzeba uruchomić ponownie po zmianie oryginału, klatek ziewnięcia lub skoku albo wysokości regału
+Generator trzeba uruchomić ponownie po zmianie oryginału, klatek ziewnięcia lub chowania się albo wysokości regału
 (`DISPLAY_HEIGHT`).
 
 ## Warstwy
@@ -82,49 +84,64 @@ klatkę; `FACE` w `scripts/batman.ts`); oryginał + wycinek = gotowa klatka (spr
 Razem 2,4 s. Bez klatek pośrednich: klatki autora z jego czasami. Poprzednia wersja (6 klatek narysowanych przez
 autora na oryginale, bez odchylenia głowy) jest w historii Git (commit 27b1148).
 
-### Skok za regał — klatki autora
+### Chowanie się za regał — gotowe klatki autora
 
-Pakiet autora `batman-skoki-materialy-claude.zip` (2026-12-04; nie trafia do repozytorium, rozpakowany lokalnie
-w `content-private/warsztat/batman-skoki/pakiet/` razem z jego instrukcją `IMPLEMENTACJA.md`): 32 klatki —
-pełne sceny 1317 × 794 — i czasy w `animation.json` (razem 7370 ms ze spoczynkiem na początku i końcu).
-Klatki 0 i 31 to oryginał; 16 = 14, 17 = 13, 21 = 9 (te same obrazy). Poza obszarem kota (x 382–1016, y 0–415)
-każda klatka jest bajt w bajt identyczna z oryginałem, więc w repozytorium leży tylko ten wycinek (x 380–1019,
-y 0–415, bezstratny WebP z dokładnymi pikselami) 27 różnych klatek — razem 2,2 MB, tylko dla generatora;
-oryginał + wycinek = dostarczona klatka (sprawdzone przy imporcie dla wszystkich 30).
+Pakiet autora `batman-skoki-kolejnosc-dla-claude.zip` (2026-12-05; nie trafia do repozytorium, rozpakowany lokalnie
+w `content-private/warsztat/batman-skoki-kolejnosc/pakiet/` razem z jego instrukcją `DLA_CLAUDE.md`, podglądem
+`PODGLAD.html` i GIF-ami): 50 klatek — pełne sceny 1317 × 794 — ponumerowanych w kolejności odtwarzania i manifest
+`animation.json` z czasem i etapem każdej klatki (razem 16 485 ms). Zgodnie z instrukcją autora klatki trafiają na
+stronę bez zmian: bez skalowania kota, dorysowywania, nowych pozycji i klatek pośrednich; GIF z pakietu nie jest
+używany (służy tylko jako podgląd).
 
-**Skala kota.** W klatkach z pakietu kot w ruchu był mniejszy niż kot leżący na regale i zmieniał rozmiar między
-klatkami (autor: „jak się rusza, nagle się zmniejsza, a jak siada, znowu się powiększa”). Klatki złożono
-z pomocniczych póz z pakietu (`sprites/pose-*.png`), narysowanych we wspólnej skali (rozstaw oczu ok. 54,8 px;
-w oryginale 92,3 px), ale wklejonych w różnych powiększeniach (×1,18–1,63 zamiast ×1,69). Dopasowanie póz do
-klatek (poza, obrót, skala) dało te powiększenia; generator (`normalizeCat` w `scripts/batman.ts`) powiększa
-kota w każdej klatce ruchu równomiernie (proporcje bez zmian) do skali oryginału — o 3–43% zależnie od klatki —
-wokół punktu na linii deski (y = 390), więc stopy i cięcie przez deskę zostają na miejscu. Wychylająca się głowa
-(klatki 10–20) to oryginalna głowa i zostaje bez zmian. Kot w skali oryginału jest w ruchu wyższy niż regał:
-klatki liczone są na płótnie z zapasem u góry (397 px oryginału = dokładnie 70 px CSS, pomniejsza się bajt
-w bajt tak jak oryginał), a kot wystaje do 15 px ponad regał — w wolne miejsce nagłówka.
+- Klatki 1 i 50 to oryginał (sprawdzone piksel w piksel). Powtórzenia — te same obrazy — są w `JUMP_SAME`:
+  ukrycie 10 = 18 = 30 = 42; drugie i trzecie wychylenie zaczyna się i kończy tymi samymi klatkami co pierwsze
+  (19–21 = 31–33 = 11–13, 27–29 = 39–41 = 15–17); patrzenie 14 = 22 = 26 = 34 = 38; mrugnięcie 25 = 23.
+  Różnych obrazów z kotem w ruchu jest 28.
+- Poza obszarem kota (x 308–1164, y 0–415) klatki są identyczne z oryginałem, z wyjątkiem niewidocznego szumu
+  przezroczystości: piksele z alfą ≤ 2/255 oraz, w klatkach 4–6 i 35–37, półprzezroczysta obwódka rysunku
+  nałożona dwa razy (ta sama barwa, większa alfa; w rozmiarze wyświetlania różnica rzędu kilku poziomów jasności
+  na krawędziach książek i rośliny). Tego szumu nie przenosimy — tam zostaje oryginał, czyli klatka 1 autora.
+- W repozytorium leży wycinek obszaru kota z każdej z 28 różnych klatek (`klatka-NN.webp`, numery jak w pakiecie;
+  bezstratny WebP z dokładnymi pikselami, razem 3,9 MB, tylko dla generatora) i manifest bez zmian
+  (`animation.json`). Oryginał + wycinek = klatka autora (sprawdzone przy eksporcie dla każdej klatki; skrypt
+  `content-private/warsztat/batman-skoki-kolejnosc/eksport.mts`).
 
-Na stronie skok ma osobny arkusz: tło (oryginał bez obszaru `JUMP`) i kadr `JUMP` (132 × 92 px od x = 60,
-y = −16, czyli 16 px ponad regałem) każdej klatki; warstwy nie są przycinane do regału. Generator sprawdza, że poza tym obszarem pomniejszona klatka jest identyczna z oryginałem. Na czas
-skoku zwykłe warstwy (regał, ciało, głowa) są ukryte, widać tło i kadr; po ostatniej klatce wracają — dokładnie
-oryginał. Kolejność i czasy: `JUMP_STEPS` w `core/batman.ts` (przepisane z `animation.json`):
+Na stronie chowanie się ma osobny arkusz: tło (oryginał bez obszaru `JUMP`) i kadr `JUMP` (156 × 76 px od x = 52,
+y = 0) każdej różnej klatki, pomniejszone tą samą drogą co obraz statyczny — nic nie jest skalowane w CSS.
+Generator sprawdza, że poza tym obszarem pomniejszona klatka jest identyczna z oryginałem. Na czas animacji zwykłe
+warstwy (regał, ciało, głowa) są ukryte, a tło i kadr bieżącej klatki dają razem całą klatkę autora; po klatce 50
+wracają zwykłe warstwy — dokładnie oryginał.
 
-1. 0 (700 ms, spoczynek), 1–4: podnosi się i przygotowuje do skoku;
-2. 5–8: zeskakuje, ciało stopniowo znika za blatem; 9: całkiem schowany (1050 ms);
-3. 10–13: wychyla uszy i głowę; 14–17: przymyka oczy, mruga, otwiera, patrzy; 18–20: chowa się;
-4. 21: znowu schowany (1050 ms);
-5. 22–27: wybicie, wyciągnięte przednie łapy, skok, łapy w dół; 28–30: lądowanie i układanie się;
-   31 (950 ms): spoczynek — oryginał.
+Kolejność i czasy skrypt bierze wprost z manifestu (`JUMP_STEPS` w `core/batman.ts`). Etapy (`phase`):
+
+| Etap | Klatki | Co się dzieje | Czas |
+|---|---|---|---|
+| `descent` — zeskok | 1–9 | 1 = oryginał; podnosi się, wchodzi przodem za regał, tył i ogon znikają za blatem | 1070 ms |
+| `hidden` — ukrycie | 10 | całkiem schowany | 2400 ms |
+| `peek_1` — 1. wychylenie | 11–17 | uszy, głowa, patrzy (14: 1,5 s), chowa się | 2120 ms |
+| `hidden` | 18 | | 1300 ms |
+| `peek_2_blink` — 2. wychylenie | 19–29 | wychyla się, patrzy, mruga (23–25), patrzy, chowa się | 2205 ms |
+| `hidden` | 30 | | 1600 ms |
+| `peek_3_ear` — 3. wychylenie | 31–41 | wychyla się, patrzy, rusza uchem (35–37), patrzy, chowa się | 2445 ms |
+| `hidden` | 42 | | 1900 ms |
+| `return` — wyskok i lądowanie | 43–50 | wybicie zza regału, skok, przednie łapy na niebieskiej książce, układa się; 50 = oryginał | 1445 ms |
+
+Tempo etapów można zmienić w `PHASE_TEMPO` (`core/batman.ts`: mnożnik czasów z manifestu, domyślnie 1 = czasy
+autora); kolejności klatek nie zmienia nic poza manifestem. Poprzednia wersja (32 klatki z pakietu
+`batman-skoki-materialy-claude.zip` z powiększanym kotem) jest w historii Git (commit 417a175).
 
 ## Zachowanie
 
 - Mruganie co 5–15 s (czasem podwójne albo powolne „kocie mrugnięcie”), ruch ucha co 10–30 s (czasem dwa razy),
   ziewnięcie co 30–90 s.
-- Skok za regał: gdy kursor myszy wejdzie w pobliże kota (jego obszar z marginesem 16 px), w 25% przypadków,
-  najwyżej raz na 60 s (od końca poprzedniego skoku). Ruch kursora w tej strefie go nie restartuje. Jeśli kot
-  akurat mruga albo ziewa, skok zaczyna się po tym ruchu. Tylko precyzyjny kursor (mysz), dopiero gdy arkusz
-  skoku jest wczytany. Karta w tle albo nagłówek poza ekranem w trakcie skoku: od razu oryginał.
+- Chowanie się za regał: po trzeciej osobnej prowokacji kursorem, czyli wejściu kursora myszy na kota (obszar
+  `CAT` z marginesem 8 px). Osobne wejścia dzieli co najmniej 0,3 s, a seria przepada po 10 s bez kolejnego
+  wejścia (`PROVOCATION` w `core/batman.ts`). Animacja odtwarza się raz, w całości (16,5 s), najwyżej raz na 60 s
+  (od końca poprzedniej); ruch kursora w trakcie jej nie restartuje. Jeśli kot akurat mruga albo ziewa, zaczyna
+  się po tym ruchu; w trakcie nie ma innych ruchów kota. Tylko precyzyjny kursor (mysz) — bez niego arkusz klatek
+  w ogóle się nie pobiera. Karta w tle albo nagłówek poza ekranem w trakcie: od razu oryginał.
 - Zawsze jeden ruch naraz (ziewnięcie nigdy w trakcie mrugania ani ruchu ucha); po każdym co najmniej ok. 1 s
-  przerwy. Poza skokiem kot się nie przesuwa — zmienia się tylko klatka głowy.
+  przerwy. Poza chowaniem się kot się nie przesuwa — zmienia się tylko klatka głowy.
 - Czas animacji stoi, gdy karta jest w tle albo regał poza ekranem.
 - `prefers-reduced-motion: reduce`: statyczny regał, nic dodatkowego się nie pobiera; włączenie tej opcji
   w trakcie zatrzymuje kota w spoczynku.
@@ -132,12 +149,14 @@ oryginał. Kolejność i czasy: `JUMP_STEPS` w `core/batman.ts` (przepisane z `a
 
 ## Wydajność
 
-- Do wczytania strony widać tylko dotychczasowy obraz statyczny (14 KB / 37 KB). Moduł (ok. 4 KB) i arkusz
+- Do wczytania strony widać tylko dotychczasowy obraz statyczny (14 KB / 37 KB). Moduł (ok. 3 KB po kompresji,
+  z manifestem autora) i arkusz
   (42 KB przy 1×, 115 KB przy 2×) pobierają się po zdarzeniu `load`, w wolnej chwili przeglądarki, z niskim
   priorytetem — i tylko od 1024 px bez ograniczonego ruchu. Wszystkie klatki są w jednym arkuszu, wczytanym
   i zdekodowanym przed pierwszym ruchem — bez migotania.
-- Arkusz skoku (118 KB przy 1×, 324 KB przy 2×) pobiera się w tle dopiero po ożyciu kota, w wolnej chwili
-  przeglądarki; skok jest możliwy dopiero po jego zdekodowaniu.
+- Arkusz chowania się (126 KB przy 1×, 337 KB przy 2×; wszystkie klatki naraz) pobiera się w tle dopiero po ożyciu
+  kota, w wolnej chwili przeglądarki i tylko przy precyzyjnym kursorze; animacja jest możliwa dopiero po jego
+  zdekodowaniu — bez mignięć.
 - Klatka to `object-position` w arkuszu; warstwy mają `contain: strict`. Nic nie zmienia układu strony ani
   wysokości nagłówka; regał nie przechwytuje kliknięć.
 
@@ -146,7 +165,7 @@ oryginał. Kolejność i czasy: `JUMP_STEPS` w `core/batman.ts` (przepisane z `a
 Wersje robocze leżą lokalnie, poza repozytorium, w `content-private/warsztat/` (pierwsza wersja z chowaniem
 przez zsuwanie się za deskę, odrzucone próby ziewania, pakiety autora).
 
-**Wstawanie i przeciąganie się** (bez chowania) wymagają nowych klatek autora — najlepiej tak jak skok:
+**Wstawanie i przeciąganie się** (bez chowania) wymagają nowych klatek autora — najlepiej tak jak chowanie się:
 pełne sceny na oryginale (1317 × 794), reszta obrazu bez zmian: kot stoi na czterech łapach na książkach
 i desce; przeciąganie przodem (przednie łapy wyciągnięte w lewo po niebieskiej książce, zad wysoko, ogon w górę,
-opcjonalnie koci grzbiet); pośrednia przy kładzeniu się. Początek wstawania jest już w klatkach skoku (1–4).
+opcjonalnie koci grzbiet); pośrednia przy kładzeniu się. Początek wstawania jest już w klatkach chowania się (2–3).

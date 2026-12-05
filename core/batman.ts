@@ -8,6 +8,8 @@
  * - kolumna 0 (pełne komórki 232×140): regał bez kota i ciało kota (spoczynek bez obszaru głowy);
  * - kolumny 1–2: klatki głowy (obszar HEAD) — różnią się od spoczynku tylko w tym obszarze.
  */
+import manifest from '../src/assets/brand/batman-skok/animation.json';
+
 export const SOURCE = { width: 1317, height: 794 } as const;
 
 /** Wysokość regału na stronie (px CSS); szerokość z proporcji oryginału. */
@@ -54,72 +56,89 @@ export function headCell(frame: Frame) {
   return { x: DISPLAY_WIDTH + Math.floor(i / HEAD_ROWS) * HEAD.width, y: (i % HEAD_ROWS) * HEAD.height };
 }
 
-// ---------------------------------------------------------------- skok za regał (klatki autora)
+// ---------------------------------------------------------------- chowanie się za regał (klatki autora)
 
 /**
- * Skok za regał, wychylenie, mrugnięcie i powrót — 32 klatki autora (pakiet batman-skoki-materialy-claude.zip,
- * 2026-12-04; czasy z jego animation.json). Każda klatka to cała scena (regał z kotem); poza obszarem JUMP
- * (px CSS, po pomniejszeniu) jest identyczna z oryginałem. Kot w klatkach ruchu jest powiększony do skali oryginału
- * (w pakiecie był mniejszy i zmieniał rozmiar — scripts/batman.ts, normalizeCat). Osobny arkusz batman-skok-1x/2x.webp:
- * - komórka 232×140 w lewym górnym rogu: tło skoku — oryginał bez obszaru JUMP;
- * - pod nią komórki JUMP z kolejnymi klatkami (bez oryginału i powtórzeń), po JUMP_COLUMNS w rzędzie.
+ * Chowanie się za regał: zeskok, trzy wychylenia (patrzy; mruga; rusza uchem) i jeden wyskok z powrotem na półkę —
+ * 50 klatek autora (pakiet batman-skoki-kolejnosc-dla-claude.zip, 2026-12-05) odtwarzanych wyłącznie według jego
+ * manifestu: src/assets/brand/batman-skok/animation.json (kopia bez zmian; kolejność klatek, czasy, etapy).
+ * Klatki są takie, jakie dostarczył autor — bez skalowania kota, dorysowywania i nowych pozycji.
+ *
+ * Każda klatka to cała scena 1317 × 794. Klatki 1 i 50 to oryginał (spoczynek); pozostałe różnią się od niego tylko
+ * w obszarze kota, więc w repozytorium leży wycinek tego obszaru z każdej różnej klatki (scripts/batman.ts).
+ * Osobny arkusz batman-skok-1x/2x.webp:
+ * - komórka 232×140 w lewym górnym rogu: tło — oryginał bez obszaru JUMP (ta część sceny w żadnej klatce się nie zmienia);
+ * - pod nią komórki JUMP kolejnych klatek (bez oryginału i powtórzeń), po JUMP_COLUMNS w rzędzie.
  */
-/** Obszar zmian w skoku (px CSS względem regału); sięga 16 px ponad regał — kot w ruchu w skali oryginału jest wyższy. */
-export const JUMP = { x: 60, y: -16, width: 132, height: 92 } as const;
+/** Obszar, w którym klatki różnią się od oryginału (px CSS względem regału; generator sprawdza, że nic nie wychodzi poza). */
+export const JUMP = { x: 52, y: 0, width: 156, height: 76 } as const;
 
-/** [numer klatki autora, czas w ms]; 0 i 31 to oryginał (spoczynek na początku i na końcu). */
-export const JUMP_STEPS: readonly (readonly [number, number])[] = [
-  [0, 700], // spoczynek — oryginał
-  [1, 95], // unosi tułów, przenosi ciężar
-  [2, 110], // podnosi przednie łapy
-  [3, 125], // przykuca przed skokiem
-  [4, 100], // przenosi ciężar na tylne łapy
-  [5, 90], // odbija się za regał
-  [6, 80], // opada za regał
-  [7, 80], // znika za blatem
-  [8, 70], // ostatni fragment grzbietu
-  [9, 1050], // całkowicie schowany
-  [10, 80], // wychyla uszy
-  [11, 90], // wychyla głowę
-  [12, 100], // wychyla głowę wyżej
-  [13, 540], // wystają tylko głowa i uszy
-  [14, 80], // przymyka oczy
-  [15, 120], // mruga
-  [16, 80], // otwiera oczy
-  [17, 550], // rozgląda się
-  [18, 100], // chowa głowę
-  [19, 90], // chowa uszy
-  [20, 80], // znika
-  [21, 1050], // ponownie całkowicie schowany
-  [22, 75], // odbicie od podłoża za regałem
-  [23, 75], // unosi głowę i przednie łapy
-  [24, 80], // wyciąga przednie łapy
-  [25, 90], // wydłuża ciało podczas skoku
-  [26, 110], // szczyt skoku — przednie łapy w przód
-  [27, 90], // opuszcza przednie łapy do lądowania
-  [28, 135], // ląduje, ugina łapy
-  [29, 125], // amortyzuje i składa tylne łapy
-  [30, 180], // układa się na książkach
-  [31, 950], // spoczynek — oryginał
-];
+/** Etapy z manifestu autora (pole „phase”), w kolejności odtwarzania. */
+export const PHASES = ['descent', 'hidden', 'peek_1', 'peek_2_blink', 'peek_3_ear', 'return'] as const;
+export type Phase = (typeof PHASES)[number];
 
-/** Klatki autora, które są dokładnie takie same jak wskazana (generator to sprawdza). */
-export const JUMP_SAME: Readonly<Record<number, number>> = { 16: 14, 17: 13, 21: 9 };
-/** Klatka autora będąca oryginałem (spoczynek). */
-export const isJumpRest = (frame: number) => frame === 0 || frame === 31;
+/**
+ * Tempo etapów: mnożnik czasów z manifestu (1 = czasy autora; 0.8 = o 20% szybciej, 1.5 = o połowę wolniej).
+ * Kolejność klatek zawsze jest taka jak w manifeście — tu zmienia się tylko czas ich wyświetlania.
+ */
+export const PHASE_TEMPO: Readonly<Record<Phase, number>> = {
+  descent: 1, // zeskok za regał (klatki 1–9)
+  hidden: 1, // ukrycie (10, 18, 30, 42)
+  peek_1: 1, // 1. wychylenie — patrzy (11–17)
+  peek_2_blink: 1, // 2. wychylenie — patrzy i mruga (19–29)
+  peek_3_ear: 1, // 3. wychylenie — patrzy i rusza uchem (31–41)
+  return: 1, // wyskok i lądowanie (43–50)
+};
 
-/** Klatki w arkuszu skoku, w tej kolejności. */
-export const JUMP_CELLS = JUMP_STEPS.map(([frame]) => frame).filter((frame) => !isJumpRest(frame) && !(frame in JUMP_SAME));
+export interface JumpStep {
+  /** numer klatki autora (frames/frame-NN.png) */
+  frame: number;
+  /** czas wyświetlania (ms) */
+  ms: number;
+  phase: Phase;
+}
 
-const JUMP_COLUMNS = 4;
+/** Kroki animacji w kolejności manifestu: klatka, czas (× PHASE_TEMPO), etap. */
+export const JUMP_STEPS: readonly JumpStep[] = manifest.timeline.map(({ frame, duration_ms, phase }) => {
+  const number = /^frames\/frame-(\d+)\.png$/.exec(frame)?.[1];
+  if (!number || !PHASES.includes(phase as Phase)) throw new Error(`animation.json: nieznany krok ${frame} (${phase})`);
+  return { frame: Number(number), ms: Math.round(duration_ms * PHASE_TEMPO[phase as Phase]), phase: phase as Phase };
+});
+
+/** Klatki autora, które są dokładnie takie same jak wskazana (sprawdzone na plikach PNG z pakietu przy eksporcie). */
+export const JUMP_SAME: Readonly<Record<number, number>> = {
+  ...{ 18: 10, 30: 10, 42: 10 }, // ukrycie
+  ...{ 19: 11, 20: 12, 21: 13, 31: 11, 32: 12, 33: 13 }, // wysuwanie głowy jak w 1. wychyleniu
+  ...{ 22: 14, 26: 14, 34: 14, 38: 14 }, // głowa wychylona, patrzy
+  ...{ 27: 15, 28: 16, 29: 17, 39: 15, 40: 16, 41: 17 }, // chowanie głowy jak w 1. wychyleniu
+  25: 23, // mrugnięcie: przymknięte oczy przed zamkniętymi i po nich
+};
+/** Klatki autora będące oryginałem (spoczynek na początku i po lądowaniu). */
+export const isJumpRest = (frame: number) => frame === 1 || frame === 50;
+
+/** Klatki w arkuszu, w tej kolejności (bez oryginału i powtórzeń). */
+export const JUMP_CELLS = JUMP_STEPS.map(({ frame }) => frame).filter((frame) => !isJumpRest(frame) && !(frame in JUMP_SAME));
+
+/** Kot w spoczynku (px CSS względem regału) — w niego celuje zaczepka kursorem. */
+export const CAT = { x: 67, y: 0, width: 109, height: 74 } as const;
+
+/**
+ * Zaczepka kursorem (DLA_CLAUDE.md autora: „po trzeciej odrębnej prowokacji kursorem odtwórz animację raz”).
+ * Prowokacja = wejście kursora myszy na kota (CAT z marginesem `near` px). Osobne wejścia dzieli co najmniej `gapMs`
+ * (drganie kursora na krawędzi to jedno wejście); seria przepada, gdy kolejne wejście nie nastąpi w `windowMs`.
+ * Po animacji przerwa `cooldownMs`.
+ */
+export const PROVOCATION = { count: 3, near: 8, gapMs: 300, windowMs: 10_000, cooldownMs: 60_000 } as const;
+
+const JUMP_COLUMNS = 3;
 export const JUMP_SHEET = {
   width: Math.max(DISPLAY_WIDTH, JUMP_COLUMNS * JUMP.width),
   height: DISPLAY_HEIGHT + Math.ceil(JUMP_CELLS.length / JUMP_COLUMNS) * JUMP.height,
 } as const;
 
-/** Położenie komórki klatki skoku w arkuszu skoku (px CSS); tło skoku jest w (0, 0). */
+/** Położenie komórki klatki autora w arkuszu (px CSS); tło jest w (0, 0). */
 export function jumpCell(frame: number) {
   const i = JUMP_CELLS.indexOf(JUMP_SAME[frame] ?? frame);
-  if (i < 0) throw new Error(`klatka skoku ${frame} nie ma komórki`);
+  if (i < 0) throw new Error(`klatka ${frame} nie ma komórki w arkuszu`);
   return { x: (i % JUMP_COLUMNS) * JUMP.width, y: DISPLAY_HEIGHT + Math.floor(i / JUMP_COLUMNS) * JUMP.height };
 }

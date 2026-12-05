@@ -8,7 +8,26 @@ import { errata, stats, verdict } from '../core/catalog.ts';
 import { parseDocument, serializeDocument } from '../core/frontmatter.ts';
 import { hasPrivateMetadata, processImage } from '../core/images.ts';
 import { cropBox, findMarks } from '../core/marks.ts';
-import { DISPLAY_HEIGHT, DISPLAY_WIDTH, FRAMES, FULL_CELLS, HEAD, JUMP, JUMP_CELLS, JUMP_SHEET, JUMP_STEPS, SHEET, fullCell, headCell, isJumpRest, jumpCell } from '../core/batman.ts';
+import {
+  CAT,
+  DISPLAY_HEIGHT,
+  DISPLAY_WIDTH,
+  FRAMES,
+  FULL_CELLS,
+  HEAD,
+  JUMP,
+  JUMP_CELLS,
+  JUMP_SAME,
+  JUMP_SHEET,
+  JUMP_STEPS,
+  PHASE_TEMPO,
+  SHEET,
+  fullCell,
+  headCell,
+  isJumpRest,
+  jumpCell,
+} from '../core/batman.ts';
+import hideManifest from '../src/assets/brand/batman-skok/animation.json';
 import { COVER_REGION, coverMask, coverText, drawable, normalize, rasterize, wraps } from '../core/cover.ts';
 import { pick } from '../src/scripts/cover-title.ts';
 import { isValidIsbn } from '../core/isbn.ts';
@@ -312,7 +331,24 @@ describe('Batman: arkusz animacji', () => {
     expect(DISPLAY_WIDTH).toBe(232);
   });
 
-  it('skok: komórki w arkuszu skoku bez nakładania, czasy autora, obszar w wolnym miejscu nad regałem', async () => {
+  it('chowanie się: kroki = manifest autora (klatki 1–50 po kolei, jego czasy), trzy wychylenia przed jednym wyskokiem', () => {
+    expect(Object.values(PHASE_TEMPO).every((tempo) => tempo === 1)).toBe(true); // domyślnie dokładnie czasy autora
+    expect(JUMP_STEPS.map((step) => step.frame)).toEqual(Array.from({ length: 50 }, (_, i) => i + 1));
+    expect(JUMP_STEPS.map((step) => [step.ms, step.phase])).toEqual(hideManifest.timeline.map((s) => [s.duration_ms, s.phase]));
+    expect(JUMP_STEPS.reduce((sum, step) => sum + step.ms, 0)).toBe(hideManifest.duration_ms);
+    expect(hideManifest.duration_ms).toBe(16485);
+    const phases = JUMP_STEPS.map((step) => step.phase).filter((phase, i, all) => phase !== all[i - 1]);
+    expect(phases).toEqual(['descent', 'hidden', 'peek_1', 'hidden', 'peek_2_blink', 'hidden', 'peek_3_ear', 'hidden', 'return']);
+    // początek i koniec to oryginał; powtórzenia wskazują wcześniejsze klatki
+    expect(isJumpRest(JUMP_STEPS[0]!.frame) && isJumpRest(JUMP_STEPS.at(-1)!.frame)).toBe(true);
+    expect(JUMP_STEPS.slice(1, -1).every((step) => !isJumpRest(step.frame))).toBe(true);
+    for (const [copy, of] of Object.entries(JUMP_SAME)) expect(of).toBeLessThan(Number(copy));
+    expect(JUMP_CELLS).toHaveLength(28);
+    // kot w spoczynku (cel zaczepki) leży w obszarze zmian
+    expect(CAT.x >= JUMP.x && CAT.y >= JUMP.y && CAT.x + CAT.width <= JUMP.x + JUMP.width && CAT.y + CAT.height <= JUMP.y + JUMP.height).toBe(true);
+  });
+
+  it('chowanie się: komórki w arkuszu bez nakładania, obszar zmian w prostokącie regału', async () => {
     const boxes = [
       { x: 0, y: 0, width: DISPLAY_WIDTH, height: DISPLAY_HEIGHT },
       ...JUMP_CELLS.map((frame) => ({ ...jumpCell(frame), width: JUMP.width, height: JUMP.height })),
@@ -323,12 +359,9 @@ describe('Batman: arkusz animacji', () => {
         expect(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y).toBe(true);
       }
     }
-    for (const v of [JUMP.x, JUMP.y, JUMP.width, JUMP.height]) expect(Math.abs(v % 4)).toBe(0);
-    // kot w skali oryginału wystaje ponad regał, ale nie wyżej niż wolne miejsce w nagłówku (regał zaczyna się 48 px niżej)
-    expect(JUMP.y).toBeGreaterThanOrEqual(-16);
-    expect(JUMP.x >= 0 && JUMP.x + JUMP.width <= DISPLAY_WIDTH).toBe(true);
-    expect(JUMP_STEPS.reduce((sum, [, ms]) => sum + ms, 0)).toBe(7370);
-    expect(JUMP_STEPS.every(([frame]) => isJumpRest(frame) || jumpCell(frame))).toBe(true);
+    for (const v of [JUMP.x, JUMP.y, JUMP.width, JUMP.height]) expect(v % 4).toBe(0);
+    expect(JUMP.x >= 0 && JUMP.y >= 0 && JUMP.x + JUMP.width <= DISPLAY_WIDTH && JUMP.y + JUMP.height <= DISPLAY_HEIGHT).toBe(true);
+    expect(JUMP_STEPS.every(({ frame }) => isJumpRest(frame) || jumpCell(frame))).toBe(true);
     for (const density of [1, 2]) {
       const meta = await sharp(`src/assets/brand/batman-skok-${density}x.webp`).metadata();
       expect([meta.width, meta.height]).toEqual([JUMP_SHEET.width * density, JUMP_SHEET.height * density]);
