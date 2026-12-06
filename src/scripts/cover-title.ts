@@ -4,8 +4,10 @@
  *
  * - Lista (okladki.json) zawiera tylko opublikowane lektury, których tytuł mieści się na okładce;
  *   napisy to gotowe bitmapy z builda (src/pages/okladki/[slug].png.ts).
- * - Losowanie przy każdym wczytaniu strony (decyzja autora); sessionStorage pamięta tylko poprzednio pokazaną
- *   lekturę, żeby nie wypadła dwa razy z rzędu.
+ * - Nowa lektura tylko po odświeżeniu strony albo wejściu na nią od nowa (adres wpisany, zakładka, link z innej
+ *   witryny, nowa karta) — przy przechodzeniu między podstronami bloga linkami i wstecz/dalej zostaje ta sama
+ *   (decyzja autora 2026-12-06). sessionStorage pamięta pokazaną lekturę: ją zostawiamy przy przejściu, a przy
+ *   losowaniu pomijamy, żeby nie wypadła dwa razy z rzędu.
  * - Strona główna: okładka jest linkiem do lektury z podpowiedzią (tytuł, autor) po najechaniu i przy fokusie.
  *   Pozostałe strony: ten sam napis drobno i przygaszony, bez linku.
  */
@@ -41,10 +43,25 @@ export function pick(list: CoverBook[], previous: string | null, random = Math.r
   return pool[Math.floor(random() * pool.length)];
 }
 
+/** Czy to przejście w obrębie bloga (link z naszej strony albo wstecz/dalej), a nie odświeżenie lub wejście od nowa. */
+export function isInternalNavigation(type: string | undefined, referrer: string, origin: string): boolean {
+  if (type === 'back_forward') return true;
+  if (type !== 'navigate' || !referrer) return false;
+  try {
+    return new URL(referrer).origin === origin;
+  } catch {
+    return false;
+  }
+}
+
 export async function attach(root: HTMLElement): Promise<void> {
   const response = await fetch(root.dataset.coverSource!);
   if (!response.ok) return;
-  const book = pick((await response.json()) as CoverBook[], remembered());
+  const list = (await response.json()) as CoverBook[];
+  const previous = remembered();
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  const kept = isInternalNavigation(navigation?.type, document.referrer, location.origin) ? list.find((b) => b.slug === previous) : undefined;
+  const book = kept ?? pick(list, previous);
   if (!book) return;
   remember(book.slug);
 

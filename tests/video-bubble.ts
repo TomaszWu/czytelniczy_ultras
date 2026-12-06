@@ -693,21 +693,31 @@ try {
     });
     assert.ok(geometry.loaded && geometry.inside, `${width}px: napis poza książką`);
     assert.ok(Math.abs(geometry.scale - 1) < 0.02, `${width}px: napis nie skaluje się razem z postacią`);
-    // Każde wczytanie strony losuje od nowa i nigdy nie powtarza poprzedniej lektury (podstrona, powrót, odświeżenie).
+    // Przejścia linkami po blogu i wstecz/dalej: ta sama lektura. Odświeżenie i wejście od nowa: nowa, inna niż poprzednio.
     const slugOf = (url: string) => url.match(/([^/]+)(?:\/|\.png)$/)![1];
     let previous = slugOf(first.href!);
-    await home.page.goto(new URL('errata/', base).href, { waitUntil: 'networkidle' });
-    const quiet = slugOf((await home.page.locator('[data-cover]:not([hidden]) img').getAttribute('src'))!);
-    assert.notEqual(quiet, previous, `${width}px: na podstronie ta sama lektura co przed chwilą`);
-    previous = quiet;
-    await home.page.goto(new URL('', base).href, { waitUntil: 'networkidle' });
+    const quietSlug = async () => slugOf((await home.page.locator('[data-cover]:not([hidden]) img').getAttribute('src'))!);
+    await Promise.all([home.page.waitForURL(/errata\/$/), home.page.locator('.mainnav a[href$="errata/"]').first().click()]);
+    await home.page.waitForLoadState('networkidle');
+    assert.equal(await quietSlug(), previous, `${width}px: po przejściu na Erratę inna lektura`);
+    await home.page.goBack({ waitUntil: 'networkidle' });
+    await cover.waitFor();
+    assert.equal(slugOf((await cover.getAttribute('href'))!), previous, `${width}px: po powrocie (wstecz) inna lektura`);
+    await home.page.goForward({ waitUntil: 'networkidle' });
+    assert.equal(await quietSlug(), previous, `${width}px: po przejściu dalej inna lektura`);
+    await Promise.all([home.page.waitForURL(new URL('', base).href), home.page.locator('.mainnav a').first().click()]);
+    await cover.waitFor();
+    assert.equal(slugOf((await cover.getAttribute('href'))!), previous, `${width}px: po przejściu linkiem na stronę główną inna lektura`);
     for (let i = 0; i < 3; i++) {
-      if (i) await home.page.reload({ waitUntil: 'networkidle' });
+      await home.page.reload({ waitUntil: 'networkidle' });
       await cover.waitFor();
       const current = slugOf((await cover.getAttribute('href'))!);
-      assert.notEqual(current, previous, `${width}px: po wczytaniu strony ta sama lektura (${current})`);
+      assert.notEqual(current, previous, `${width}px: po odświeżeniu ta sama lektura (${current})`);
       previous = current;
     }
+    await home.page.goto(new URL('errata/', base).href, { waitUntil: 'networkidle' });
+    assert.notEqual(await quietSlug(), previous, `${width}px: po wejściu od nowa (wpisany adres) ta sama lektura`);
+    await home.page.goto(new URL('', base).href, { waitUntil: 'networkidle' });
     // Klawiatura: fokus na okładce pokazuje pełny tytuł i autora.
     await cover.focus();
     const label = await cover.getAttribute('aria-label');
@@ -726,7 +736,7 @@ try {
     assert.deepEqual(home.errors, []);
     await ctx.close();
   }
-  step('strona główna: losowa lektura na okładce (link, podpowiedź z klawiatury), przy każdym wczytaniu inna niż poprzednio');
+  step('strona główna: losowa lektura na okładce (link, podpowiedź z klawiatury), ta sama przy przejściach po blogu (linki, wstecz/dalej), nowa i inna niż poprzednio po odświeżeniu lub wejściu od nowa');
 
   // ---------- „Ja w mediach”: pełne nagranie ----------
   const full = readMp4Info('public/media/ultras-full.mp4')!;

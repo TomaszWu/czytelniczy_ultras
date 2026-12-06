@@ -45,7 +45,7 @@ import sleepManifest from '../src/assets/brand/batman-sen/animation.json';
 import hapsManifest from '../src/assets/brand/batman-haps/animation.json';
 import hideManifest from '../src/assets/brand/batman-skok/animation.json';
 import { COVER_REGION, coverMask, coverText, drawable, normalize, rasterize, wraps } from '../core/cover.ts';
-import { pick } from '../src/scripts/cover-title.ts';
+import { isInternalNavigation, pick } from '../src/scripts/cover-title.ts';
 import { isValidIsbn } from '../core/isbn.ts';
 import { formatDuration, isoDuration, readMp4Info } from '../core/mp4.ts';
 import { parseMarc } from '../core/isbn-lookup.ts';
@@ -322,6 +322,13 @@ describe('tytuł na okładce książki Ultrasa', async () => {
     expect(pick(list, 'usunieta', () => 0.99)!.slug).toBe('c');
     expect(pick([list[0]!], 'a')!.slug).toBe('a');
     expect(pick([], 'b')).toBeUndefined();
+    const origin = 'https://blog.example';
+    expect(isInternalNavigation('navigate', `${origin}/errata/`, origin)).toBe(true);
+    expect(isInternalNavigation('back_forward', '', origin)).toBe(true);
+    expect(isInternalNavigation('reload', `${origin}/errata/`, origin)).toBe(false);
+    expect(isInternalNavigation('navigate', '', origin)).toBe(false);
+    expect(isInternalNavigation('navigate', 'https://instagram.com/', origin)).toBe(false);
+    expect(isInternalNavigation(undefined, `${origin}/`, origin)).toBe(false);
   });
 });
 
