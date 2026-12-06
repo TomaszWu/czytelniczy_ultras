@@ -2,8 +2,9 @@
 
 Kot autora (Devon Rex) leży na regale w zwartym nagłówku podstron (Errata, „Ja w mediach”, książki i pozostałe;
 na stronie głównej jest dymek z nagraniem). Od 1024 px, po wczytaniu strony, kot mruga, rusza uszami, od czasu
-do czasu ziewa, a zaczepiony kursorem (trzecie osobne wejście kursora na kota) chowa się za regał, trzy razy się
-wychyla i wraca na półkę.
+do czasu ziewa, a zaczepiany kursorem reaguje: przy pierwszym i drugim wejściu kursora na kota „Haps” (unosi zad i dwa
+razy próbuje złapać kursor łapą), przy trzecim ucieka za regał, trzy razy się wychyla i wraca na półkę, przy czwartym
+ziewa i od razu zasypia na ok. minutę (wtedy kursor go nie budzi, budzi się sam). Zasypia też sam po 45–60 s bez interakcji i śpi, dopóki kursor się do niego nie zbliży.
 
 ## Pliki
 
@@ -13,9 +14,13 @@ wychyla i wraca na półkę.
 | `src/assets/brand/batman-ziewanie/faza-01…06.webp` | Twarz z klatek ziewnięcia z odchyleniem głowy, złożonych z referencji autora (wycinek, niżej). |
 | `src/assets/brand/batman-skok/klatka-02…49.webp` | Obszar kota z klatek chowania się za regał (28 różnych z 50; wycinek, niżej). |
 | `src/assets/brand/batman-skok/animation.json` | Manifest autora bez zmian: kolejność klatek, czasy, etapy. Skrypt czyta go wprost. |
+| `src/assets/brand/batman-haps/klatka-01…12.webp` | Obszar kota z klatek „Haps” (11 różnych z 28; wycinek, niżej). |
+| `src/assets/brand/batman-sen/klatka-01…06.webp` | Obszar kota z klatek zasypiania (klatka 0 = oryginał; wycinek, niżej). |
+| `src/assets/brand/batman-sen/animation.json` | Manifest zasypiania autora bez zmian: `sleep`, `sleep_hold`, `wake`, `idle`. |
+| `src/assets/brand/batman-haps/animation.json` | Manifest „Haps”: kolejność i czasy z animowanego WebP autora, nazwy klatek z jego planszy. |
 | `scripts/batman.ts` (`npm run batman:frames`) | Generator: z oryginału wycina kota, odtwarza regał pod nim, robi klatki głowy. |
 | `src/assets/brand/batman-1x.webp`, `batman-2x.webp` | Arkusze klatek w rozmiarze wyświetlania (1× i 2×), wynik generatora. |
-| `src/assets/brand/batman-skok-1x.webp`, `batman-skok-2x.webp` | Arkusze chowania się: tło regału bez obszaru kota i kadr każdej różnej klatki autora. |
+| `src/assets/brand/batman-skok-1x.webp`, `batman-skok-2x.webp` | Arkusze chowania się i „Haps”: tło regału bez obszaru kota i kadr każdej różnej klatki autora. |
 | `core/batman.ts` | Układ arkuszy, lista klatek, kroki chowania się (z manifestu), tempo etapów, zaczepka — wspólne dla generatora, nagłówka i skryptu. |
 | `src/scripts/batman.ts` | Animacja: mały automat stanów w TypeScripcie, bez bibliotek. |
 
@@ -130,18 +135,73 @@ Tempo etapów można zmienić w `PHASE_TEMPO` (`core/batman.ts`: mnożnik czasó
 autora); kolejności klatek nie zmienia nic poza manifestem. Poprzednia wersja (32 klatki z pakietu
 `batman-skoki-materialy-claude.zip` z powiększanym kotem) jest w historii Git (commit 417a175).
 
+### „Haps” — gotowe klatki autora
+
+Źródło: animowany WebP autora `batman-haps-final.webp` (2026-12-06; 28 klatek, pełne sceny 1317 × 794, zapisane
+bezstratnie, z czasem każdej klatki) i jego plansza `batman-haps-final-klatki.png` z nazwą i czasem każdej klatki.
+Oba pliki leżą lokalnie w `content-private/warsztat/batman-haps/pakiet/` (nie trafiają do repozytorium). Paczki
+`batman-haps-final-dla-claude.zip` (klatki PNG, `animation.json`, `DLA_CLAUDE.md`), o której mówiła instrukcja,
+nie było na dysku — klatki 00–27 pochodzą z tego WebP bez zmiany pikseli, a manifest `animation.json` jest z niego
+spisany: kolejność i czasy z pliku, nazwy z planszy (zgodne z czasami w pliku co do milisekundy). Klatki nie są
+skalowane, poprawiane ani przenikane; nie ma klatek pośrednich.
+
+- Klatki 0 i 27 to oryginał (różnią się tylko niewidocznym kolorem pod pełną przezroczystością). Powtórzenia są
+  w `HAPS_SAME`: gotowość 8 = czajenie 5 = przerwy 15 i 22; drugi chwyt 16–21 = pierwszy (9–14); cofnięcie
+  i podkurczenie łapy = wyciągnięcie i uniesienie (13 = 10, 14 = 9); powrót 23–26 = przygotowanie od końca (4–1).
+  Różnych obrazów jest 11.
+- Poza sylwetką kota klatki są identyczne z oryginałem — książki, deska i roślina się nie ruszają (sprawdzone na
+  wszystkich klatkach). W repozytorium leży wycinek x 340–1051, y 0–423 każdej z 11 różnych klatek
+  (`klatka-NN.webp`, numery jak w pliku autora, bezstratny WebP). Oryginał + wycinek = klatka autora (eksport
+  i kontrola: `content-private/warsztat/batman-haps/eksport.mts`).
+- Na stronie: kadry w tym samym arkuszu co chowanie się (za jego klatkami), ta sama warstwa i ten sam kadr `JUMP`.
+
+| Etap (`phase`) | Klatki | Co się dzieje | Czas |
+|---|---|---|---|
+| `przygotowanie` | 0–8 | 0 = oryginał; opuszcza głowę, rozwija ogon, unosi zad, czai się, kołysze, gotowość | 1010 ms |
+| `chwyt_1` | 9–15 | unosi łapę, wyciąga, sięga, zagarnia, cofa, podkurcza; przerwa | 720 ms |
+| `chwyt_2` | 16–22 | drugi chwyt jak pierwszy; przerwa | 700 ms |
+| `powrot` | 23–27 | opuszcza zad, ugina tylne łapy, zawija ogon, wraca głową; 27 = oryginał | 525 ms |
+
+Razem 2955 ms.
+
+### Zasypianie — gotowe klatki autora
+
+Pakiet autora `batman-zasypianie-dla-claude.zip` (2026-12-06; rozpakowany lokalnie w
+`content-private/warsztat/batman-zasypianie/pakiet/` z instrukcją `DLA_CLAUDE.md` i podglądami): 7 klatek PNG
+(pełne sceny 1317 × 794) i manifest `animation.json` — skopiowany do repozytorium bez zmian i czytany wprost
+(`SLEEP_STEPS`, `WAKE_STEPS`, `SLEEP_HOLD` w `core/batman.ts`).
+
+- Klatka 0 to oryginał (piksel w piksel). Klatki 1–6 różnią się od niego tylko głową i przednimi łapami
+  (x 375–718, y 0–350); w repozytorium leży ich wycinek (ten sam obszar co „Haps”, bezstratny WebP; eksport
+  i kontrola „oryginał + wycinek = klatka”: `content-private/warsztat/batman-zasypianie/eksport.mts`).
+- `sleep` (0–6: 650/170/170/170/200/200/350 ms) raz, potem kot stoi na klatce 6 (`sleep_hold`) bez zapętlania
+  i bez innych ruchów; na zbliżenie kursora `wake` (6–0: 100/100/110/120/120/130/200 ms) i oryginał (`idle`).
+- Kadry w tym samym arkuszu co chowanie się i „Haps” (za nimi). Bez napisów „Zzz” ani innych efektów.
+
 ## Zachowanie
 
 - Mruganie co 5–15 s (czasem podwójne albo powolne „kocie mrugnięcie”), ruch ucha co 10–30 s (czasem dwa razy),
   ziewnięcie co 30–90 s.
-- Chowanie się za regał: po trzeciej osobnej prowokacji kursorem, czyli wejściu kursora myszy na kota (obszar
-  `CAT` z marginesem 8 px). Osobne wejścia dzieli co najmniej 0,3 s, a seria przepada po 10 s bez kolejnego
-  wejścia (`PROVOCATION` w `core/batman.ts`). Animacja odtwarza się raz, w całości (16,5 s), najwyżej raz na 60 s
-  (od końca poprzedniej); ruch kursora w trakcie jej nie restartuje. Jeśli kot akurat mruga albo ziewa, zaczyna
-  się po tym ruchu; w trakcie nie ma innych ruchów kota. Tylko precyzyjny kursor (mysz) — bez niego arkusz klatek
+- Zaczepka kursorem (`PROVOCATION` w `core/batman.ts`). Prowokacja to wejście kursora myszy na kota (obszar `CAT`
+  z marginesem 8 px); następna liczy się dopiero po odsunięciu kursora i ponownym wejściu (osobne wejścia dzieli
+  co najmniej 0,3 s). Reakcje po kolei (decyzja autora 2026-12-06): 1. i 2. — „Haps” (3 s), 3. — ucieczka za regał
+  (16,5 s), 4. — ziewnięcie (2,4 s) i od razu drzemka (`nap`): zasypia i śpi 55–65 s
+  (`NAP_MS`; poprawka autora 2026-12-06 — wcześniej zasypiał dopiero na 5. zaczepkę i budził się przy następnym
+  zbliżeniu, więc „na sekundę zasypiał i znowu atakował”); drzemki kursor nie przerywa, kot budzi się sam; potem
+  licznik od zera i znów „Haps”. Seria przepada, gdy kolejna prowokacja
+  nie nastąpi w 10 s od końca poprzedniej reakcji. Po ziewnięciu na zaczepkę losowe ziewnięcie odsuwa się
+  o kolejne 30–90 s. Każda animacja odtwarza się raz, w całości;
+  wejścia kursora w trakcie się nie liczą i niczego nie restartują. Jeśli kot akurat mruga albo ziewa, reakcja
+  zaczyna się po tym ruchu; w trakcie nie ma innych ruchów kota. Tylko precyzyjny kursor (mysz) — bez niego arkusz klatek
   w ogóle się nie pobiera. Karta w tle albo nagłówek poza ekranem w trakcie: od razu oryginał.
-- Zawsze jeden ruch naraz (ziewnięcie nigdy w trakcie mrugania ani ruchu ucha); po każdym co najmniej ok. 1 s
-  przerwy. Poza chowaniem się kot się nie przesuwa — zmienia się tylko klatka głowy.
+- Zasypianie: samo, po 45–60 s (losowo; `SLEEP_AFTER_MS`) bez interakcji z kotem — interakcja to kursor przy kocie
+  (obszar zaczepki) i każda reakcja; z kursorem przy kocie nie zasypia. Albo jako drzemka po ziewnięciu na 4. zaczepkę (wyżej). Sen z nudów trwa bez
+  zapętlania i bez innych ruchów (nie mruga, nie ziewa), także po powrocie do karty, aż kursor wejdzie na kota —
+  wtedy się budzi i wraca do oryginału. Obudzenie nie jest prowokacją, a po śnie seria zaczepek zaczyna się od nowa.
+  Kursor, który wszedł na kota w trakcie zasypiania, budzi go zaraz po zaśnięciu. Tylko przy myszy (bez niej
+  arkusza nie ma, a śpiącego kota nie dałoby się obudzić).
+- Zawsze jeden ruch naraz (ziewnięcie nigdy w trakcie mrugania ani ruchu ucha, „Haps” ani chowania się); po każdym
+  co najmniej ok. 1 s przerwy. Poza „Haps” i chowaniem się kot się nie przesuwa — zmienia się tylko klatka głowy.
 - Czas animacji stoi, gdy karta jest w tle albo regał poza ekranem.
 - `prefers-reduced-motion: reduce`: statyczny regał, nic dodatkowego się nie pobiera; włączenie tej opcji
   w trakcie zatrzymuje kota w spoczynku.
@@ -154,7 +214,7 @@ autora); kolejności klatek nie zmienia nic poza manifestem. Poprzednia wersja (
   (42 KB przy 1×, 115 KB przy 2×) pobierają się po zdarzeniu `load`, w wolnej chwili przeglądarki, z niskim
   priorytetem — i tylko od 1024 px bez ograniczonego ruchu. Wszystkie klatki są w jednym arkuszu, wczytanym
   i zdekodowanym przed pierwszym ruchem — bez migotania.
-- Arkusz chowania się (126 KB przy 1×, 337 KB przy 2×; wszystkie klatki naraz) pobiera się w tle dopiero po ożyciu
+- Arkusz chowania się, „Haps” i zasypiania (225 KB przy 1×, 613 KB przy 2×; wszystkie klatki naraz) pobiera się w tle dopiero po ożyciu
   kota, w wolnej chwili przeglądarki i tylko przy precyzyjnym kursorze; animacja jest możliwa dopiero po jego
   zdekodowaniu — bez mignięć.
 - Klatka to `object-position` w arkuszu; warstwy mają `contain: strict`. Nic nie zmienia układu strony ani

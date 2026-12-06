@@ -1,0 +1,177 @@
+{
+  "source": "batman-haps-final.webp (animowany WebP autora, 2026-12-06): kolejność i czasy klatek z pliku; nazwy klatek z planszy batman-haps-final-klatki.png",
+  "width": 1317,
+  "height": 794,
+  "frame_count": 28,
+  "duration_ms": 2955,
+  "timeline": [
+    {
+      "frame": "frames/frame-00.png",
+      "duration_ms": 160,
+      "phase": "przygotowanie",
+      "name": "spoczynek"
+    },
+    {
+      "frame": "frames/frame-01.png",
+      "duration_ms": 75,
+      "phase": "przygotowanie",
+      "name": "obnizenie glowy 1"
+    },
+    {
+      "frame": "frames/frame-02.png",
+      "duration_ms": 95,
+      "phase": "przygotowanie",
+      "name": "obnizenie glowy 2"
+    },
+    {
+      "frame": "frames/frame-03.png",
+      "duration_ms": 85,
+      "phase": "przygotowanie",
+      "name": "rozwiniecie ogona i unoszenie zadu"
+    },
+    {
+      "frame": "frames/frame-04.png",
+      "duration_ms": 95,
+      "phase": "przygotowanie",
+      "name": "uniesienie zadu"
+    },
+    {
+      "frame": "frames/frame-05.png",
+      "duration_ms": 150,
+      "phase": "przygotowanie",
+      "name": "czajenie"
+    },
+    {
+      "frame": "frames/frame-06.png",
+      "duration_ms": 105,
+      "phase": "przygotowanie",
+      "name": "kolysanie"
+    },
+    {
+      "frame": "frames/frame-07.png",
+      "duration_ms": 105,
+      "phase": "przygotowanie",
+      "name": "kolysanie"
+    },
+    {
+      "frame": "frames/frame-08.png",
+      "duration_ms": 140,
+      "phase": "przygotowanie",
+      "name": "gotowosc"
+    },
+    {
+      "frame": "frames/frame-09.png",
+      "duration_ms": 100,
+      "phase": "chwyt_1",
+      "name": "uniesienie lapy 1"
+    },
+    {
+      "frame": "frames/frame-10.png",
+      "duration_ms": 65,
+      "phase": "chwyt_1",
+      "name": "wyciagniecie 1"
+    },
+    {
+      "frame": "frames/frame-11.png",
+      "duration_ms": 115,
+      "phase": "chwyt_1",
+      "name": "siegniecie 1"
+    },
+    {
+      "frame": "frames/frame-12.png",
+      "duration_ms": 115,
+      "phase": "chwyt_1",
+      "name": "zagarniecie 1"
+    },
+    {
+      "frame": "frames/frame-13.png",
+      "duration_ms": 75,
+      "phase": "chwyt_1",
+      "name": "cofniecie 1"
+    },
+    {
+      "frame": "frames/frame-14.png",
+      "duration_ms": 70,
+      "phase": "chwyt_1",
+      "name": "podkurczenie 1"
+    },
+    {
+      "frame": "frames/frame-15.png",
+      "duration_ms": 180,
+      "phase": "chwyt_1",
+      "name": "przerwa"
+    },
+    {
+      "frame": "frames/frame-16.png",
+      "duration_ms": 100,
+      "phase": "chwyt_2",
+      "name": "uniesienie lapy 2"
+    },
+    {
+      "frame": "frames/frame-17.png",
+      "duration_ms": 65,
+      "phase": "chwyt_2",
+      "name": "wyciagniecie 2"
+    },
+    {
+      "frame": "frames/frame-18.png",
+      "duration_ms": 115,
+      "phase": "chwyt_2",
+      "name": "siegniecie 2"
+    },
+    {
+      "frame": "frames/frame-19.png",
+      "duration_ms": 115,
+      "phase": "chwyt_2",
+      "name": "zagarniecie 2"
+    },
+    {
+      "frame": "frames/frame-20.png",
+      "duration_ms": 75,
+      "phase": "chwyt_2",
+      "name": "cofniecie 2"
+    },
+    {
+      "frame": "frames/frame-21.png",
+      "duration_ms": 70,
+      "phase": "chwyt_2",
+      "name": "podkurczenie 2"
+    },
+    {
+      "frame": "frames/frame-22.png",
+      "duration_ms": 160,
+      "phase": "chwyt_2",
+      "name": "przerwa"
+    },
+    {
+      "frame": "frames/frame-23.png",
+      "duration_ms": 90,
+      "phase": "powrot",
+      "name": "opuszczenie zadu"
+    },
+    {
+      "frame": "frames/frame-24.png",
+      "duration_ms": 85,
+      "phase": "powrot",
+      "name": "ugiecie tylnych lap"
+    },
+    {
+      "frame": "frames/frame-25.png",
+      "duration_ms": 95,
+      "phase": "powrot",
+      "name": "zawijanie ogona"
+    },
+    {
+      "frame": "frames/frame-26.png",
+      "duration_ms": 75,
+      "phase": "powrot",
+      "name": "powrot glowy"
+    },
+    {
+      "frame": "frames/frame-27.png",
+      "duration_ms": 180,
+      "phase": "powrot",
+      "name": "spoczynek"
+    }
+  ]
+}

@@ -15,6 +15,8 @@
  *
  * Chowanie się za regał: osobny arkusz batman-skok-1x/2x.webp z 50 klatek autora (28 różnych; wycinki
  * w src/assets/brand/batman-skok/, kolejność i czasy w jego animation.json — core/batman.ts). Klatki bez zmian.
+ * W tym samym arkuszu „Haps” (28 klatek autora, 11 różnych; wycinki w src/assets/brand/batman-haps/) i zasypianie
+ * (7 klatek autora, 6 bez oryginału; wycinki w src/assets/brand/batman-sen/).
  */
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -24,7 +26,10 @@ import {
   DISPLAY_WIDTH,
   FRAMES,
   FULL_CELLS,
+  HAPS_CELLS,
+  HAPS_SAME,
   HEAD,
+  SLEEP_CELLS,
   JUMP,
   JUMP_CELLS,
   JUMP_SAME,
@@ -32,8 +37,10 @@ import {
   SHEET,
   SOURCE,
   fullCell,
+  hapsCell,
   headCell,
   jumpCell,
+  sleepCell,
   type Frame,
   type FullCell,
 } from '../core/batman.ts';
@@ -425,8 +432,39 @@ async function jumpFrames(original: Bitmap) {
   return frames;
 }
 
+/**
+ * „Haps” (animowany WebP autora batman-haps-final.webp, 2026-12-06, bezstratny): klatki 0 i 27 to oryginał, pozostałe
+ * różnią się od niego tylko sylwetką kota w obszarze HAPS_SOURCE. W repozytorium leży wycinek tego obszaru z każdej
+ * różnej klatki (eksport i kontrola: content-private/warsztat/batman-haps/eksport.mts); oryginał + wycinek = klatka.
+ */
+const HAPS_DIR = 'src/assets/brand/batman-haps';
+const HAPS_SOURCE = { x: 340, y: 0, width: 712, height: 424 };
+
+/** Zasypianie (pakiet batman-zasypianie-dla-claude.zip, 2026-12-06): wycinek tego samego obszaru co „Haps”. */
+const SLEEP_DIR = 'src/assets/brand/batman-sen';
+
+async function hapsFrames(original: Bitmap, cells: readonly number[] = HAPS_CELLS, dir = HAPS_DIR) {
+  const frames = new Map<number, Bitmap>();
+  for (const frame of cells) {
+    const file = path.join(dir, `klatka-${String(frame).padStart(2, '0')}.webp`);
+    const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    if (info.width !== HAPS_SOURCE.width || info.height !== HAPS_SOURCE.height) {
+      throw new Error(`${file}: ${info.width}×${info.height}, oczekiwano ${HAPS_SOURCE.width}×${HAPS_SOURCE.height}`);
+    }
+    const scene = original.clone();
+    for (let y = 0; y < info.height; y++) {
+      scene.data.set(data.subarray(y * info.width * 4, (y + 1) * info.width * 4), ((HAPS_SOURCE.y + y) * scene.width + HAPS_SOURCE.x) * 4);
+    }
+    frames.set(frame, scene);
+  }
+  if (dir === HAPS_DIR) for (const [copy, of] of Object.entries(HAPS_SAME)) if (!frames.has(of)) throw new Error(`Haps: klatka ${copy} = ${of}, a ${of} nie ma w arkuszu`);
+  return frames;
+}
+
+type SheetScene = { label: string; cell: { x: number; y: number }; scene: Bitmap };
+
 /** Arkusz: tło (oryginał bez obszaru JUMP) i obszar JUMP każdej klatki, pomniejszone jak obraz statyczny. */
-async function jumpSheet(original: Bitmap, scenes: Map<number, Bitmap>, density: number) {
+async function jumpSheet(original: Bitmap, scenes: SheetScene[], density: number) {
   const d = density;
   const out = new Bitmap(JUMP_SHEET.width * d, JUMP_SHEET.height * d);
   const [W, H] = [DISPLAY_WIDTH * d, DISPLAY_HEIGHT * d];
@@ -437,7 +475,7 @@ async function jumpSheet(original: Bitmap, scenes: Map<number, Bitmap>, density:
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (inJump(x, y)) background.data[(y * W + x) * 4 + 3] = 0;
   blit(out, background, 0, 0, W, H, 0, 0);
   let [bx0, by0, bx1, by1] = [Infinity, Infinity, -1, -1];
-  for (const [frame, scene] of scenes) {
+  for (const { label: frame, cell, scene } of scenes) {
     const shrunk = await shrink(scene, d);
     for (let i = 0; i < shrunk.data.length; i += 4) {
       if ([0, 1, 2, 3].every((k) => shrunk.data[i + k] === rest.data[i + k])) continue;
@@ -447,8 +485,7 @@ async function jumpSheet(original: Bitmap, scenes: Map<number, Bitmap>, density:
         throw new Error(`klatka ${frame} (${d}×) zmienia się poza obszarem JUMP w punkcie ${x / d},${y / d} — powiększ JUMP`);
       }
     }
-    const { x, y } = jumpCell(frame);
-    blit(out, shrunk, box.x, box.y, box.w, box.h, x * d, y * d);
+    blit(out, shrunk, box.x, box.y, box.w, box.h, cell.x * d, cell.y * d);
   }
   console.log(`  zmiany względem oryginału (${d}×): x ${bx0 / d}–${(bx1 + 1) / d}, y ${by0 / d}–${(by1 + 1) / d} px CSS`);
   bleed(out);
@@ -464,13 +501,25 @@ async function main() {
   const { full, frames } = sourceCells(original, await yawnFaces());
   for (const density of [1, 2]) console.log(await sheet(full, frames, density));
   const scenes = await jumpFrames(original);
-  for (const density of [1, 2]) console.log(await jumpSheet(original, scenes, density));
+  const haps = await hapsFrames(original);
+  const sleep = await hapsFrames(original, SLEEP_CELLS, SLEEP_DIR);
+  const cells: SheetScene[] = [
+    ...[...scenes].map(([frame, scene]) => ({ label: `skoku ${frame}`, cell: jumpCell(frame), scene })),
+    ...[...haps].map(([frame, scene]) => ({ label: `Haps ${frame}`, cell: hapsCell(frame), scene })),
+    ...[...sleep].map(([frame, scene]) => ({ label: `snu ${frame}`, cell: sleepCell(frame), scene })),
+  ];
+  for (const density of [1, 2]) console.log(await jumpSheet(original, cells, density));
   if (previewDir) {
     await mkdir(previewDir, { recursive: true });
     for (const [frame, scene] of scenes) {
       await sharp(Buffer.from(scene.data), { raw: { width: scene.width, height: scene.height, channels: 4 } })
         .png()
         .toFile(path.join(previewDir, `skok-${String(frame).padStart(2, '0')}.png`));
+    }
+    for (const [frame, scene] of haps) {
+      await sharp(Buffer.from(scene.data), { raw: { width: scene.width, height: scene.height, channels: 4 } })
+        .png()
+        .toFile(path.join(previewDir, `haps-${String(frame).padStart(2, '0')}.png`));
     }
   }
 

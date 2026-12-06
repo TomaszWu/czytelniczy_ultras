@@ -14,19 +14,35 @@ import {
   DISPLAY_WIDTH,
   FRAMES,
   FULL_CELLS,
+  HAPS_CELLS,
+  HAPS_SAME,
+  HAPS_STEPS,
   HEAD,
+  NAP_MS,
+  SLEEP_AFTER_MS,
+  SLEEP_CELLS,
+  SLEEP_HOLD,
+  SLEEP_STEPS,
+  WAKE_STEPS,
   JUMP,
   JUMP_CELLS,
   JUMP_SAME,
   JUMP_SHEET,
   JUMP_STEPS,
   PHASE_TEMPO,
+  PROVOCATION,
   SHEET,
   fullCell,
+  hapsCell,
   headCell,
+  isHapsRest,
   isJumpRest,
+  isSleepRest,
   jumpCell,
+  sleepCell,
 } from '../core/batman.ts';
+import sleepManifest from '../src/assets/brand/batman-sen/animation.json';
+import hapsManifest from '../src/assets/brand/batman-haps/animation.json';
 import hideManifest from '../src/assets/brand/batman-skok/animation.json';
 import { COVER_REGION, coverMask, coverText, drawable, normalize, rasterize, wraps } from '../core/cover.ts';
 import { pick } from '../src/scripts/cover-title.ts';
@@ -348,10 +364,39 @@ describe('Batman: arkusz animacji', () => {
     expect(CAT.x >= JUMP.x && CAT.y >= JUMP.y && CAT.x + CAT.width <= JUMP.x + JUMP.width && CAT.y + CAT.height <= JUMP.y + JUMP.height).toBe(true);
   });
 
+  it('Haps: kroki = manifest autora (klatki 0–27 po kolei, jego czasy), dwa chwyty, początek i koniec = oryginał', () => {
+    expect(HAPS_STEPS.map((step) => step.frame)).toEqual(Array.from({ length: 28 }, (_, i) => i));
+    expect(HAPS_STEPS.map((step) => step.ms)).toEqual(hapsManifest.timeline.map((s) => s.duration_ms));
+    expect(HAPS_STEPS.map((step) => step.ms)).toEqual(
+      [160, 75, 95, 85, 95, 150, 105, 105, 140, 100, 65, 115, 115, 75, 70, 180, 100, 65, 115, 115, 75, 70, 160, 90, 85, 95, 75, 180],
+    );
+    expect(hapsManifest.duration_ms).toBe(2955);
+    const phases = HAPS_STEPS.map((step) => step.phase).filter((phase, i, all) => phase !== all[i - 1]);
+    expect(phases).toEqual(['przygotowanie', 'chwyt_1', 'chwyt_2', 'powrot']);
+    expect(isHapsRest(HAPS_STEPS[0]!.frame) && isHapsRest(HAPS_STEPS.at(-1)!.frame)).toBe(true);
+    expect(HAPS_STEPS.slice(1, -1).every((step) => !isHapsRest(step.frame))).toBe(true);
+    for (const [copy, of] of Object.entries(HAPS_SAME)) expect(of).toBeLessThan(Number(copy));
+    expect(HAPS_CELLS).toEqual([1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12]);
+    expect(PROVOCATION.reactions).toEqual(['haps', 'haps', 'hide', 'nap']);
+  });
+
+  it('zasypianie: manifest autora bez zmian — sleep 0–6, sen na 6, wake 6–0, idle = oryginał', () => {
+    expect(SLEEP_STEPS.map((s) => [s.frame, s.ms])).toEqual(sleepManifest.sleep.map((s, i) => [i, s.duration_ms]));
+    expect(SLEEP_STEPS.map((s) => s.ms)).toEqual([650, 170, 170, 170, 200, 200, 350]);
+    expect(WAKE_STEPS.map((s) => [s.frame, s.ms])).toEqual([[6, 100], [5, 100], [4, 110], [3, 120], [2, 120], [1, 130], [0, 200]]);
+    expect(SLEEP_HOLD).toBe(6);
+    expect(isSleepRest(0) && !isSleepRest(6)).toBe(true);
+    expect(SLEEP_CELLS).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(SLEEP_AFTER_MS).toEqual([45_000, 60_000]);
+    expect(NAP_MS).toEqual([55_000, 65_000]);
+  });
+
   it('chowanie się: komórki w arkuszu bez nakładania, obszar zmian w prostokącie regału', async () => {
     const boxes = [
       { x: 0, y: 0, width: DISPLAY_WIDTH, height: DISPLAY_HEIGHT },
       ...JUMP_CELLS.map((frame) => ({ ...jumpCell(frame), width: JUMP.width, height: JUMP.height })),
+      ...HAPS_CELLS.map((frame) => ({ ...hapsCell(frame), width: JUMP.width, height: JUMP.height })),
+      ...SLEEP_CELLS.map((frame) => ({ ...sleepCell(frame), width: JUMP.width, height: JUMP.height })),
     ];
     for (const [i, a] of boxes.entries()) {
       expect(a.x >= 0 && a.y >= 0 && a.x + a.width <= JUMP_SHEET.width && a.y + a.height <= JUMP_SHEET.height).toBe(true);
@@ -362,6 +407,7 @@ describe('Batman: arkusz animacji', () => {
     for (const v of [JUMP.x, JUMP.y, JUMP.width, JUMP.height]) expect(v % 4).toBe(0);
     expect(JUMP.x >= 0 && JUMP.y >= 0 && JUMP.x + JUMP.width <= DISPLAY_WIDTH && JUMP.y + JUMP.height <= DISPLAY_HEIGHT).toBe(true);
     expect(JUMP_STEPS.every(({ frame }) => isJumpRest(frame) || jumpCell(frame))).toBe(true);
+    expect(HAPS_STEPS.every(({ frame }) => isHapsRest(frame) || hapsCell(frame))).toBe(true);
     for (const density of [1, 2]) {
       const meta = await sharp(`src/assets/brand/batman-skok-${density}x.webp`).metadata();
       expect([meta.width, meta.height]).toEqual([JUMP_SHEET.width * density, JUMP_SHEET.height * density]);

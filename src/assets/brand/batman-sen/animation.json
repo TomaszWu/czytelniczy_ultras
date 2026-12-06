@@ -1,0 +1,66 @@
+{
+  "width": 1317,
+  "height": 794,
+  "sleep": [
+    {
+      "file": "frames/frame-00.png",
+      "duration_ms": 650
+    },
+    {
+      "file": "frames/frame-01.png",
+      "duration_ms": 170
+    },
+    {
+      "file": "frames/frame-02.png",
+      "duration_ms": 170
+    },
+    {
+      "file": "frames/frame-03.png",
+      "duration_ms": 170
+    },
+    {
+      "file": "frames/frame-04.png",
+      "duration_ms": 200
+    },
+    {
+      "file": "frames/frame-05.png",
+      "duration_ms": 200
+    },
+    {
+      "file": "frames/frame-06.png",
+      "duration_ms": 350
+    }
+  ],
+  "sleep_hold": "frames/frame-06.png",
+  "wake": [
+    {
+      "file": "frames/frame-06.png",
+      "duration_ms": 100
+    },
+    {
+      "file": "frames/frame-05.png",
+      "duration_ms": 100
+    },
+    {
+      "file": "frames/frame-04.png",
+      "duration_ms": 110
+    },
+    {
+      "file": "frames/frame-03.png",
+      "duration_ms": 120
+    },
+    {
+      "file": "frames/frame-02.png",
+      "duration_ms": 120
+    },
+    {
+      "file": "frames/frame-01.png",
+      "duration_ms": 130
+    },
+    {
+      "file": "frames/frame-00.png",
+      "duration_ms": 200
+    }
+  ],
+  "idle": "frames/frame-00.png"
+}

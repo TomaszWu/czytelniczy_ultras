@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium, type BrowserContext, type Page } from 'playwright';
-import { CAT, FRAMES, JUMP_SAME, JUMP_STEPS, PROVOCATION, headCell, isJumpRest, jumpCell } from '../core/batman.ts';
+import { CAT, FRAMES, HAPS_SAME, HAPS_STEPS, JUMP_SAME, JUMP_STEPS, SLEEP_CELLS, SLEEP_STEPS, WAKE_STEPS, hapsCell, headCell, isHapsRest, isJumpRest, jumpCell, sleepCell } from '../core/batman.ts';
 import { formatDuration, readMp4Info } from '../core/mp4.ts';
 
 const port = 4331;
@@ -358,8 +358,14 @@ try {
   // ---------- Batman: żywy kot na regale (zegar strony pod kontrolą testu, losowanie stałe = 0.1) ----------
   {
     const frameAt = new Map(FRAMES.map((frame) => [`${-headCell(frame).x}px ${-headCell(frame).y}px`, frame]));
-    const jumpSteps = JUMP_STEPS.filter(({ frame }) => !isJumpRest(frame));
-    const jumpAt = new Map(jumpSteps.map(({ frame }) => [`${-jumpCell(frame).x}px ${-jumpCell(frame).y}px`, JUMP_SAME[frame] ?? frame]));
+    // klatki arkusza autora: „S<n>” — chowanie się, „H<n>” — Haps, „Z<n>” — zasypianie (n = pierwsza klatka o tym wyglądzie)
+    const jumpSteps = JUMP_STEPS.filter(({ frame }) => !isJumpRest(frame)).map((s) => ({ ...s, id: `S${JUMP_SAME[s.frame] ?? s.frame}` }));
+    const hapsSteps = HAPS_STEPS.filter(({ frame }) => !isHapsRest(frame)).map((s) => ({ ...s, id: `H${HAPS_SAME[s.frame] ?? s.frame}` }));
+    const jumpAt = new Map<string, string>([
+      ...jumpSteps.map(({ frame, id }) => [`${-jumpCell(frame).x}px ${-jumpCell(frame).y}px`, id] as const),
+      ...hapsSteps.map(({ frame, id }) => [`${-hapsCell(frame).x}px ${-hapsCell(frame).y}px`, id] as const),
+      ...SLEEP_CELLS.map((frame) => [`${-sleepCell(frame).x}px ${-sleepCell(frame).y}px`, `Z${frame}`] as const),
+    ]);
     const IDLE = 'VVVHH'; // widoczne: regał, ciało, głowa; ukryte: tło skoku, kadr skoku
     const JUMPING = 'HHHVV';
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
@@ -371,7 +377,7 @@ try {
     page.on('request', (r) => /batman-[12]x/.test(r.url()) && sheets.push(r.url()));
     page.on('request', (r) => /batman-skok-[12]x/.test(r.url()) && jumpSheets.push(r.url()));
     await page.addInitScript('window.__name = (fn) => fn');
-    // Przy 0.1 odstępy są krótkie: mrugnięcie co 6 s (zawsze powolne), ucho co 12 s, ziewnięcie po 72 s.
+    // Przy 0.1 odstępy są krótkie: mrugnięcie co 6 s (zawsze powolne), ucho co 12 s, ziewnięcie po 36 s, zaśnięcie po 46,5 s.
     await page.addInitScript(() => (Math.random = () => 0.1));
     await page.clock.install();
     await page.goto(new URL('errata/', base).href, { waitUntil: 'load' });
@@ -400,7 +406,7 @@ try {
       const raw = await page.evaluate(() => (window as unknown as { __batman: string[] }).__batman.splice(0));
       return raw.map((line) => {
         const [at, position, jump, layers] = line.split('|');
-        return { at: Number(at), frame: frameAt.get(position!), jump: jump === '-' ? null : (jumpAt.get(jump!) ?? NaN), layers: layers! };
+        return { at: Number(at), frame: frameAt.get(position!), jump: jump === '-' ? null : (jumpAt.get(jump!) ?? '?'), layers: layers! };
       });
     };
     const geometry = () =>
@@ -419,7 +425,7 @@ try {
 
     // Ziewnięcie z odchyleniem głowy: fazy po kolei w czasach autora (razem 2,4 s), bez innych ruchów w trakcie,
     // na końcu dokładnie oryginał.
-    await page.clock.runFor(50_000);
+    await page.clock.runFor(11_000); // do ok. 45 s — przed zaśnięciem
     const yawnLog = await journal();
     const start = yawnLog.findIndex((e) => e.frame === 'ziewniecie-1');
     assert.ok(start >= 0, `ziewnięcie co 30–90 s: ${[...new Set(yawnLog.map((e) => e.frame))].join(', ')}`);
@@ -437,55 +443,156 @@ try {
     assert.ok(yawnLog.every((e) => e.frame && e.jump === null && e.layers === IDLE), 'ziewnięcie: tylko klatki głowy');
     // (koniec sekwencji to klatka „spoczynek”, która — jak sprawdzono wyżej — jest identyczna z obrazem statycznym)
 
-    // Zaczepka kursorem: osobne wejścia kursora na kota (z daleka na środek kota). Dwa to za mało; trzecie uruchamia
-    // chowanie się — 50 klatek autora po kolei, w jego czasach, bez innych ruchów w trakcie, potem dokładnie oryginał.
+    // Zaczepka kursorem: osobne wejścia kursora na kota (z daleka na środek kota). 1. i 2. — „Haps” (28 klatek autora),
+    // 3. — chowanie się (50 klatek autora); każda animacja po kolei, w czasach autora, bez innych ruchów w trakcie,
+    // potem dokładnie oryginał. Następna reakcja dopiero po odsunięciu kursora i ponownym wejściu.
     assert.equal(new Set(jumpSheets).size, 1, `arkusz klatek pobrany raz, w tle (${jumpSheets.join(', ')})`);
     const catPoint = { x: shelfBox.x + CAT.x + CAT.width / 2, y: shelfBox.y + CAT.y + CAT.height / 2 };
+    const away = async () => {
+      await page.mouse.move(shelfBox.x - 250, shelfBox.y + 120, { steps: 2 });
+      await page.clock.runFor(400);
+    };
+    const enter = async () => {
+      await page.mouse.move(catPoint.x, catPoint.y, { steps: 4 });
+      await page.clock.runFor(400);
+    };
     const provoke = async (times: number) => {
       for (let i = 0; i < times; i++) {
-        await page.mouse.move(shelfBox.x - 250, shelfBox.y + 120, { steps: 2 });
-        await page.clock.runFor(400);
-        await page.mouse.move(catPoint.x, catPoint.y, { steps: 4 });
-        await page.clock.runFor(400);
+        await away();
+        await enter();
       }
     };
-    await provoke(PROVOCATION.count - 1);
-    await page.clock.runFor(3000);
-    assert.ok((await journal()).every((e) => e.jump === null), 'dwie prowokacje: kot leży dalej');
-    await provoke(1);
-    await page.clock.runFor(2000);
-    assert.deepEqual(await geometry(), { masthead: 188, overflow: 0 }, 'animacja nie zmienia nagłówka');
-    await provoke(PROVOCATION.count); // w trakcie: kursor niczego nie restartuje
-    await page.clock.runFor(17_000);
-    const jumpLog = await journal();
-    const shown: { frame: number; at: number }[] = [];
-    for (const e of jumpLog) if (e.jump !== null && shown.at(-1)?.frame !== e.jump) shown.push({ frame: e.jump, at: e.at });
-    assert.deepEqual(
-      shown.map((e) => e.frame),
-      jumpSteps.map(({ frame }) => JUMP_SAME[frame] ?? frame),
-      'klatki autora po kolei, według manifestu',
-    );
-    const back = jumpLog.find((e) => e.at > shown[0]!.at && e.jump === null)!;
-    const times = [...shown.map((e) => e.at), back.at];
-    const durations = times.slice(1).map((at, i) => Math.round(at - times[i]!));
-    assert.ok(
-      durations.every((ms, i) => Math.abs(ms - jumpSteps[i]!.ms) <= 25),
-      `czasy klatek: ${durations.join('/')} ms (manifest: ${jumpSteps.map((s) => s.ms).join('/')})`,
-    );
-    const during = jumpLog.filter((e) => e.at >= shown[0]!.at && e.at <= back.at);
-    assert.ok(during.every((e) => (e.jump === null ? e.layers === IDLE : e.layers === JUMPING)), 'w animacji tylko tło i kadr klatki');
-    assert.ok(during.every((e) => e.frame === 'spoczynek'), 'w trakcie żadnych innych ruchów kota');
-    assert.ok(back.frame === 'spoczynek' && back.layers === IDLE, 'po lądowaniu dokładnie oryginał');
-    // Ponownie zaczepiany przed upływem 60 s: bez animacji; po 60 s trzecia prowokacja znów chowa kota.
-    await provoke(PROVOCATION.count);
+    /** Sprawdza w dzienniku jedną animację z arkusza: klatki i czasy według manifestu, tylko tło i kadr, na końcu oryginał. */
+    const expectSheet = (log: Awaited<ReturnType<typeof journal>>, steps: { id: string; ms: number }[], what: string) => {
+      const shown: { id: string; at: number }[] = [];
+      for (const e of log) if (e.jump !== null && shown.at(-1)?.id !== e.jump) shown.push({ id: e.jump, at: e.at });
+      // kolejne identyczne kadry (np. ta sama poza dwa razy) to jedna zmiana w dzienniku
+      const expected = steps.reduce<{ id: string; ms: number }[]>((all, s) => {
+        if (all.at(-1)?.id === s.id) all.at(-1)!.ms += s.ms;
+        else all.push({ ...s });
+        return all;
+      }, []);
+      assert.deepEqual(shown.map((e) => e.id), expected.map((e) => e.id), `${what}: klatki autora po kolei, według manifestu`);
+      const back = log.find((e) => e.at > shown[0]!.at && e.jump === null)!;
+      const times = [...shown.map((e) => e.at), back.at];
+      const durations = times.slice(1).map((at, i) => Math.round(at - times[i]!));
+      assert.ok(
+        durations.every((ms, i) => Math.abs(ms - expected[i]!.ms) <= 25),
+        `${what}: czasy klatek ${durations.join('/')} ms (manifest: ${expected.map((s) => s.ms).join('/')})`,
+      );
+      const during = log.filter((e) => e.at >= shown[0]!.at && e.at <= back.at);
+      assert.ok(during.every((e) => (e.jump === null ? e.layers === IDLE : e.layers === JUMPING)), `${what}: w animacji tylko tło i kadr klatki`);
+      assert.ok(during.every((e) => e.frame === 'spoczynek'), `${what}: w trakcie żadnych innych ruchów kota`);
+      assert.ok(back.frame === 'spoczynek' && back.layers === IDLE, `${what}: na końcu dokładnie oryginał`);
+      assert.ok(log.filter((e) => e.at > back.at).every((e) => e.jump === null), `${what}: animacja raz, bez powtórki`);
+      return shown[0]!.at;
+    };
+    const hapsCount = (log: Awaited<ReturnType<typeof journal>>) =>
+      log.filter((e, i) => e.jump === hapsSteps[0]!.id && (i === 0 || log[i - 1]!.jump === null)).length; // start = H1 po oryginale
+
+    // Od tej chwili czas strony płynie wyłącznie z runFor — ruchy myszy w teście nie wydłużają klatek.
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+    /** Kolejne zmiany kadru z arkusza (null = oryginał), od pierwszej klatki z arkusza. */
+    const transitions = (log: Awaited<ReturnType<typeof journal>>) => {
+      const out: { id: string | null; at: number }[] = [];
+      for (const e of log) if (out.length ? out.at(-1)!.id !== e.jump : e.jump !== null) out.push({ id: e.jump, at: e.at });
+      return out;
+    };
+    const expectTimes = (t: { at: number }[], ms: number[], what: string) => {
+      const durations = t.slice(1).map((e, i) => Math.round(e.at - t[i]!.at));
+      assert.ok(durations.every((d, i) => Math.abs(d - ms[i]!) <= 25), `${what}: czasy ${durations.join('/')} ms (manifest: ${ms.join('/')})`);
+    };
+    const sleepIds = SLEEP_STEPS.filter((s) => s.frame !== 0).map((s) => `Z${s.frame}`);
+    /** Zasypianie według manifestu i sen na ostatniej klatce: bez innych ruchów, bez zapętlania. */
+    const expectAsleep = (log: Awaited<ReturnType<typeof journal>>, what: string) => {
+      const t = transitions(log);
+      assert.deepEqual(t.map((e) => e.id), sleepIds, `${what}: klatki zasypiania po kolei, na końcu sen bez zapętlania`);
+      expectTimes(t, SLEEP_STEPS.filter((s) => s.frame !== 0).map((s) => s.ms), what);
+      const during = log.filter((e) => e.at >= t[0]!.at);
+      assert.ok(during.every((e) => e.layers === JUMPING && e.frame === 'spoczynek'), `${what}: tylko kadr klatki, żadnych innych ruchów`);
+    };
+    /** Budzenie według manifestu (`wake`): klatki 6…1 i oryginał w czasach autora, bez innych reakcji. */
+    const expectWake = (log: Awaited<ReturnType<typeof journal>>, what: string) => {
+      const t = transitions(log).filter((e, i) => !(i === 0 && e.id === `Z${WAKE_STEPS[0]!.frame}`)); // pierwsza = klatka snu
+      const ids = WAKE_STEPS.slice(1).map((s) => (s.frame === 0 ? null : `Z${s.frame}`));
+      assert.deepEqual(t.map((e) => e.id), ids, `${what}: klatki budzenia po kolei, potem oryginał`);
+      expectTimes(t, WAKE_STEPS.slice(1).map((s) => s.ms), what);
+      assert.ok(log.at(-1)!.jump === null && log.at(-1)!.layers === IDLE, `${what}: na końcu dokładnie oryginał`);
+    };
+
+    // Zasypianie po 45–60 s bez interakcji (kursor daleko): opuszcza głowę, zamyka oczy, śpi bez zapętlania i bez
+    // innych ruchów (także mrugania i ziewania) — nawet przez kolejne minuty.
     await page.clock.runFor(8000);
-    assert.ok((await journal()).every((e) => e.jump === null), 'przerwa między animacjami co najmniej 60 s');
-    await page.clock.runFor(60_000);
-    await journal();
-    await provoke(PROVOCATION.count);
-    await page.clock.runFor(4000);
-    assert.ok((await journal()).some((e) => e.jump !== null), 'po przerwie trzecia prowokacja znów uruchamia animację');
+    const fellAsleep = await journal();
+    expectAsleep(fellAsleep, 'zasypianie bez interakcji');
+    await page.clock.runFor(120_000);
+    assert.ok((await journal()).every((e) => e.jump === 'Z6' && e.frame === 'spoczynek'), 'śpi, dopóki kursor się nie zbliży');
+    // Zbliżenie kursora budzi; samo obudzenie nie jest prowokacją (następne zaczepki: Haps, Haps, ucieczka).
+    await away();
+    assert.ok((await journal()).every((e) => e.jump === 'Z6'), 'kursor z dala od kota: śpi dalej');
+    await enter();
+    await page.clock.runFor(1500);
+    expectWake(await journal(), 'budzenie');
+
+    // 1. prowokacja: Haps; kursor zostaje na kocie i kilka razy wchodzi w trakcie — nic się nie powtarza
+    await provoke(1);
+    await provoke(2); // w trakcie: kursor niczego nie restartuje
+    await page.clock.runFor(3000); // kursor nadal na kocie: bez odsunięcia nie ma następnej reakcji
+    const haps1 = await journal();
+    expectSheet(haps1, hapsSteps, '1. Haps');
+    assert.equal(hapsCount(haps1), 1, '1. prowokacja: jedno Haps');
+    assert.ok(haps1.every((e) => e.jump === null || e.jump.startsWith('H')), '1. prowokacja: samo Haps');
+    assert.deepEqual(await geometry(), { masthead: 188, overflow: 0 }, 'animacja nie zmienia nagłówka');
+    // 2. prowokacja: znów Haps
+    await provoke(1);
+    await page.clock.runFor(3500);
+    const haps2 = await journal();
+    expectSheet(haps2, hapsSteps, '2. Haps');
+    assert.ok(haps2.every((e) => e.jump === null || e.jump.startsWith('H')), '2. prowokacja: Haps, nie ucieczka');
+    // 3. prowokacja: ucieczka za regał z trzema wychyleniami i powrotem na półkę
+    await provoke(1);
     await page.clock.runFor(17_000);
+    const hide = await journal();
+    expectSheet(hide, jumpSteps, 'ucieczka');
+    assert.ok(hide.every((e) => e.jump === null || e.jump.startsWith('S')), '3. prowokacja: sama ucieczka za regał');
+    // 4. prowokacja (kot już na półce): ziewnięcie — od razu, jedno — i zaraz potem drzemka na ok. minutę
+    await provoke(1);
+    await page.clock.runFor(6000);
+    const yawned = await journal();
+    const first = yawned.findIndex((e) => e.frame === 'ziewniecie-1');
+    assert.ok(first >= 0, `4. prowokacja: ziewnięcie (${[...new Set(yawned.map((e) => e.frame))].join(', ')})`);
+    assert.ok(yawned[first]!.at - yawned[0]!.at < 1000, '4. prowokacja: ziewnięcie od razu');
+    assert.equal(yawned.filter((e, i) => e.frame === 'ziewniecie-1' && yawned[i - 1]?.frame !== e.frame).length, 1, 'jedno ziewnięcie');
+    const asleepFrom = yawned.findIndex((e) => e.jump !== null);
+    assert.ok(yawned.slice(0, asleepFrom).every((e) => e.jump === null && e.layers === IDLE), '4. prowokacja: ziewnięcie, same klatki głowy');
+    const end = yawned.findIndex((e, i) => i > first && e.frame === 'ziewniecie-6');
+    assert.equal(yawned.slice(end).find((e) => e.frame !== 'ziewniecie-6')?.frame, 'spoczynek', 'po ziewnięciu oryginał');
+    expectAsleep(yawned.slice(end + 1), '4. prowokacja: po ziewnięciu zasypia');
+    // drzemka: kursor jej nie przerywa (ani zostając na kocie, ani wchodząc ponownie) — śpi ok. minutę
+    const napStart = transitions(yawned).at(-1)!.at;
+    for (let i = 0; i < 3; i++) {
+      await away();
+      await enter();
+      await page.clock.runFor(10_000);
+    }
+    await away();
+    await page.clock.runFor(20_000);
+    assert.ok((await journal()).every((e) => e.jump === 'Z6' && e.frame === 'spoczynek'), 'drzemka: kursor nie budzi, śpi dalej');
+    let woke: Awaited<ReturnType<typeof journal>> = [];
+    for (let t = 0; t < 30_000 && !woke.some((e) => e.jump === null); t += 250) {
+      await page.clock.runFor(250);
+      woke = woke.concat(await journal());
+    }
+    const napMs = transitions(woke)[0]!.at - napStart;
+    assert.ok(napMs >= 55_000 && napMs <= 65_200, `drzemka ok. minuty (${Math.round(napMs)} ms)`);
+    await page.clock.runFor(500); // po obudzeniu odstęp 0,9–1,6 s: nic innego jeszcze nie rusza
+    expectWake(woke.concat(await journal()), 'budzi się sam po drzemce');
+    // po pełnej sekwencji licznik od zera: następna prowokacja to znów Haps
+    await provoke(1);
+    await page.clock.runFor(3500);
+    const again = await journal();
+    expectSheet(again, hapsSteps, 'po pełnej sekwencji');
+    assert.equal(hapsCount(again), 1, 'po pełnej sekwencji licznik od zera: pierwsza prowokacja to Haps');
     const navOk = await page.evaluate(() => {
       const link = document.querySelector<HTMLAnchorElement>('.mainnav a[href*="media"]')!;
       const r = link.getBoundingClientRect();
@@ -534,14 +641,11 @@ try {
     await trialPage.waitForFunction(() => document.querySelector<HTMLImageElement>('.batman__layer--skok')!.naturalWidth > 0);
     await trialPage.clock.runFor(500);
     const trialBox = (await trialPage.locator('.batman').boundingBox())!;
-    for (let i = 0; i < PROVOCATION.count; i++) {
-      await trialPage.mouse.move(trialBox.x - 250, trialBox.y + 120, { steps: 2 });
-      await trialPage.clock.runFor(400);
-      await trialPage.mouse.move(trialBox.x + CAT.x + CAT.width / 2, trialBox.y + CAT.y + CAT.height / 2, { steps: 4 });
-      await trialPage.clock.runFor(400);
-    }
-    for (let t = 0; t < 4000 && (await trialPage.locator('.batman__layer--skok').isHidden()); t += 100) await trialPage.clock.runFor(100);
-    assert.ok(await trialPage.locator('.batman__layer--skok').isVisible(), 'chowanie się po trzeciej prowokacji kursorem');
+    await trialPage.mouse.move(trialBox.x - 250, trialBox.y + 120, { steps: 2 });
+    await trialPage.clock.runFor(400);
+    await trialPage.mouse.move(trialBox.x + CAT.x + CAT.width / 2, trialBox.y + CAT.y + CAT.height / 2, { steps: 4 });
+    for (let t = 0; t < 4000 && (await trialPage.locator('.batman__layer--skok').isHidden()); t += 50) await trialPage.clock.runFor(50);
+    assert.ok(await trialPage.locator('.batman__layer--skok').isVisible(), 'Haps po pierwszej prowokacji kursorem');
     await trialPage.evaluate(() => {
       Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
       document.dispatchEvent(new Event('visibilitychange'));
@@ -568,7 +672,7 @@ try {
     assert.equal(await calmSub.page.locator('.batman[data-zywy], .batman__scene').count(), 0, 'ograniczony ruch: bez animacji');
     await still2.close();
   }
-  step('Batman: w spoczynku identyczny z obrazem statycznym; mruga, rusza uszami i ziewa (z odchyleniem głowy, czasy autora, 2,4 s); po trzeciej prowokacji kursorem chowa się za regał — 50 klatek autora po kolei w czasach z manifestu, bez restartu w trakcie, najwyżej raz na 60 s, przerwane w karcie w tle; potem dokładnie oryginał; bez myszy arkusz się nie pobiera; stoi poza ekranem, w karcie w tle i przy ograniczonym ruchu');
+  step('Batman: w spoczynku identyczny z obrazem statycznym; mruga, rusza uszami i ziewa (z odchyleniem głowy, czasy autora, 2,4 s); na 1. i 2. prowokację kursorem „Haps” (28 klatek autora), na 3. ucieka za regał (50 klatek), na 4. ziewa i od razu zasypia na ok. minutę (kursor nie budzi); zasypia też sam po 45–60 s bez interakcji, śpi bez zapętlania i innych ruchów do zbliżenia kursora, budzi się według manifestu (obudzenie to nie prowokacja); każda animacja po kolei w czasach z manifestu, raz, bez restartu w trakcie, następna dopiero po odsunięciu kursora, potem licznik od zera; przerwane w karcie w tle; potem dokładnie oryginał; bez myszy arkusz się nie pobiera; stoi poza ekranem, w karcie w tle i przy ograniczonym ruchu');
 
   // ---------- Strona główna: losowa lektura na okładce książki Ultrasa ----------
   for (const width of [1440, 1024]) {
