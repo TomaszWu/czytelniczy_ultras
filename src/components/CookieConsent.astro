@@ -1,0 +1,113 @@
+---
+/**
+ * Baner i panel zgody na ciasteczka — projekt autora (content-private/warsztat/cookies-audyt/paczka/, docs/prywatnosc.md).
+ * Tylko gdy strona ma statystyki (Google Analytics, `analyticsId` w settings.yaml). Jeden komponent, dwa stany:
+ * baner pierwszej wizyty i panel ustawień. Logika: src/scripts/cookie-consent.ts, zapis decyzji: core/consent.ts.
+ * Ikona ciasteczka: plik autora bez zmian (src/assets/brand/ciasteczko.svg, siatka 16 px — wyświetlana co 2 lub 3 px).
+ */
+import cookie from '../assets/brand/ciasteczko.svg?url';
+import { getAnalyticsId, href } from '../lib/site.ts';
+
+const id = getAnalyticsId();
+const policy = href('prywatnosc/');
+---
+
+<section class="consent" id="zgoda" aria-label="Prywatność i ciasteczka" data-consent data-analytics-id={id} hidden>
+  <p class="consent__eyebrow" aria-hidden="true">Prywatność / cookies</p>
+
+  <div class="consent__pane" data-consent-pane="banner">
+    <div class="consent__lead">
+      <img class="consent__cookie" src={cookie} width="48" height="48" alt="" />
+      <div>
+        <h2 class="consent__title">Ciasteczko do lektury?</h2>
+        <p class="consent__text">
+          Strona pamięta w przeglądarce tylko to, co niezbędne. Za Twoją zgodą będzie liczyć odwiedziny.
+        </p>
+      </div>
+    </div>
+    <div class="consent__actions">
+      <button type="button" class="consent__action" data-consent-reject>Tylko niezbędne</button>
+      <button type="button" class="consent__action" data-consent-accept>Akceptuję wszystkie</button>
+    </div>
+    <div class="consent__links">
+      <button type="button" class="consent__link" data-consent-customize>Dostosuj ustawienia</button>
+      <a class="consent__link" href={policy}>Polityka prywatności <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+
+  <div class="consent__pane" data-consent-pane="settings" hidden>
+    <div class="consent__heading">
+      <div class="consent__lead">
+        <img class="consent__cookie consent__cookie--small" src={cookie} width="32" height="32" alt="" />
+        <div>
+          <h2 class="consent__title" tabindex="-1" data-consent-settings-title>Ustawienia ciasteczek</h2>
+          <p class="consent__text">Ty decydujesz, co trafia na talerzyk.</p>
+        </div>
+      </div>
+      <button type="button" class="consent__close" aria-label="Zamknij bez zapisywania" data-consent-cancel>×</button>
+    </div>
+
+    <div class="consent__setting">
+      <div>
+        <p class="consent__name" id="zgoda-niezbedne">Niezbędne</p>
+        <p class="consent__about" id="zgoda-niezbedne-opis">Podstawowe działanie strony i zapamiętanie Twoich ustawień.</p>
+      </div>
+      <div class="consent__control">
+        <span class="consent__switch">
+          <input
+            type="checkbox"
+            checked
+            disabled
+            aria-labelledby="zgoda-niezbedne"
+            aria-describedby="zgoda-niezbedne-opis zgoda-niezbedne-status"
+          />
+          <span class="consent__track" aria-hidden="true"></span>
+        </span>
+        <span class="consent__status" id="zgoda-niezbedne-status">Zawsze aktywne</span>
+      </div>
+    </div>
+
+    <div class="consent__setting">
+      <div>
+        <p class="consent__name" id="zgoda-statystyki">Statystyki odwiedzin</p>
+        <p class="consent__about" id="zgoda-statystyki-opis">
+          Pomagają mi zrozumieć, które treści cieszą się największym zainteresowaniem.
+        </p>
+        <details class="consent__details">
+          <summary>Szczegóły</summary>
+          <dl>
+            <dt>Usługa</dt>
+            <dd>Google Analytics 4, dostawca: Google Ireland Limited</dd>
+            <dt>Cel</dt>
+            <dd>liczba odwiedzin i najchętniej czytane strony; bez reklam i sygnałów Google</dd>
+            <dt>Ciasteczka</dt>
+            <dd><code>_ga</code>, <code>_ga_{id.slice(2)}</code> — do 12 miesięcy</dd>
+            <dt>Dane w Google</dt>
+            <dd>2 miesiące, potem tylko zbiorcze liczby</dd>
+          </dl>
+          <p>
+            <a href="https://policies.google.com/technologies/partner-sites?hl=pl" hreflang="pl">Jak Google używa tych danych <span aria-hidden="true">↗</span></a>
+          </p>
+        </details>
+      </div>
+      <label class="consent__switch">
+        <input type="checkbox" aria-labelledby="zgoda-statystyki" aria-describedby="zgoda-statystyki-opis" data-consent-statistics />
+        <span class="consent__track" aria-hidden="true"></span>
+      </label>
+    </div>
+
+    <div class="consent__actions consent__actions--settings">
+      <button type="button" class="consent__action" data-consent-reject>Tylko niezbędne</button>
+      <button type="button" class="consent__action" data-consent-accept>Akceptuję wszystkie</button>
+      <button type="button" class="consent__action consent__action--save" data-consent-save>Zapisz mój wybór</button>
+    </div>
+    <div class="consent__links">
+      <button type="button" class="consent__link" data-consent-cancel><span aria-hidden="true">←</span>Wróć bez zapisywania</button>
+      <a class="consent__link" href={policy}>Polityka prywatności <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/cookie-consent.ts';
+</script>

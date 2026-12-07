@@ -17,6 +17,8 @@ const FIELDS: [keyof Settings, string, string?][] = [
   ['description', 'Opis strony (dla wyszukiwarek)'],
   ['instagramUrl', 'Instagram'],
   ['analyticsId', 'Google Analytics', 'identyfikator pomiaru G-…; puste = bez analityki'],
+  ['privacyController', 'Administrator danych', 'do polityki prywatności: imię i nazwisko albo nazwa; puste = „autor bloga”'],
+  ['privacyEmail', 'E-mail w sprawach prywatności', 'do polityki prywatności; puste = kontakt przez Instagram'],
 ];
 
 export function SettingsView({ reload }: { reload: () => Promise<void> }) {

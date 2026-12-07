@@ -13,6 +13,8 @@ export const ERRATA_PAGE_SIZE = 24;
 
 const yaml = (name: string) => parse(readFileSync(path.join(ws.dirs.data, name), 'utf8'));
 export const getSettings = () => settingsSchema.parse(yaml('settings.yaml'));
+/** Identyfikator Google Analytics, gdy strona ma statystyki (nigdy w podglądzie panelu) — wtedy baner zgody (docs/prywatnosc.md). */
+export const getAnalyticsId = () => (isPreview ? '' : getSettings().analyticsId);
 export const getCategories = () => categorySchema.array().parse(yaml('categories.yaml') ?? []);
 
 let books: ReturnType<typeof collectBooks> | undefined;

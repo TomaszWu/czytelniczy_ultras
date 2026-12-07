@@ -6,8 +6,9 @@
  */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { chromium, type BrowserContext, type Page } from 'playwright';
+import { chromium, type Browser, type BrowserContext, type BrowserContextOptions, type Page } from 'playwright';
 import { CAT, FRAMES, HAPS_SAME, HAPS_STEPS, JUMP_SAME, JUMP_STEPS, SLEEP_CELLS, SLEEP_STEPS, WAKE_STEPS, hapsCell, headCell, isHapsRest, isJumpRest, jumpCell, sleepCell } from '../core/batman.ts';
+import { createConsent } from '../core/consent.ts';
 import { formatDuration, readMp4Info } from '../core/mp4.ts';
 
 const port = 4331;
@@ -99,16 +100,23 @@ async function points(page: Page) {
   return { inside: { x: box.x + box.width / 2, y: box.y + box.height / 2 }, outside: { x: 5, y: box.y + box.height + 200 } };
 }
 
-let browser;
+let browser: Browser | undefined;
 try {
   for (let i = 0; i < 80; i++) {
     if (await fetch(base).then((r) => r.ok, () => false)) break;
     await new Promise((r) => setTimeout(r, 250));
   }
   browser = await chromium.launch({ channel: 'chrome' });
+  // Wszystko poza krokiem „zgoda” (na końcu): zapisana odmowa statystyk, więc bez banera zgody na stronie.
+  const refused = JSON.stringify(createConsent(false));
+  const decidedContext = async (options?: BrowserContextOptions) => {
+    const ctx = await browser!.newContext(options);
+    await ctx.addInitScript(`try { localStorage.getItem('ultras:zgoda') || localStorage.setItem('ultras:zgoda', ${JSON.stringify(refused)}); } catch {}`);
+    return ctx;
+  };
 
   // ---------- Desktop (mysz) ----------
-  const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const desktop = await decidedContext({ viewport: { width: 1440, height: 900 } });
   const { page, errors, media } = await open(desktop);
   const { inside, outside } = await points(page);
 
@@ -224,7 +232,7 @@ try {
   await desktop.close();
 
   // ---------- Ograniczony ruch ----------
-  const calm = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const calm = await decidedContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const reduced = await open(calm);
   const p2 = await points(reduced.page);
   await reduced.page.mouse.move(p2.inside.x, p2.inside.y);
@@ -238,7 +246,7 @@ try {
 
   // ---------- Telefon i tablet: bez dymku i bez pobierania nagrania ----------
   for (const [width, touch] of [[390, true], [320, true], [768, true], [1023, false]] as const) {
-    const narrow = await browser.newContext({ viewport: { width, height: 844 }, isMobile: touch, hasTouch: touch });
+    const narrow = await decidedContext({ viewport: { width, height: 844 }, isMobile: touch, hasTouch: touch });
     const small = await open(narrow, false);
     const report = await small.page.evaluate((selector) => {
       const tabs = [...document.querySelectorAll('.mainnav li')].map((li) => li.getBoundingClientRect());
@@ -281,7 +289,7 @@ try {
 
   // ---------- Podstrony: bez dymku (ani filmu, ani tekstu) ----------
   for (const path of ['errata/', 'media/']) {
-    const wideSub = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const wideSub = await decidedContext({ viewport: { width: 1440, height: 900 } });
     const sub = await open(wideSub, false, path);
     assert.equal(await sub.page.locator(`${BUBBLE}, .speech`).count(), 0, `${path}: bez dymku i bez tekstu w nagłówku`);
     assert.ok(!sub.related.some((u) => /video-bubble|ultras-original/.test(u)), `${path}: pobrano ${sub.related.join(', ')}`);
@@ -292,7 +300,7 @@ try {
 
   // ---------- Podstrony od 1024 px: stolik po lewej od postaci (od 1200 px), regał z Batmanem po prawej ----------
   for (const [width, path] of [[1920, 'errata/'], [1440, 'media/'], [1280, 'ksiazki/'], [1200, 'errata/'], [1024, 'errata/']] as const) {
-    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+    const ctx = await decidedContext({ viewport: { width, height: 900 } });
     let target: string = path;
     if (path === 'ksiazki/') {
       const probe = await ctx.newPage();
@@ -368,7 +376,7 @@ try {
     ]);
     const IDLE = 'VVVHH'; // widoczne: regał, ciało, głowa; ukryte: tło skoku, kadr skoku
     const JUMPING = 'HHHVV';
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+    const ctx = await decidedContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
     const page = await ctx.newPage();
     const errors: string[] = [];
     const sheets: string[] = [];
@@ -630,7 +638,7 @@ try {
     await ctx.close();
 
     // Animacja przerwana (karta w tle): od razu oryginał.
-    const trial = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const trial = await decidedContext({ viewport: { width: 1440, height: 900 } });
     const trialPage = await trial.newPage();
     await trialPage.addInitScript('window.__name = (fn) => fn');
     await trialPage.addInitScript(() => (Math.random = () => 0.1));
@@ -657,7 +665,7 @@ try {
     await trial.close();
 
     // Bez precyzyjnego kursora (ekran dotykowy): kot żyje, ale arkusza klatek chowania się nie pobiera.
-    const touch = await browser.newContext({ viewport: { width: 1280, height: 800 }, isMobile: true, hasTouch: true });
+    const touch = await decidedContext({ viewport: { width: 1280, height: 800 }, isMobile: true, hasTouch: true });
     const touchSub = await open(touch, false, 'errata/');
     await touchSub.page.waitForTimeout(3000);
     assert.ok(await touchSub.page.locator('.batman[data-zywy]').count(), 'ekran dotykowy: kot żyje');
@@ -665,7 +673,7 @@ try {
     await touch.close();
 
     // prefers-reduced-motion: statyczny regał, bez modułu i arkusza klatek.
-    const still2 = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const still2 = await decidedContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const calmSub = await open(still2, false, 'errata/');
     await calmSub.page.waitForTimeout(1500);
     assert.ok(!calmSub.decor.some((u) => /batman-(skok-)?[12]x|\/batman\.[\w-]+\.js/.test(u)), `ograniczony ruch: pobrano ${calmSub.decor.join(', ')}`);
@@ -676,7 +684,7 @@ try {
 
   // ---------- Strona główna: losowa lektura na okładce książki Ultrasa ----------
   for (const width of [1440, 1024]) {
-    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+    const ctx = await decidedContext({ viewport: { width, height: 900 } });
     const home = await open(ctx);
     assert.equal(await home.page.locator('.masthead__decor').count(), 0, `${width}px: strona główna bez regału i stolika`);
     const cover = home.page.locator('a.masthead__cover:not([hidden])');
@@ -755,7 +763,7 @@ try {
     throw new Error(`Przekroczono czas: ${label}\n${JSON.stringify(await longState(p))}`);
   };
 
-  const mediaDesk = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const mediaDesk = await decidedContext({ viewport: { width: 1440, height: 900 } });
   const mp = await open(mediaDesk, false, 'media/');
   const attrs = await mp.page.locator(LONG).evaluate((v: HTMLVideoElement) => {
     const box = v.getBoundingClientRect();
@@ -783,7 +791,7 @@ try {
   await mediaDesk.close();
   step('pełne nagranie: start dopiero na polecenie (klawiatura), z dźwiękiem; najechanie nic nie robi');
 
-  const mediaPhone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const mediaPhone = await decidedContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const mm = await open(mediaPhone, false, 'media/');
   const phone = await mm.page.evaluate((sel) => {
     const video = document.querySelector(sel)!.getBoundingClientRect();
@@ -808,7 +816,7 @@ try {
   step('„Ja w mediach” na telefonie: pełne nagranie na całą szerokość i działa');
 
   // ---------- Zmiana szerokości okna ----------
-  const resizing = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const resizing = await decidedContext({ viewport: { width: 1440, height: 900 } });
   const wide = await open(resizing);
   const p4 = await points(wide.page);
   await wide.page.mouse.click(p4.inside.x, p4.inside.y);
@@ -824,7 +832,7 @@ try {
   assert.deepEqual(wide.errors, []);
   await resizing.close();
 
-  const growing = await browser.newContext({ viewport: { width: 800, height: 900 } });
+  const growing = await decidedContext({ viewport: { width: 800, height: 900 } });
   const later = await open(growing, false);
   assert.deepEqual(later.related, []);
   await later.page.setViewportSize({ width: DESKTOP, height: 900 });
@@ -837,7 +845,7 @@ try {
   step('zmiana szerokości: zwężenie zatrzymuje i zwalnia film, poszerzenie włącza dymek');
 
   // ---------- Brak pliku filmu ----------
-  const broken = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const broken = await decidedContext({ viewport: { width: 1440, height: 900 } });
   await broken.route('**/*.mp4', (route) => route.fulfill({ status: 404, body: '' }));
   const missing = await open(broken);
   const p3 = await points(missing.page);
@@ -849,6 +857,297 @@ try {
   assert.deepEqual(missing.errors, []);
   step('brak pliku filmu: sam plakat, bez błędów na stronie');
   await broken.close();
+
+  // ---------- Zgoda na ciasteczka i prywatność (docs/prywatnosc.md) ----------
+  // Ze statystykami (analyticsId w settings.yaml): baner pierwszej wizyty, panel ustawień, Google Analytics dopiero po
+  // zgodzie. gtag.js podmieniony na atrapę, która jak prawdziwy zapisuje ciasteczka _ga — test nie łączy się z Google
+  // (prawdziwy gtag.js: content-private/warsztat/cookies-audyt/gtag-proba.mts, trafienia przechwytywane lokalnie).
+  // Bez statystyk: bez banera, zero ciasteczek i połączeń z innymi serwisami.
+  const GTAG = /^https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-[A-Z0-9]+$/;
+  const GTAG_STUB = "document.cookie = '_ga=GA1.1.1.1; Path=/; Max-Age=31536000'; document.cookie = '_ga_TEST=GS2.1.1; Path=/; Max-Age=31536000';";
+  const origin = new URL(base).origin;
+  const analyticsId = (await (await fetch(base)).text()).match(/data-analytics-id="(G-[A-Z0-9]+)"/)?.[1] ?? '';
+  const firstBook = ((await (await fetch(new URL('okladki.json', base))).json()) as { url: string }[])[0]!.url;
+  const tourPaths = ['', 'errata/', 'media/', 'archiwum/', 'szukaj/', 'prywatnosc/', firstBook];
+  const devices: (BrowserContextOptions & { name: string; viewport: { width: number; height: number } })[] = [
+    { name: 'desktop', viewport: { width: 1440, height: 900 } },
+    { name: 'telefon', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  ];
+
+  /** Kontekst bez zapisanej decyzji; gtag.js = atrapa, inne serwisy zablokowane i zanotowane. */
+  async function visitor(options: BrowserContextOptions = { viewport: { width: 1440, height: 900 } }) {
+    const ctx = await browser!.newContext(options);
+    const gtag: string[] = [];
+    const foreign: string[] = [];
+    const setCookie: string[] = [];
+    await ctx.route(
+      (url) => url.origin !== origin,
+      (route) => {
+        const url = route.request().url();
+        if (!GTAG.test(url)) {
+          foreign.push(url);
+          return route.abort();
+        }
+        gtag.push(url);
+        return route.fulfill({ contentType: 'text/javascript', body: GTAG_STUB });
+      },
+    );
+    ctx.on('response', async (r) => {
+      if ((await r.allHeaders().catch(() => ({}) as Record<string, string>))['set-cookie']) setCookie.push(r.url());
+    });
+    const page = await ctx.newPage();
+    await page.addInitScript('window.__name = (fn) => fn');
+    return { ctx, page, gtag, foreign, setCookie };
+  }
+  type Visitor = Awaited<ReturnType<typeof visitor>>;
+  type Decision = { version: number; date: string; statistics: boolean };
+
+  /** Widok panelu, zapisana decyzja, ciasteczka, wyłącznik Google Analytics i element z fokusem. */
+  const consentState = (page: Page) =>
+    page.evaluate((id) => {
+      const root = document.querySelector<HTMLElement>('[data-consent]')!;
+      const visible = (pane: string) => !root.hidden && !root.querySelector<HTMLElement>(`[data-consent-pane="${pane}"]`)!.hidden;
+      const describe = (el: Element | null) =>
+        !(el instanceof HTMLElement)
+          ? ''
+          : el.id === 'tresc'
+            ? 'treść'
+            : el.hasAttribute('data-consent-settings-title')
+              ? 'nagłówek panelu'
+              : el instanceof HTMLInputElement
+                ? `przełącznik ${el.getAttribute('aria-labelledby')}`
+                : (el.getAttribute('aria-label') ?? el.textContent!.trim().replace(/\s+/g, ' '));
+      const stored = localStorage.getItem('ultras:zgoda');
+      return {
+        view: visible('banner') ? 'banner' : visible('settings') ? 'settings' : null,
+        decision: (stored ? JSON.parse(stored) : null) as Decision | null,
+        cookie: document.cookie,
+        disabled: (window as unknown as Record<string, boolean | undefined>)[`ga-disable-${id}`] ?? null,
+        focus: describe(document.activeElement),
+      };
+    }, analyticsId);
+
+  /** Cała strona: nagłówek (Batman, okładka), oba nagrania, wyszukiwarka, książka — co zostaje w przeglądarce, z czym się łączy. */
+  async function tour(v: Visitor, name: string, local: string[], link: { text: string; path: string }) {
+    const { width } = v.page.viewportSize()!;
+    for (const path of tourPaths) {
+      await v.page.goto(new URL(path, base).href, { waitUntil: 'networkidle' });
+      await v.page.mouse.move(100, 100);
+      await v.page.mouse.move(width - 150, 110, { steps: 8 });
+      if (path === '' && name === 'desktop') await v.page.locator(BUBBLE).click();
+      if (path === 'media/') await v.page.locator('[data-media-video]').evaluate((video: HTMLVideoElement) => video.play().catch(() => undefined));
+      if (path === 'szukaj/') await v.page.locator('#q').fill('góra');
+      await v.page.waitForTimeout(800);
+      const kept = await v.page.evaluate(() => ({ cookie: document.cookie, local: Object.keys(localStorage), session: Object.keys(sessionStorage) }));
+      const session = name === 'desktop' ? ['ultras:okladka'] : [];
+      assert.deepEqual(kept, { cookie: '', local, session }, `${name} /${path}: zapisy w przeglądarce`);
+      const href = await v.page.locator('.footer__links a', { hasText: link.text }).getAttribute('href');
+      assert.equal(new URL(href!, v.page.url()).href, new URL(link.path, base).href, `${name} /${path}: „${link.text}” w stopce`);
+      if (path === 'prywatnosc/') assert.equal(await v.page.locator('h1').textContent(), 'Prywatność i ciasteczka.');
+      if (analyticsId) assert.equal((await consentState(v.page)).view, null, `${name} /${path}: po decyzji baner nie wraca`);
+    }
+    assert.deepEqual(await v.ctx.cookies(), [], `${name}: ciasteczka`);
+    assert.deepEqual(v.setCookie, [], `${name}: nagłówki Set-Cookie`);
+    assert.deepEqual(v.foreign, [], `${name}: połączenia z innymi serwisami`);
+    assert.deepEqual(v.gtag, [], `${name}: Google Analytics`);
+  }
+
+  if (!analyticsId) {
+    for (const { name, ...options } of devices) {
+      const v = await visitor(options);
+      await tour(v, name, [], { text: 'Prywatność', path: 'prywatnosc/' });
+      assert.equal(await v.page.locator('[data-consent]').count(), 0, `${name}: bez banera`);
+      await v.ctx.close();
+    }
+    step('prywatność (bez statystyk): bez banera; zero ciasteczek, localStorage i połączeń z innymi serwisami (desktop i telefon, nagrania, wyszukiwarka); w sessionStorage tylko adres lektury z okładki; „Prywatność” w stopce');
+  } else {
+    for (const { name, ...options } of devices) {
+      const v = await visitor(options);
+      const { width, height } = options.viewport;
+      await v.page.goto(base, { waitUntil: 'networkidle' });
+      let s = await consentState(v.page);
+      assert.equal(s.view, 'banner', `${name}: baner przy pierwszej wizycie`);
+      assert.deepEqual([s.decision, s.cookie, v.gtag, v.foreign], [null, '', [], []], `${name}: przed decyzją nic nie zapisane, nic z zewnątrz`);
+      const box = (await v.page.locator('[data-consent]').boundingBox())!;
+      const [right, bottom] = [width - box.x - box.width, height - box.y - box.height];
+      if (name === 'desktop') assert.ok(Math.abs(box.width - 510) <= 1 && right >= 28 && Math.abs(bottom - 24) <= 1, `desktop: prawy dolny róg, 510 px ${JSON.stringify(box)}`);
+      else assert.ok(Math.abs(box.x - 12) <= 1 && Math.abs(right - 12) <= 1 && Math.abs(bottom - 12) <= 1, `telefon: przy dolnej krawędzi, marginesy 12 px ${JSON.stringify(box)}`);
+      assert.equal(await v.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${name}: bez poziomego przewijania`);
+      const buttons = await v.page.locator('[data-consent-pane="banner"] .consent__action').evaluateAll((list) =>
+        list.map((b) => {
+          const r = b.getBoundingClientRect();
+          const style = getComputedStyle(b);
+          return `${Math.round(r.width)}×${Math.round(r.height)} ${style.backgroundColor} ${style.color} ${style.font}`;
+        }),
+      );
+      assert.ok(buttons.length === 2 && buttons[0] === buttons[1], `${name}: przyciski banera równorzędne ${JSON.stringify(buttons)}`);
+      await v.page.locator('[data-consent-customize]').click();
+      const panelBox = (await v.page.locator('[data-consent]').boundingBox())!;
+      assert.ok(panelBox.y >= 0 && panelBox.y + panelBox.height <= height, `${name}: panel ustawień na ekranie`);
+      await v.page.keyboard.press('Escape');
+      await v.page.mouse.wheel(0, 3000);
+      await v.page.waitForTimeout(400);
+      await v.page.goto(new URL('errata/', base).href, { waitUntil: 'networkidle' });
+      s = await consentState(v.page);
+      assert.deepEqual([s.view, s.decision, v.gtag.length], ['banner', null, 0], `${name}: przewijanie i przejście dalej to nie zgoda`);
+      await v.page.getByRole('link', { name: 'Ja w mediach' }).first().click();
+      await v.page.waitForURL(/\/media\/$/);
+      await v.ctx.close();
+    }
+    step('zgoda — pierwsza wizyta: baner w prawym dolnym rogu (510 px) / na telefonie przy dolnej krawędzi z marginesami 12 px, równorzędne przyciski, bez poziomego przewijania; nic nie zapisane, zero połączeń z Google; przewijanie i przejście dalej to nie zgoda; strona działa przy otwartym banerze');
+
+    for (const { name, ...options } of devices) {
+      const v = await visitor(options);
+      await v.page.goto(base, { waitUntil: 'networkidle' });
+      await v.page.locator('[data-consent-pane="banner"] [data-consent-reject]').click();
+      const s = await consentState(v.page);
+      assert.deepEqual([s.view, s.decision?.statistics, s.decision?.version, s.focus], [null, false, 1, 'treść'], `${name}: „Tylko niezbędne”`);
+      assert.ok(Math.abs(Date.parse(s.decision!.date) - Date.now()) < 60_000, `${name}: data wyboru`);
+      await tour(v, name, ['ultras:zgoda'], { text: 'Ustawienia cookies', path: 'prywatnosc/#ustawienia' });
+      await v.ctx.close();
+    }
+    step('zgoda — „Tylko niezbędne”: zapis wyboru z wersją i datą, baner nie wraca; na całej stronie (nagrania, wyszukiwarka, książka; desktop i telefon) zero ciasteczek i połączeń z innymi serwisami, Google Analytics się nie ładuje; w przeglądarce tylko decyzja i adres lektury z okładki');
+
+    {
+      const v = await visitor();
+      await v.page.goto(base, { waitUntil: 'networkidle' });
+      await v.page.locator('[data-consent-pane="banner"] [data-consent-accept]').click();
+      await v.page.waitForFunction(() => document.cookie.includes('_ga='));
+      let s = await consentState(v.page);
+      assert.deepEqual([s.view, s.decision?.statistics, v.gtag.length], [null, true, 1], '„Akceptuję wszystkie”: statystyki od razu');
+      const layer = JSON.parse(await v.page.evaluate(() => JSON.stringify((window as unknown as { dataLayer: IArguments[] }).dataLayer.map((a) => Array.from(a))))) as unknown[][];
+      assert.deepEqual(layer.map((command) => command[0]), ['consent', 'set', 'js', 'config'], 'kolejność poleceń gtag');
+      assert.deepEqual(layer[0], ['consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' }]);
+      assert.deepEqual(layer[1], ['set', { cookie_expires: 365 * 24 * 60 * 60 }]);
+      assert.deepEqual(layer[3], ['config', analyticsId, { allow_google_signals: false, allow_ad_personalization_signals: false }]);
+      for (const path of ['errata/', 'media/']) {
+        await v.page.goto(new URL(path, base).href, { waitUntil: 'networkidle' });
+        assert.equal((await consentState(v.page)).view, null, `/${path}: bez banera`);
+      }
+      await v.page.reload({ waitUntil: 'networkidle' });
+      s = await consentState(v.page);
+      assert.deepEqual([s.view, s.decision?.statistics, v.gtag.length, v.foreign], [null, true, 4, []], 'przejścia i odświeżenie: decyzja zostaje, statystyki na każdej stronie');
+      await v.ctx.close();
+    }
+    step('zgoda — „Akceptuję wszystkie”: Google Analytics od razu i na każdej kolejnej stronie (także po odświeżeniu); tylko statystyki — reklamy i sygnały Google wyłączone, ciasteczka na 12 miesięcy; baner nie wraca');
+
+    {
+      const v = await visitor();
+      const { page } = v;
+      const statistics = page.locator('[data-consent-statistics]');
+      await page.goto(base, { waitUntil: 'networkidle' });
+      const tabs = async (count: number) => {
+        const seen: string[] = [];
+        for (let i = 0; i < count; i++) {
+          await page.keyboard.press('Tab');
+          seen.push((await consentState(page)).focus);
+        }
+        return seen;
+      };
+      assert.deepEqual(await tabs(3), ['Tylko niezbędne', 'Akceptuję wszystkie', 'Dostosuj ustawienia'], 'klawiatura: najpierw baner');
+      assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle), 'none', 'widoczny fokus');
+      await page.keyboard.press('Enter');
+      let s = await consentState(page);
+      assert.deepEqual([s.view, s.focus, await statistics.isChecked()], ['settings', 'nagłówek panelu', false], '„Dostosuj ustawienia”: panel, fokus na nagłówku, statystyki wyłączone');
+      assert.deepEqual(await tabs(3), ['Zamknij bez zapisywania', 'Szczegóły', 'przełącznik zgoda-statystyki'], 'klawiatura: kolejność w panelu');
+      await page.keyboard.press('Space');
+      assert.equal(await statistics.isChecked(), true, 'Spacja przełącza');
+      await page.keyboard.press('Escape');
+      s = await consentState(page);
+      assert.deepEqual([s.view, s.decision, s.focus, v.gtag.length], ['banner', null, 'Dostosuj ustawienia', 0], 'Escape: bez zapisu, powrót do banera');
+      await page.locator('[data-consent-customize]').click();
+      assert.equal(await statistics.isChecked(), false, 'niezapisana zmiana anulowana');
+      await statistics.check();
+      await page.locator('.consent__close').click();
+      assert.deepEqual([(await consentState(page)).view, v.gtag.length], ['banner', 0], '×: bez zapisu');
+      await page.locator('[data-consent-customize]').click();
+      await statistics.check();
+      await page.getByRole('button', { name: 'Wróć bez zapisywania' }).click();
+      s = await consentState(page);
+      assert.deepEqual([s.view, s.decision, v.gtag.length], ['banner', null, 0], '„Wróć bez zapisywania”: bez zapisu');
+      await page.locator('[data-consent-customize]').click();
+      await page.locator('.consent__details summary').click();
+      const details = await page.locator('.consent__details').innerText();
+      for (const text of ['Google Analytics 4', 'Google Ireland Limited', '_ga', `_ga_${analyticsId.slice(2)}`, '12 miesięcy']) {
+        assert.ok(details.includes(text), `„Szczegóły”: ${text}`);
+      }
+      await statistics.check();
+      await page.locator('[data-consent-save]').click();
+      s = await consentState(page);
+      assert.deepEqual([s.view, s.decision?.statistics, v.gtag.length], [null, true, 1], '„Zapisz mój wybór” z włączonymi statystykami');
+
+      const footer = page.locator('.footer [data-consent-open]');
+      assert.deepEqual(await footer.evaluate((a) => [a.getAttribute('role'), a.getAttribute('aria-expanded')]), ['button', 'false']);
+      await footer.click();
+      s = await consentState(page);
+      assert.deepEqual([s.view, s.focus, await statistics.isChecked(), await footer.getAttribute('aria-expanded')], ['settings', 'nagłówek panelu', true, 'true'], 'stopka: panel z zapisanym wyborem');
+      await statistics.uncheck();
+      await page.keyboard.press('Escape');
+      s = await consentState(page);
+      assert.deepEqual([s.view, s.decision?.statistics, s.focus], [null, true, 'Ustawienia cookies'], 'stopka + Escape: decyzja bez zmian, fokus wraca do stopki');
+      assert.ok(s.cookie.includes('_ga='), 'statystyki nadal działają');
+      await footer.click();
+      await statistics.uncheck();
+      await page.locator('[data-consent-save]').click();
+      s = await consentState(page);
+      assert.deepEqual([s.view, s.decision?.statistics, s.disabled, s.cookie, s.focus], [null, false, true, '', 'Ustawienia cookies'], 'wycofanie: Google Analytics wyłączony, ciasteczka _ga usunięte');
+      await page.goto(new URL('errata/', base).href, { waitUntil: 'networkidle' });
+      s = await consentState(page);
+      assert.deepEqual([s.view, s.cookie, v.gtag.length], [null, '', 1], 'po wycofaniu kolejne strony bez Google Analytics');
+      await page.goto(new URL('prywatnosc/', base).href, { waitUntil: 'networkidle' });
+      await page.locator('.prose [data-consent-open]').click();
+      assert.equal((await consentState(page)).view, 'settings', 'odnośnik na /prywatnosc/ otwiera panel');
+      await page.locator('.consent__close').click();
+      assert.equal((await consentState(page)).view, null);
+      assert.deepEqual(v.foreign, []);
+      await v.ctx.close();
+    }
+    step('zgoda — klawiatura (kolejność, widoczny fokus, Spacja, Escape), anulowanie (×, Escape, „Wróć bez zapisywania”) bez zapisu, „Szczegóły” z usługą, dostawcą i ciasteczkami, indywidualny wybór; „Ustawienia cookies” w stopce i na /prywatnosc/ otwierają panel z zapisanym wyborem, anulowanie go zachowuje; wycofanie wyłącza Google Analytics i usuwa ciasteczka _ga');
+
+    {
+      const v = await visitor();
+      const other = await v.ctx.newPage();
+      await other.addInitScript('window.__name = (fn) => fn');
+      await v.page.goto(base, { waitUntil: 'networkidle' });
+      await other.goto(new URL('errata/', base).href, { waitUntil: 'networkidle' });
+      await v.page.locator('[data-consent-pane="banner"] [data-consent-reject]').click();
+      await other.waitForFunction(() => document.querySelector<HTMLElement>('[data-consent]')!.hidden, undefined, { timeout: 5000 });
+      await v.ctx.close();
+
+      for (const [reducedMotion, animation] of [['reduce', 'none'], ['no-preference', 'consent-in']] as const) {
+        const m = await visitor({ viewport: { width: 1440, height: 900 }, reducedMotion });
+        await m.page.goto(base, { waitUntil: 'networkidle' });
+        assert.equal(await m.page.locator('[data-consent]').evaluate((el) => getComputedStyle(el).animationName), animation, `animacja przy ${reducedMotion}`);
+        await m.ctx.close();
+      }
+
+      const low = await visitor({ viewport: { width: 740, height: 420 } });
+      await low.page.goto(base, { waitUntil: 'networkidle' });
+      await low.page.locator('[data-consent-customize]').click();
+      const fit = await low.page.locator('[data-consent]').evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, scrollable: el.scrollHeight > el.clientHeight };
+      });
+      assert.ok(fit.top >= 0 && fit.bottom <= 420 && fit.scrollable, `niski ekran: panel przewijany ${JSON.stringify(fit)}`);
+      await low.page.locator('[data-consent-save]').click();
+      assert.equal((await consentState(low.page)).decision?.statistics, false, 'niski ekran: przycisk zapisu osiągalny');
+      await low.ctx.close();
+
+      const nojs = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+      const page = await nojs.newPage();
+      const outside: string[] = [];
+      page.on('request', (r) => {
+        if (new URL(r.url()).origin !== origin) outside.push(r.url());
+      });
+      await page.goto(base, { waitUntil: 'networkidle' });
+      assert.equal(await page.locator('[data-consent]').isVisible(), false, 'bez JS: bez banera');
+      const href = await page.locator('.footer [data-consent-open]').getAttribute('href');
+      assert.equal(new URL(href!, base).href, new URL('prywatnosc/#ustawienia', base).href, 'bez JS: „Ustawienia cookies” prowadzą do polityki');
+      assert.deepEqual(outside, [], 'bez JS: zero połączeń z innymi serwisami');
+      await nojs.close();
+    }
+    step('zgoda — decyzja w innej karcie chowa baner bez przeładowania; animacja tylko bez prefers-reduced-motion; na niskim ekranie panel przewijany; bez JavaScriptu bez banera i Google Analytics, „Ustawienia cookies” prowadzą do polityki prywatności');
+  }
 
   console.log('OK — dymek z nagraniem działa');
 } finally {

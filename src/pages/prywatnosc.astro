@@ -1,0 +1,124 @@
+---
+/**
+ * Polityka prywatności (docs/prywatnosc.md). Ze statystykami (Google Analytics, `analyticsId`) tylko informacje wymagane
+ * prawem (RODO art. 13, przepisy o ciasteczkach) i warunkami Google Analytics — decyzja autora 2026-12-07: administrator,
+ * cel, zakres i okres przechowywania, odbiorcy i transfer, ciasteczka, zgoda (dobrowolna) i jej wycofanie (#ustawienia,
+ * cel odnośnika ze stopki bez JS), prawa. Bez statystyk — strona bez ciasteczek i usług innych firm, bez banera.
+ * Każda zmiana w tym, co strona zapisuje albo z czym się łączy = najpierw zgoda, potem ta strona i krok „zgoda”
+ * w `npm run test:video`.
+ */
+import Base from '../layouts/Base.astro';
+import { CONSENT_DAYS } from '../../core/consent.ts';
+import { getAnalyticsId, getSettings } from '../lib/site.ts';
+
+const settings = getSettings();
+const analyticsId = getAnalyticsId();
+const host = new URL(settings.siteUrl).host;
+const updated = '7 grudnia 2026 r.';
+const months = Math.round(CONSENT_DAYS / 30.42);
+const github = {
+  pages: 'https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages',
+  privacy: 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
+};
+const google = { partners: 'https://policies.google.com/technologies/partner-sites?hl=pl' };
+const lead = analyticsId
+  ? 'Statystyki odwiedzin tylko za Twoją zgodą.'
+  : 'Bez ciasteczek, bez statystyk odwiedzin i bez usług innych firm — dlatego strona o nic nie pyta.';
+---
+
+<Base title="Prywatność i ciasteczka" description={`Jak działa Czytelniczy Ultras: ${lead.charAt(0).toLowerCase()}${lead.slice(1)}`}>
+  <div class="wrap page privacy">
+    <p class="privacy__label">Prywatność / cookies</p>
+    <h1 class="page__title page__title--italic">Prywatność i ciasteczka.</h1>
+    <p class="page__lead">{lead}</p>
+
+    {
+      analyticsId ? (
+        <div class="prose">
+          <h2>Kto odpowiada za dane</h2>
+          <p>
+            Administratorem danych osobowych jest {settings.privacyController || 'autor bloga Czytelniczy Ultras'}.{' '}
+            {settings.privacyEmail ? (
+              <>W sprawach prywatności napisz na adres <a href={`mailto:${settings.privacyEmail}`}>{settings.privacyEmail}</a>.</>
+            ) : (
+              <>Kontakt w sprawach prywatności: przez <a href={settings.instagramUrl}>Instagram</a>.</>
+            )}
+          </p>
+
+          <h2>Statystyki odwiedzin (Google Analytics)</h2>
+          <p>
+            Za Twoją zgodą strona korzysta z Google Analytics 4, żeby wiedzieć, ile osób ją odwiedza i które teksty są
+            czytane. Google Analytics zbiera przy tym m.in. odwiedzone strony, czas wizyty, przybliżoną lokalizację, rodzaj
+            urządzenia i przeglądarki oraz hasła wpisane w wyszukiwarkę strony. Szczegółowe dane przechowuje przez
+            2 miesiące, w raportach zostają tylko zbiorcze liczby.
+          </p>
+          <p>
+            Odbiorcą danych jest dostawca usługi, Google Ireland Limited. Dane mogą trafiać także do Google LLC w USA —
+            firma uczestniczy w programie EU-U.S. Data Privacy Framework, dla którego Komisja Europejska stwierdziła
+            odpowiedni stopień ochrony danych. Więcej: <a href={google.partners}>„Jak Google używa danych z witryn i aplikacji, które korzystają z naszych usług”</a>.
+          </p>
+
+          <h2>Ciasteczka</h2>
+          <p>
+            Po zgodzie na statystyki Google Analytics zapisuje ciasteczka <code>_ga</code> i <code>_ga_{analyticsId.slice(2)}</code>, które
+            rozróżniają odwiedzających i wizyty. Są ważne do {months} miesięcy.
+          </p>
+
+          <h2 id="ustawienia">Zgoda i jej wycofanie</h2>
+          <p>
+            Statystyki działają tylko na podstawie Twojej zgody (art. 6 ust. 1 lit. a RODO; zapisanie ciasteczek w Twoim
+            urządzeniu wymaga zgody także według Prawa komunikacji elektronicznej). Zgoda jest dobrowolna — bez niej strona
+            działa tak samo. Możesz ją w każdej chwili wycofać w „Ustawieniach cookies” w stopce każdej strony albo tutaj: <a href="#ustawienia" data-consent-open>zmień ustawienia ciasteczek</a>.
+            Wycofanie zgody nie wpływa na zgodność z prawem przetwarzania sprzed wycofania.
+          </p>
+
+          <h2>Twoje prawa</h2>
+          <p>
+            Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania i przenoszenia, a także
+            prawo wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych.
+          </p>
+
+          <p class="privacy__date">Stan na {updated}</p>
+        </div>
+      ) : (
+        <div class="prose">
+          <h2>Ciasteczka</h2>
+          <p>
+            Strona nie zapisuje w przeglądarce żadnych ciasteczek (cookies) — ani własnych, ani cudzych. Serwer, z którego
+            się ładuje, również ich nie ustawia.
+          </p>
+
+          <h2>Co zostaje w przeglądarce</h2>
+          <p>
+            Jedna informacja i tylko na dużych ekranach (od 1024 px): pamięć sesji karty (<i>sessionStorage</i>)
+            przechowuje adres lektury, której tytuł widać na okładce książki w nagłówku — żeby nie zmieniał się przy
+            przechodzeniu między podstronami. Ten zapis nie trafia na serwer, nie pozwala Cię rozpoznać i znika po
+            zamknięciu karty.
+          </p>
+
+          <h2>Statystyki i treści zewnętrzne</h2>
+          <p>
+            Nie ma tu statystyk odwiedzin, liczników, reklam, pikseli śledzących ani treści osadzonych z innych serwisów.
+            Teksty, zdjęcia, kroje pisma, nagrania i wyszukiwarka ładują się z tego samego adresu co strona ({host}).
+            Wyszukiwarka przeszukuje indeks w Twojej przeglądarce, bez żadnej zewnętrznej usługi.
+          </p>
+
+          <h2>Serwer</h2>
+          <p>
+            Strona to statyczne pliki udostępniane przez GitHub Pages, usługę serwisu GitHub. Jak przy każdej stronie
+            internetowej, przeglądarka przekazuje serwerowi między innymi adres IP. GitHub informuje, że przy wejściu na
+            stronę w GitHub Pages zapisuje adres IP odwiedzającego ze względów bezpieczeństwa — szczegóły w <a href={github.pages} hreflang="en">opisie GitHub Pages</a> i w <a href={github.privacy} hreflang="en">zasadach prywatności GitHuba</a> (po angielsku).
+          </p>
+
+          <h2>Linki do innych serwisów</h2>
+          <p>
+            Odnośniki do innych serwisów, na przykład do Instagrama, to zwykłe linki: przeglądarka łączy się z nimi
+            dopiero po kliknięciu, a tam obowiązują ich zasady prywatności.
+          </p>
+
+          <p class="privacy__date">Stan na {updated}</p>
+        </div>
+      )
+    }
+  </div>
+</Base>

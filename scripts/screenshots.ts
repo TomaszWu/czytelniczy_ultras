@@ -20,6 +20,7 @@ const pages: [string, string][] = [
   ['errata', '/errata/'],
   ['media', '/media/'],
   ['archive', '/archiwum/'],
+  ['privacy', '/prywatnosc/'],
   ['search', '/szukaj/'],
   ['404', '/nie-ma-takiej-strony/'],
 ];

@@ -159,5 +159,11 @@ export const settingsSchema = z.object({
     .string()
     .regex(/^$|^G-[A-Z0-9]+$/, 'Podaj identyfikator pomiaru GA4, np. G-ABC123XYZ')
     .default(''),
+  /**
+   * Polityka prywatności (/prywatnosc/), potrzebne przy statystykach: administrator danych (imię i nazwisko albo nazwa)
+   * i e-mail w sprawach danych. Puste = „autor bloga”, kontakt przez Instagram.
+   */
+  privacyController: z.string().trim().default(''),
+  privacyEmail: z.union([z.literal(''), z.email('Podaj adres e-mail')]).default(''),
 });
 export type Settings = z.infer<typeof settingsSchema>;

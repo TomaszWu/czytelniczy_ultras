@@ -5,6 +5,7 @@ import { Marked } from 'marked';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { errata, stats, verdict } from '../core/catalog.ts';
+import { CONSENT_DAYS, CONSENT_VERSION, analyticsCookies, cookieDomains, createConsent, readConsent } from '../core/consent.ts';
 import { parseDocument, serializeDocument } from '../core/frontmatter.ts';
 import { hasPrivateMetadata, processImage } from '../core/images.ts';
 import { cropBox, findMarks } from '../core/marks.ts';
@@ -419,5 +420,38 @@ describe('Batman: arkusz animacji', () => {
       const meta = await sharp(`src/assets/brand/batman-skok-${density}x.webp`).metadata();
       expect([meta.width, meta.height]).toEqual([JUMP_SHEET.width * density, JUMP_SHEET.height * density]);
     }
+  });
+});
+
+describe('zgoda na ciasteczka (baner, docs/prywatnosc.md)', () => {
+  const now = new Date('2026-12-07T12:00:00Z');
+  const day = 24 * 60 * 60 * 1000;
+  const saved = (consent: object) => JSON.stringify(consent);
+
+  it('zapis: wybór per kategoria, data i wersja konfiguracji, bez identyfikatorów', () => {
+    expect(createConsent(true, now)).toEqual({ version: CONSENT_VERSION, date: '2026-12-07T12:00:00.000Z', statistics: true });
+    expect(readConsent(saved(createConsent(false, now)), now)).toEqual(createConsent(false, now));
+    expect(CONSENT_DAYS).toBe(365);
+  });
+
+  it('brak, uszkodzony zapis, inna wersja (zmiana kategorii) albo wygasła decyzja = pytamy od nowa', () => {
+    expect(readConsent(null, now)).toBeNull();
+    expect(readConsent('nie-json', now)).toBeNull();
+    expect(readConsent('{"version":1}', now)).toBeNull();
+    expect(readConsent(saved({ ...createConsent(true, now), statistics: 'tak' }), now)).toBeNull();
+    expect(readConsent(saved({ ...createConsent(true, now), version: CONSENT_VERSION + 1 }), now)).toBeNull();
+    expect(readConsent(saved({ ...createConsent(true, now), version: CONSENT_VERSION - 1 }), now)).toBeNull();
+    expect(readConsent(saved(createConsent(true, new Date(now.getTime() - (CONSENT_DAYS - 1) * day))), now)?.statistics).toBe(true);
+    expect(readConsent(saved(createConsent(true, new Date(now.getTime() - (CONSENT_DAYS + 1) * day))), now)).toBeNull();
+    expect(readConsent(saved(createConsent(true, new Date(now.getTime() + 2 * day))), now)).toBeNull();
+  });
+
+  it('ciasteczka Google Analytics do usunięcia i domeny, na których mogły powstać', () => {
+    expect(analyticsCookies('_ga=GA1.1.1.1; _ga_XHJ7T41ZPF=GS2.1; _gat=1; _gax=2; inne=_ga')).toEqual(['_ga', '_ga_XHJ7T41ZPF']);
+    expect(analyticsCookies('')).toEqual([]);
+    expect(cookieDomains('czytelniczyultras.pl')).toEqual(['', 'czytelniczyultras.pl']);
+    expect(cookieDomains('www.czytelniczyultras.pl')).toEqual(['', 'www.czytelniczyultras.pl', 'czytelniczyultras.pl']);
+    expect(cookieDomains('localhost')).toEqual(['']);
+    expect(cookieDomains('127.0.0.1')).toEqual(['']);
   });
 });

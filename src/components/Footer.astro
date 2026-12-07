@@ -1,7 +1,9 @@
 ---
 import scene from '../assets/brand/footer-scene.webp';
-import { getSettings, href } from '../lib/site.ts';
+import { getAnalyticsId, getSettings, href } from '../lib/site.ts';
 const settings = getSettings();
+// Ze statystykami: „Ustawienia cookies” (z JS otwiera panel zgody, bez JS prowadzi do polityki); bez nich: „Prywatność”.
+const consent = Boolean(getAnalyticsId());
 ---
 
 <footer class="footer">
@@ -15,6 +17,9 @@ const settings = getSettings();
       <li><a href={settings.instagramUrl} rel="me noopener">Instagram ↗</a></li>
       <li><a href={href('rss.xml')}>RSS ↗</a></li>
       <li><a href={href('archiwum/')}>Archiwum</a></li>
+      <li>
+        {consent ? <a href={href('prywatnosc/#ustawienia')} data-consent-open>Ustawienia cookies</a> : <a href={href('prywatnosc/')}>Prywatność</a>}
+      </li>
     </ul>
   </div>
 </footer>
