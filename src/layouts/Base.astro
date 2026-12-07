@@ -65,6 +65,19 @@ const canonical = absolute(Astro.url.pathname, Astro.site);
     <link rel="icon" type="image/png" sizes="64x64" href={href('favicon.png')} />
     <link rel="alternate" type="application/rss+xml" title={settings.siteName} href={href('rss.xml')} />
     <link rel="sitemap" href={href('sitemap-index.xml')} />
+    {settings.analyticsId && !isPreview && (
+      <>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${settings.analyticsId}`}></script>
+        <script is:inline define:vars={{ id: settings.analyticsId }}>
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () {
+            dataLayer.push(arguments);
+          };
+          gtag('js', new Date());
+          gtag('config', id);
+        </script>
+      </>
+    )}
     <slot name="head" />
   </head>
   <body>

@@ -154,5 +154,10 @@ export const settingsSchema = z.object({
   instagramUrl: z.url({ protocol: /^https?$/ }),
   /** Pełny adres opublikowanej strony (do RSS, linków i Open Graph). */
   siteUrl: z.string().default(''),
+  /** Identyfikator pomiaru Google Analytics 4 (`G-…`); pusty = bez analityki. Nigdy w podglądzie panelu. */
+  analyticsId: z
+    .string()
+    .regex(/^$|^G-[A-Z0-9]+$/, 'Podaj identyfikator pomiaru GA4, np. G-ABC123XYZ')
+    .default(''),
 });
 export type Settings = z.infer<typeof settingsSchema>;

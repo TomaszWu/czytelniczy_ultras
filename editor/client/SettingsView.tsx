@@ -16,6 +16,7 @@ const FIELDS: [keyof Settings, string, string?][] = [
   ['speech', 'Tekst w dymku'],
   ['description', 'Opis strony (dla wyszukiwarek)'],
   ['instagramUrl', 'Instagram'],
+  ['analyticsId', 'Google Analytics', 'identyfikator pomiaru G-…; puste = bez analityki'],
 ];
 
 export function SettingsView({ reload }: { reload: () => Promise<void> }) {
