@@ -41,6 +41,14 @@ import {
   isSleepRest,
   jumpCell,
   sleepCell,
+  YAWN_STEPS,
+  actEnd,
+  actShots,
+  freshLife,
+  readMemory,
+  settle,
+  toMemory,
+  type Life,
 } from '../core/batman.ts';
 import sleepManifest from '../src/assets/brand/batman-sen/animation.json';
 import hapsManifest from '../src/assets/brand/batman-haps/animation.json';
@@ -420,6 +428,91 @@ describe('Batman: arkusz animacji', () => {
       const meta = await sharp(`src/assets/brand/batman-skok-${density}x.webp`).metadata();
       expect([meta.width, meta.height]).toEqual([JUMP_SHEET.width * density, JUMP_SHEET.height * density]);
     }
+  });
+});
+
+describe('Batman: czynności i pamięć między podstronami', () => {
+  const t0 = Date.parse('2026-12-08T12:00:00Z');
+  const s = 1000;
+  const life = (patch: Partial<Life> = {}): Life => ({ ...freshLife(t0, 50 * s), ...patch });
+  const sum = (ms: number[]) => ms.reduce((a, b) => a + b, 0);
+
+  it('czynności = kadry z manifestów autora; koniec = początek + suma czasów, sen z nudów bez końca', () => {
+    expect(actEnd({ name: 'haps', since: t0 })).toBe(t0 + 2955);
+    expect(actEnd({ name: 'hide', since: t0 })).toBe(t0 + 16_485);
+    expect(actEnd({ name: 'yawn', since: t0 })).toBe(t0 + 2400);
+    expect(actEnd({ name: 'wake', since: t0 })).toBe(t0 + 880);
+    expect(actEnd({ name: 'sleep', since: t0 })).toBe(Infinity);
+    // drzemka: ziewnięcie, zasypianie, sen przez `nap` ms, obudzenie; na końcu oryginał
+    const nap = actShots({ name: 'nap', since: t0, nap: 56 * s });
+    expect(actEnd({ name: 'nap', since: t0, nap: 56 * s })).toBe(t0 + 2400 + 1910 + 56 * s + 880);
+    expect(nap.slice(0, YAWN_STEPS.length)).toEqual(YAWN_STEPS.map(([head, ms]) => ({ head, ms })));
+    expect(nap.filter((shot) => shot.ms === 56 * s)).toEqual([{ cell: sleepCell(SLEEP_HOLD), ms: 56 * s }]);
+    expect(nap.at(-1)).toEqual({ cell: null, ms: 200 });
+    // chowanie się: kadry autora po kolei, oryginał na początku i na końcu
+    const hide = actShots({ name: 'hide', since: t0 });
+    expect(hide.map((shot) => ('cell' in shot ? shot.cell : 'głowa'))).toEqual(JUMP_STEPS.map(({ frame }) => (isJumpRest(frame) ? null : jumpCell(frame))));
+    expect(sum(hide.map((shot) => shot.ms))).toBe(16_485);
+    expect(actShots({ name: 'sleep', since: t0 }).at(-1)).toEqual({ cell: sleepCell(SLEEP_HOLD), ms: Infinity });
+  });
+
+  it('zapis i odczyt: bez identyfikatorów; uszkodzony, z innej wersji albo z wartościami spoza zakresów = od nowa', () => {
+    const hiding = life({ act: { name: 'hide', since: t0 }, provocations: 3, lastProvocation: t0 });
+    const stored = JSON.stringify(toMemory(hiding, true));
+    expect(Object.keys(JSON.parse(stored)).sort()).toEqual(
+      ['act', 'away', 'lastInteraction', 'lastProvocation', 'lastReaction', 'provocations', 'sleepAfter', 'sleepAt', 'v'].sort(),
+    );
+    expect(readMemory(stored)).toEqual(hiding);
+    const napping = life({ act: { name: 'nap', since: t0, nap: 60 * s } });
+    expect(readMemory(JSON.stringify(toMemory(napping, true)))).toEqual(napping);
+    const broken = (patch: object) => readMemory(JSON.stringify({ ...toMemory(hiding, true), ...patch }));
+    for (const raw of [null, '', '{', '[]', '"x"', '42']) expect(readMemory(raw)).toBeNull();
+    expect(broken({ v: 2 })).toBeNull();
+    expect(broken({ act: { name: 'fly', since: t0 } })).toBeNull();
+    expect(broken({ act: { name: 'nap', since: t0 } })).toBeNull(); // drzemka bez długości
+    expect(broken({ act: { name: 'nap', since: t0, nap: 3_600_000 } })).toBeNull();
+    expect(broken({ act: { name: 'hide', since: -1 } })).toBeNull();
+    expect(broken({ provocations: 4 })).toBeNull();
+    expect(broken({ sleepAfter: 5 * s })).toBeNull();
+    expect(broken({ lastInteraction: 'wczoraj' })).toBeNull();
+  });
+
+  it('podpowiedź dla nagłówka: do kiedy czynność (null = sen do odwołania) i kiedy kot zaśnie (tylko z myszą)', () => {
+    expect(toMemory(life(), true)).toMatchObject({ away: 0, sleepAt: t0 + 50 * s });
+    expect(toMemory(life(), false)).toMatchObject({ away: 0, sleepAt: null });
+    expect(toMemory(life({ act: { name: 'hide', since: t0 + 10 * s } }), true)).toMatchObject({ away: t0 + 26_485, sleepAt: t0 + 76_485 });
+    expect(toMemory(life({ act: { name: 'sleep', since: t0 } }), true)).toMatchObject({ away: null, sleepAt: null });
+  });
+
+  it('pod nieobecność czas płynie: czynność trwa dalej, zakończona = spoczynek od jej końca, potem sen z nudów', () => {
+    const hiding = life({ act: { name: 'hide', since: t0 }, provocations: 3, lastReaction: t0 - 5 * s });
+    // w trakcie chowania się (16,5 s): czynność do dokończenia bez zmian
+    expect(settle(hiding, t0 + 5 * s, true)).toEqual(hiding);
+    // po końcu: kot w spoczynku od końca czynności — to ostatnia reakcja i interakcja (seria zaczepek liczy się od niej)
+    const back = settle(hiding, t0 + 20 * s, true);
+    expect(back).toEqual({ ...hiding, act: null, lastReaction: t0 + 16_485, lastInteraction: t0 + 16_485 });
+    // 50 s bez interakcji po końcu: zasnął z nudów (od tamtej chwili), seria zaczepek od początku
+    expect(settle(hiding, t0 + 16_485 + 50 * s, true)).toEqual({
+      ...back,
+      act: { name: 'sleep', since: t0 + 16_485 + 50 * s },
+      provocations: 0,
+    });
+    // bez myszy (bez arkusza klatek) nie zasypia, a czynności z klatek autora nie da się pokazać — kończą się teraz
+    expect(settle(life(), t0 + 600 * s, false).act).toBeNull();
+    expect(settle(hiding, t0 + 5 * s, false)).toMatchObject({ act: null, lastReaction: t0 + 5 * s, lastInteraction: t0 + 5 * s });
+    // sen z nudów trwa, dopóki kursor nie obudzi kota — także po godzinie
+    const asleep = life({ act: { name: 'sleep', since: t0 } });
+    expect(settle(asleep, t0 + 3600 * s, true)).toEqual(asleep);
+    // drzemka kończy się sama: po niej spoczynek
+    const nap = life({ act: { name: 'nap', since: t0, nap: 60 * s } });
+    const napEnd = actEnd(nap.act!);
+    expect(settle(nap, napEnd - 1, true).act).toEqual(nap.act);
+    expect(settle(nap, napEnd + 10 * s, true)).toMatchObject({ act: null, lastInteraction: napEnd });
+    // początek w przyszłości (przestawiony zegar): czynność kończy się teraz
+    expect(settle(life({ act: { name: 'haps', since: t0 + 60 * s } }), t0 + s, true)).toMatchObject({ act: null, lastReaction: t0 + s });
+    // bez czynności: sen z nudów dopiero po `sleepAfter` od ostatniej interakcji
+    expect(settle(life(), t0 + 49 * s, true).act).toBeNull();
+    expect(settle(life(), t0 + 51 * s, true).act).toEqual({ name: 'sleep', since: t0 + 50 * s });
   });
 });
 

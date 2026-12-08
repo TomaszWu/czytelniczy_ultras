@@ -1,6 +1,7 @@
 /**
  * Batman — kot autora leżący na regale w zwartym nagłówku podstron — jako żywa postać.
- * Wspólne stałe generatora klatek (scripts/batman.ts), nagłówka (Header.astro) i animacji (src/scripts/batman.ts).
+ * Wspólne stałe generatora klatek (scripts/batman.ts), nagłówka (Header.astro) i animacji (src/scripts/batman.ts):
+ * układ arkuszy, kroki animacji z manifestów autora, czynności kota i jego pamięć między podstronami (na końcu pliku).
  *
  * Oryginał: src/assets/brand/regal-batman.webp (kopia zapasowa i obraz statyczny — nigdy nie jest zmieniany).
  * Arkusze src/assets/brand/batman-1x.webp i batman-2x.webp (gęstość 1× i 2×) mają już rozmiar wyświetlania
@@ -237,4 +238,176 @@ export function sleepCell(frame: number) {
   const i = SLEEP_CELLS.indexOf(frame);
   if (i < 0) throw new Error(`klatka snu ${frame} nie ma komórki w arkuszu`);
   return sheetCell(JUMP_CELLS.length + HAPS_CELLS.length + i);
+}
+
+// ---------------------------------------------------------------- czynności kota
+
+/** Ziewnięcie z odchyleniem głowy (czasy autora, razem 2,4 s): klatki głowy na zwykłych warstwach, na końcu oryginał. */
+export const YAWN_STEPS: readonly (readonly [Frame, number])[] = [
+  ['ziewniecie-1', 200], // przymrużenie oczu
+  ['ziewniecie-2', 250], // uchyla pyszczek, unosi nos
+  ['ziewniecie-3', 300], // odchyla głowę, zamyka oczy, szerzej otwiera szczękę
+  ['ziewniecie-4', 850], // pełne ziewnięcie
+  ['ziewniecie-5', 350], // zamyka pyszczek, opuszcza głowę
+  ['ziewniecie-6', 450], // rozluźnienie, oczy jeszcze zamknięte
+  ['spoczynek', 0],
+];
+
+/**
+ * Kadr: klatka głowy na zwykłych warstwach (`head`) albo klatka autora z arkusza chowania się, „Haps” i snu (`cell`;
+ * null = oryginał, czyli zwykłe warstwy w spoczynku) — i czas jej wyświetlania w ms (Infinity = do odwołania).
+ */
+export type Shot = { head: Frame; ms: number } | { cell: { x: number; y: number } | null; ms: number };
+
+/** Czynność z ustalonym przebiegiem: reakcja na zaczepkę, sen z nudów (`sleep`) albo obudzenie z niego (`wake`). */
+export type ActName = Reaction | 'wake';
+export const ACTS: readonly ActName[] = ['haps', 'hide', 'yawn', 'sleep', 'nap', 'wake'];
+export interface Act {
+  name: ActName;
+  /** Początek (ms epoki, Date.now()). Czas płynie zawsze, więc z niego wynika, która klatka wypada teraz. */
+  since: number;
+  /** Długość drzemki po ziewnięciu (ms, NAP_MS) — tylko `nap`. */
+  nap?: number;
+}
+
+const fromSheet = (
+  steps: readonly { frame: number; ms: number }[],
+  cell: (frame: number) => { x: number; y: number },
+  isRest: (frame: number) => boolean,
+): Shot[] => steps.map(({ frame, ms }) => ({ cell: isRest(frame) ? null : cell(frame), ms }));
+
+/** Kadry czynności po kolei, według manifestów autora. Sen z nudów kończy się snem do odwołania (obudzenie = `wake`). */
+export function actShots(act: Act): Shot[] {
+  const asleep = (ms: number): Shot => ({ cell: sleepCell(SLEEP_HOLD), ms });
+  switch (act.name) {
+    case 'haps':
+      return fromSheet(HAPS_STEPS, hapsCell, isHapsRest);
+    case 'hide':
+      return fromSheet(JUMP_STEPS, jumpCell, isJumpRest);
+    case 'yawn':
+      return YAWN_STEPS.map(([head, ms]) => ({ head, ms }));
+    case 'sleep':
+      return [...fromSheet(SLEEP_STEPS, sleepCell, isSleepRest), asleep(Infinity)];
+    case 'wake':
+      return fromSheet(WAKE_STEPS, sleepCell, isSleepRest);
+    case 'nap':
+      return [
+        ...actShots({ name: 'yawn', since: act.since }),
+        ...fromSheet(SLEEP_STEPS, sleepCell, isSleepRest),
+        asleep(act.nap ?? NAP_MS[0]),
+        ...fromSheet(WAKE_STEPS, sleepCell, isSleepRest),
+      ];
+  }
+}
+
+/** Koniec czynności (ms epoki); Infinity — sen z nudów, aż kursor obudzi kota. */
+export function actEnd(act: Act): number {
+  return actShots(act).reduce((end, { ms }) => end + ms, act.since);
+}
+
+/** Czy czynność potrzebuje arkusza klatek autora (pobieranego tylko przy myszy). */
+export const usesSheet = (act: Act) => act.name !== 'yawn';
+
+// ---------------------------------------------------------------- pamięć między podstronami
+
+/**
+ * Pamięć kota w karcie przeglądarki (sessionStorage; docs/batman.md, docs/prywatnosc.md): czynność w toku z jej
+ * początkiem, seria zaczepek i ostatnia interakcja. Dzięki niej na kolejnej podstronie, po odświeżeniu i „wstecz” kot
+ * żyje dalej tak, jakby czas płynął także pod nieobecność. Bez identyfikatorów; czasy w ms epoki (Date.now()).
+ */
+export const MEMORY_KEY = 'ultras:batman';
+export const MEMORY_VERSION = 1;
+
+export interface Life {
+  /** czynność w toku (null — spoczynek, czyli zwykłe życie: mruganie, uszy, ziewanie) */
+  act: Act | null;
+  /** seria zaczepek: ile już było, ostatnia prowokacja i koniec ostatniej reakcji (0 = nigdy) */
+  provocations: number;
+  lastProvocation: number;
+  lastReaction: number;
+  /** ostatnia interakcja (kursor przy kocie, koniec reakcji) i po ilu ms bez niej kot zasypia (SLEEP_AFTER_MS) */
+  lastInteraction: number;
+  sleepAfter: number;
+}
+
+export interface Memory extends Life {
+  v: typeof MEMORY_VERSION;
+  /**
+   * Dla skryptu w nagłówku, który przed wyświetleniem regału sprawdza, czy kot jest w spoczynku (Header.astro):
+   * do kiedy trwa czynność (0 — żadna, null — sen do odwołania) i kiedy kot zaśnie z nudów (null — nie zaśnie, bez myszy).
+   */
+  away: number | null;
+  sleepAt: number | null;
+}
+
+/** Kot od nowa: w spoczynku, bez zaczepek; czas do zaśnięcia z nudów liczy się od teraz. */
+export const freshLife = (now: number, sleepAfter: number): Life => ({
+  act: null,
+  provocations: 0,
+  lastProvocation: 0,
+  lastReaction: 0,
+  lastInteraction: now,
+  sleepAfter,
+});
+
+/** Zapis z podpowiedzią dla skryptu w nagłówku. `sheet` — kot może zasnąć (przy myszy, z arkuszem klatek). */
+export function toMemory(life: Life, sheet: boolean): Memory {
+  const end = life.act ? actEnd(life.act) : 0;
+  return {
+    v: MEMORY_VERSION,
+    ...life,
+    away: end === Infinity ? null : end,
+    sleepAt: sheet && end !== Infinity ? Math.max(life.lastInteraction, end) + life.sleepAfter : null,
+  };
+}
+
+const isTime = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0;
+const within = (value: number, [min, max]: readonly [number, number]) => value >= min && value <= max;
+
+/** Odczyt pamięci: brak, uszkodzony zapis albo inna wersja = null (kot zaczyna od nowa). */
+export function readMemory(raw: string | null): Life | null {
+  let data: unknown;
+  try {
+    data = JSON.parse(raw ?? 'null');
+  } catch {
+    return null;
+  }
+  if (!data || typeof data !== 'object') return null;
+  const { v, act, provocations, lastProvocation, lastReaction, lastInteraction, sleepAfter } = data as Record<string, unknown>;
+  if (v !== MEMORY_VERSION || !isTime(lastProvocation) || !isTime(lastReaction) || !isTime(lastInteraction)) return null;
+  if (!isTime(sleepAfter) || !within(sleepAfter, SLEEP_AFTER_MS)) return null;
+  if (!Number.isInteger(provocations) || !within(provocations as number, [0, PROVOCATION.reactions.length - 1])) return null;
+  let current: Act | null = null;
+  if (act !== null) {
+    if (!act || typeof act !== 'object') return null;
+    const { name, since, nap } = act as Record<string, unknown>;
+    if (!ACTS.includes(name as ActName) || !isTime(since)) return null;
+    if (name === 'nap' ? !isTime(nap) || !within(nap, NAP_MS) : nap !== undefined) return null;
+    current = { name: name as ActName, since, ...(name === 'nap' ? { nap: nap as number } : {}) };
+  }
+  return { act: current, provocations: provocations as number, lastProvocation, lastReaction, lastInteraction, sleepAfter };
+}
+
+/**
+ * Co działo się pod nieobecność — czas płynie także wtedy. Czynność w toku trwa dalej (od klatki, która wypada teraz);
+ * zakończona = od jej końca spoczynek (koniec reakcji to ostatnia reakcja i interakcja); po `sleepAfter` bez interakcji
+ * kot zasnął (sen z nudów od tamtej chwili) — o ile mógł (`sheet`: mysz i arkusz klatek). Czynność, której nie da się
+ * pokazać (bez arkusza) albo z początkiem w przyszłości (przestawiony zegar), kończy się teraz.
+ * Zwraca stan na „teraz”; `act` to czynność do dokończenia albo null.
+ */
+export function settle(life: Life, now: number, sheet: boolean): Life {
+  let { act, provocations, lastReaction, lastInteraction } = life;
+  if (act) {
+    const end = act.since > now || (!sheet && usesSheet(act)) ? now : actEnd(act);
+    if (end > now) return life;
+    lastReaction = Math.max(lastReaction, end);
+    lastInteraction = Math.max(lastInteraction, end);
+    act = null;
+  }
+  const sleepAt = lastInteraction + life.sleepAfter;
+  if (sheet && sleepAt <= now) {
+    act = { name: 'sleep', since: sleepAt };
+    provocations = 0; // po śnie seria zaczepek od początku
+  }
+  return { ...life, act, provocations, lastReaction, lastInteraction };
 }

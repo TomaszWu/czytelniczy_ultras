@@ -1,7 +1,7 @@
 /**
  * Batman — kot autora na regale w zwartym nagłówku podstron — jako żywa postać. Moduł ładuje starter
- * z Header.astro dopiero po wczytaniu strony, od 1024 px i tylko bez prefers-reduced-motion; do tego czasu
- * (i zawsze bez JS) widać statyczny regał z oryginału.
+ * z Header.astro dopiero po wczytaniu strony, od 1024 px i tylko bez prefers-reduced-motion (od razu, gdy kot wraca
+ * na stronę w trakcie czynności — niżej); do tego czasu (i zawsze bez JS) widać statyczny regał z oryginału.
  *
  * Warstwy z jednego arkusza (batman-1x/2x.webp, układ w core/batman.ts): regał bez kota, ciało kota i klatka
  * głowy. Chowanie się za regał ma osobny arkusz z gotowymi klatkami autora (batman-skok-1x/2x.webp, pobierany
@@ -9,45 +9,55 @@
  * Klatkę wybiera object-position — nic się nie przesuwa i nie zmienia układu strony; obrazy nie są skalowane
  * w CSS (arkusze mają już rozmiar wyświetlania, 1× i 2×).
  *
- * Zachowanie (zawsze jeden ruch naraz; czas płynie tylko, gdy karta jest aktywna, a regał widoczny):
- * mruganie co 5–15 s (czasem podwójne albo powolne), ruch ucha co 10–30 s, ziewnięcie co 30–90 s.
+ * Zachowanie (zawsze jeden ruch naraz): mruganie co 5–15 s (czasem podwójne albo powolne), ruch ucha co 10–30 s,
+ * ziewnięcie co 30–90 s.
  * Zaczepiany kursorem myszy (osobne wejścia kursora na kota, PROVOCATION): po pierwszym i drugim „Haps” — unosi zad
  * i dwa razy próbuje złapać kursor (28 klatek autora, 3 s); po trzecim ucieka za regał, trzy razy się wychyla
  * (patrzy; mruga; rusza uchem) i wraca na półkę (50 klatek autora, 16,5 s); po czwartym ziewa i od razu zasypia na ok.
- * minutę (drzemki kursor nie przerywa, budzi się sam); potem licznik od zera. Zasypia też sam po 45–60 s bez interakcji (kursor przy kocie, zaczepki): opuszcza głowę,
- * zamyka oczy i śpi na przednich łapach (7 klatek autora) bez zapętlania, aż kursor się zbliży — wtedy się budzi;
- * samo obudzenie nie jest prowokacją. W czasie snu inne ruchy czekają. Każda animacja raz, dokładnie według manifestu autora; w trakcie kursor niczego nie zmienia, a inne ruchy
- * czekają. Karta w tle albo nagłówek poza ekranem w trakcie: od razu oryginał.
+ * minutę (drzemki kursor nie przerywa, budzi się sam); potem licznik od zera. Zasypia też sam po 45–60 s bez interakcji
+ * (kursor przy kocie, zaczepki): opuszcza głowę, zamyka oczy i śpi na przednich łapach (7 klatek autora) bez
+ * zapętlania, aż kursor się zbliży — wtedy się budzi; samo obudzenie nie jest prowokacją. W czasie snu inne ruchy
+ * czekają. Każda animacja raz, dokładnie według manifestu autora; w trakcie kursor niczego nie zmienia, a inne ruchy
+ * czekają.
+ *
+ * Czas płynie zawsze — także w karcie w tle, z regałem poza ekranem i na innych stronach (decyzja autora 2026-12-08).
+ * Pamięć w karcie przeglądarki (sessionStorage `ultras:batman`, core/batman.ts: Memory) przechowuje czynność z jej
+ * początkiem, serię zaczepek i ostatnią interakcję, więc na kolejnej podstronie, po odświeżeniu i „wstecz” kot kończy
+ * czynność od klatki, która wypada teraz (np. jest jeszcze za regałem albo już leży na półce), albo śpi, jeśli zasnął
+ * pod nieobecność. Gdy wraca w trakcie czynności, skrypt w nagłówku ukrywa obraz statyczny (`data-batman-czeka` na
+ * <html>), aż moduł pokaże właściwą klatkę — inaczej mignąłby leżący kot.
  */
 import {
   CAT,
   DISPLAY_HEIGHT,
   DISPLAY_WIDTH,
-  HAPS_STEPS,
   HEAD,
   JUMP,
-  JUMP_STEPS,
-  PROVOCATION,
+  MEMORY_KEY,
   NAP_MS,
+  PROVOCATION,
   SLEEP_AFTER_MS,
-  SLEEP_HOLD,
-  SLEEP_STEPS,
-  WAKE_STEPS,
+  YAWN_STEPS,
+  actShots,
+  freshLife,
   fullCell,
-  hapsCell,
   headCell,
-  isHapsRest,
-  isJumpRest,
-  isSleepRest,
-  jumpCell,
-  sleepCell,
-  type Reaction,
+  readMemory,
+  settle,
+  toMemory,
+  usesSheet,
+  type Act,
   type Frame,
   type FullCell,
+  type Reaction,
+  type Shot,
 } from '../../core/batman.ts';
 
 const random = (min: number, max: number) => min + Math.random() * (max - min);
 const chance = (p: number) => Math.random() < p;
+
+/** Atrybut na <html>, który ustawia skrypt w nagłówku (Header.astro): obraz statyczny ukryty do właściwej klatki. */
+const WAIT = 'data-batman-czeka';
 
 interface Wait {
   until: number;
@@ -55,42 +65,41 @@ interface Wait {
   timer: number;
 }
 
-/** Zegar „czasu aktywnego”: stoi, gdy karta jest w tle albo regał poza ekranem. */
+/**
+ * Zegar kota: czas płynie zawsze (Date.now() — ten sam na każdej stronie, więc pamięć między podstronami liczy się
+ * w nim wprost). Czekanie kończy się o czasie albo wcześniej przez wake(); poke() przelicza czekania po powrocie karty
+ * z tła (przeglądarka przytrzymuje wtedy zegary).
+ */
 class Clock {
-  private pausedAt: number | null = null;
-  private offset = 0;
   private waits = new Set<Wait>();
 
   now() {
-    return (this.pausedAt ?? performance.now()) - this.offset;
+    return Date.now();
   }
-  get paused() {
-    return this.pausedAt !== null;
-  }
-  pause() {
-    if (this.pausedAt !== null) return;
-    this.pausedAt = performance.now();
-    for (const wait of this.waits) clearTimeout(wait.timer);
-  }
-  resume() {
-    if (this.pausedAt === null) return;
-    this.offset += performance.now() - this.pausedAt;
-    this.pausedAt = null;
-    for (const wait of this.waits) this.arm(wait);
-  }
-  /** Czeka `ms` czasu aktywnego; wake() kończy wszystkie czekania od razu (wynik true). */
-  sleep(ms: number) {
+  /** Czeka do chwili `until` (ms epoki; Infinity = do wake()); wynik true — przerwane przez wake(). */
+  until(until: number) {
     return new Promise<boolean>((resolve) => {
-      const wait: Wait = { until: this.now() + ms, resolve, timer: 0 };
+      const wait: Wait = { until, resolve, timer: 0 };
       this.waits.add(wait);
-      if (!this.paused) this.arm(wait);
+      this.arm(wait);
     });
+  }
+  sleep(ms: number) {
+    return this.until(this.now() + ms);
   }
   wake() {
     for (const wait of [...this.waits]) this.finish(wait, true);
   }
+  poke() {
+    for (const wait of this.waits) {
+      clearTimeout(wait.timer);
+      this.arm(wait);
+    }
+  }
   private arm(wait: Wait) {
-    wait.timer = window.setTimeout(() => this.finish(wait, false), Math.max(0, wait.until - this.now()));
+    // najwyżej godzina naraz (granica setTimeout), potem sprawdzenie od nowa
+    const left = Math.min(Math.max(0, wait.until - this.now()), 3_600_000);
+    wait.timer = window.setTimeout(() => (this.now() >= wait.until ? this.finish(wait, false) : this.arm(wait)), left);
   }
   private finish(wait: Wait, woken: boolean) {
     clearTimeout(wait.timer);
@@ -104,9 +113,11 @@ export function attach(root: HTMLElement) {
   root.dataset.batmanReady = '';
   const src = root.dataset.batmanSrc;
   const srcset = root.dataset.batmanSheet;
-  if (!src || !srcset) return;
+  if (!src || !srcset) return document.documentElement.removeAttribute(WAIT);
   const jumpSrc = root.dataset.batmanJumpSrc;
   const jumpSrcset = root.dataset.batmanJump;
+  /** Arkusz klatek autora (chowanie się, „Haps”, sen) tylko przy precyzyjnym kursorze — bez myszy kota nie da się zaczepić ani obudzić. */
+  const sheetAllowed = !!jumpSrc && !!jumpSrcset && matchMedia('(any-pointer: fine)').matches;
 
   // ---------- warstwy
   const scene = document.createElement('div');
@@ -156,180 +167,167 @@ export function attach(root: HTMLElement) {
     shelf.hidden = body.hidden = head.hidden = jumping;
     jumpBackground.hidden = jumpFrame.hidden = !jumping;
   }
+  const render = (shot: Shot) => ('head' in shot ? show(shot.head) : showJump(shot.cell));
   show('spoczynek');
   root.append(scene);
 
-  // ---------- czas, widoczność, preferencje
+  // ---------- czas, pamięć, preferencje
   const clock = new Clock();
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let onScreen = true;
-  let jumping = false;
-  let jumpAborted = false;
-  const sync = () => {
-    if (document.hidden || !onScreen) {
-      clock.pause();
-      // chowanie się przerwane (karta w tle, nagłówek poza ekranem): od razu oryginał, bez czekania na powrót
-      if (jumping) {
-        jumpAborted = true;
-        showJump(null);
-        clock.wake();
-      }
-    } else {
-      clock.resume();
+
+  // Stan kota, który trafia do pamięci (core/batman.ts: Life): seria zaczepek, ostatnia interakcja, czynność w toku
+  // (reakcja albo sen — mruganie, uszy i ziewanie z nudów nie).
+  let provocations = 0;
+  let lastProvocation = 0;
+  let lastReaction = 0;
+  let lastInteraction = 0;
+  let sleepAfter = 0;
+  let current: Act | null = null;
+
+  /** Stan z pamięci na „teraz” (z tym, co działo się pod nieobecność); zwraca czynność do dokończenia albo null. */
+  function recall(sheet: boolean) {
+    let stored = null;
+    try {
+      stored = readMemory(sessionStorage.getItem(MEMORY_KEY));
+    } catch {
+      // zablokowana pamięć: kot zaczyna od nowa
     }
-  };
-  document.addEventListener('visibilitychange', sync);
-  new IntersectionObserver(([entry]) => {
-    onScreen = !!entry?.isIntersecting;
-    sync();
-  }).observe(root);
+    const now = clock.now();
+    const life = settle(stored ?? freshLife(now, random(...SLEEP_AFTER_MS)), now, sheet);
+    ({ provocations, lastProvocation, lastReaction, lastInteraction, sleepAfter } = life);
+    current = life.act;
+    return life.act;
+  }
+  function remember() {
+    const life = { act: current, provocations, lastProvocation, lastReaction, lastInteraction, sleepAfter };
+    try {
+      sessionStorage.setItem(MEMORY_KEY, JSON.stringify(toMemory(life, sheetAllowed)));
+    } catch {
+      // zablokowana pamięć: na następnej stronie kot zacznie od nowa
+    }
+  }
 
   // ---------- ruchy
   let alive = false;
-  const pause = (ms: number) => clock.sleep(ms);
-  async function play(steps: [Frame, number][]) {
-    for (const [frame, ms] of steps) {
-      if (!alive) return;
-      show(frame);
-      if (ms) await pause(ms);
+  const heads = (steps: readonly (readonly [Frame, number])[]): Shot[] => steps.map(([frame, ms]) => ({ head: frame, ms }));
+
+  /**
+   * Kadry po kolei od chwili `since` (ms epoki). Te, które już minęły, pomija — tak kot wraca na stronę w trakcie
+   * czynności i nadrabia czas, gdy przeglądarka przytrzymała zegary karty w tle; ostatni kadr zostaje zawsze. Kadr do
+   * odwołania (sen z nudów) trwa, aż kursor obudzi kota. Zwraca false, gdy przerwane (alive = false).
+   */
+  async function play(shots: readonly Shot[], since = clock.now()) {
+    let end = since;
+    for (const [i, shot] of shots.entries()) {
+      if (!alive) return false;
+      end += shot.ms;
+      if (end < clock.now() && i < shots.length - 1) continue;
+      render(shot);
+      while (alive && clock.now() < end && !(shot.ms === Infinity && wakeWanted)) await clock.until(end);
     }
+    return alive;
   }
 
   async function blink() {
     if (chance(0.15)) {
       // powolne mrugnięcie — kocie „lubię cię”
-      await play([['mrugniecie-1', 130], ['mrugniecie-2', 650], ['mrugniecie-1', 160], ['spoczynek', 0]]);
+      await play(heads([['mrugniecie-1', 130], ['mrugniecie-2', 650], ['mrugniecie-1', 160], ['spoczynek', 0]]));
       return;
     }
-    const once: [Frame, number][] = [['mrugniecie-1', 45], ['mrugniecie-2', 75], ['mrugniecie-1', 45], ['spoczynek', 0]];
+    const once = heads([['mrugniecie-1', 45], ['mrugniecie-2', 75], ['mrugniecie-1', 45], ['spoczynek', 0]]);
     await play(once);
     if (chance(0.2)) {
-      await pause(150);
+      await clock.sleep(150);
       await play(once);
     }
   }
 
   async function flick() {
     const side = chance(0.5) ? 'lewe' : 'prawe';
-    const once: [Frame, number][] = [[`ucho-${side}-1`, 50], [`ucho-${side}-2`, 110], [`ucho-${side}-1`, 60], ['spoczynek', 0]];
+    const once = heads([[`ucho-${side}-1`, 50], [`ucho-${side}-2`, 110], [`ucho-${side}-1`, 60], ['spoczynek', 0]]);
     await play(once);
     if (chance(0.3)) {
-      await pause(120);
+      await clock.sleep(120);
       await play(once);
     }
   }
 
   /**
-   * Ziewnięcie z odchyleniem głowy (2,4 s, czasy autora): przymrużenie, uniesienie nosa i uchylenie pyszczka,
-   * odchylenie głowy z zamkniętymi oczami, pełne ziewnięcie, zamykanie i opuszczanie głowy, rozluźnienie
+   * Ziewnięcie z odchyleniem głowy (2,4 s, czasy autora — YAWN_STEPS): przymrużenie, uniesienie nosa i uchylenie
+   * pyszczka, odchylenie głowy z zamkniętymi oczami, pełne ziewnięcie, zamykanie i opuszczanie głowy, rozluźnienie
    * z zamkniętymi oczami i powrót dokładnie do oryginału.
    */
   async function yawn() {
-    await play([
-      ['ziewniecie-1', 200], // przymrużenie oczu
-      ['ziewniecie-2', 250], // uchyla pyszczek, unosi nos
-      ['ziewniecie-3', 300], // odchyla głowę, zamyka oczy, szerzej otwiera szczękę
-      ['ziewniecie-4', 850], // pełne ziewnięcie
-      ['ziewniecie-5', 350], // zamyka pyszczek, opuszcza głowę
-      ['ziewniecie-6', 450], // rozluźnienie, oczy jeszcze zamknięte
-      ['spoczynek', 0],
-    ]);
+    await play(heads(YAWN_STEPS));
   }
 
-  // ---------- „Haps” i chowanie się za regał (klatki i czasy autora)
+  // ---------- reakcje i sen (klatki i czasy autora)
   let jumpReady = false;
+  /** Od kiedy kot może zasnąć (arkusz gotowy) — wcześniejszego zasypiania nikt by nie zobaczył. */
+  let jumpReadyAt = Infinity;
+  let jumpLoad: Promise<boolean> | null = null;
   let jumpWanted: Reaction | null = null;
   let reacting = false;
-  let lastReaction = -Infinity;
   let resting = false;
-
-  /**
-   * Wszystkie klatki naraz (jeden arkusz) w tle, po ożyciu kota — tylko przy precyzyjnym kursorze, bo bez myszy
-   * kota nie da się zaczepić. Animacja jest możliwa dopiero, gdy obie warstwy są zdekodowane: bez mignięć.
-   */
-  function loadJump() {
-    if (!jumpSrc || !jumpSrcset || !matchMedia('(any-pointer: fine)').matches) return;
-    for (const img of [jumpBackground, jumpFrame]) {
-      img.srcset = jumpSrcset;
-      img.src = jumpSrc;
-    }
-    Promise.all([jumpBackground.decode(), jumpFrame.decode()])
-      .then(() => (jumpReady = true))
-      .catch(() => undefined);
-  }
-
-  /**
-   * Cała sekwencja raz, krok po kroku według manifestu autora; kończy się oryginałem (z `hold` — ostatnią klatką).
-   * Zwraca false, gdy przerwana (karta w tle, nagłówek poza ekranem, ograniczony ruch) — wtedy zawsze oryginał.
-   */
-  async function playSheet(
-    steps: readonly { frame: number; ms: number }[],
-    cell: (frame: number) => { x: number; y: number },
-    isRest: (frame: number) => boolean,
-    hold = false,
-  ) {
-    jumping = true;
-    jumpAborted = false;
-    for (const { frame, ms } of steps) {
-      if (!alive || jumpAborted) break;
-      showJump(isRest(frame) ? null : cell(frame));
-      await pause(ms);
-    }
-    jumping = false;
-    const done = alive && !jumpAborted;
-    if (!hold || !done) showJump(null);
-    return done;
-  }
-  /** „Haps”: unosi zad, dwa razy próbuje złapać kursor i wraca do leżenia (28 klatek autora). */
-  const haps = () => playSheet(HAPS_STEPS, hapsCell, isHapsRest);
-  /** Ucieczka za regał z trzema wychyleniami i powrotem na półkę (50 klatek autora). */
-  const hide = () => playSheet(JUMP_STEPS, jumpCell, isJumpRest);
-
-  /**
-   * Zasypianie (7 klatek autora): `sleep` raz, potem kot śpi na klatce SLEEP_HOLD — bez zapętlania i bez innych ruchów.
-   * Sen z nudów: aż kursor zbliży się do kota (wakeWanted); kursor, który wszedł na kota w trakcie zasypiania, budzi go
-   * zaraz po zaśnięciu. Drzemka (`napMs`, koniec serii zaczepek): śpi tyle czasu aktywnego, kursor go nie budzi, budzi
-   * się sam. Potem `wake` i oryginał. Karta w tle w czasie snu: śpi dalej (zegar stoi).
-   */
   let sleeping = false;
   let napping = false;
   let wakeWanted = false;
-  async function sleep(napMs?: number) {
-    sleeping = true;
-    napping = napMs !== undefined;
-    wakeWanted = false;
-    provocations = 0; // po śnie seria zaczepek od początku
-    if (await playSheet(SLEEP_STEPS, sleepCell, isSleepRest, true)) {
-      showJump(sleepCell(SLEEP_HOLD));
-      if (napMs !== undefined) {
-        const end = clock.now() + napMs;
-        while (alive && clock.now() < end) await clock.sleep(end - clock.now());
-      } else {
-        while (alive && !wakeWanted) await clock.sleep(3_600_000);
+
+  /**
+   * Wszystkie klatki naraz (jeden arkusz) — w tle po ożyciu kota albo od razu, gdy kot wraca na stronę w trakcie
+   * czynności; tylko przy precyzyjnym kursorze. Animacja jest możliwa dopiero, gdy obie warstwy są zdekodowane: bez mignięć.
+   */
+  function loadJump() {
+    if (!sheetAllowed) return Promise.resolve(false);
+    jumpLoad ??= (() => {
+      for (const img of [jumpBackground, jumpFrame]) {
+        img.srcset = jumpSrcset!;
+        img.src = jumpSrc!;
       }
-      if (alive) await playSheet(WAKE_STEPS, sleepCell, isSleepRest);
-    }
-    showJump(null);
-    sleeping = napping = wakeWanted = false;
-  }
-  /** Koniec serii zaczepek: ziewa na kursor i od razu zasypia na ok. minutę. */
-  async function nap() {
-    await yawn();
-    if (alive) await sleep(random(...NAP_MS));
+      return Promise.all([jumpBackground.decode(), jumpFrame.decode()]).then(
+        () => {
+          jumpReady = true;
+          jumpReadyAt = clock.now();
+          if (resting) clock.wake(); // życie przelicza plan: może już pora zasnąć
+          return true;
+        },
+        () => false,
+      );
+    })();
+    return jumpLoad;
   }
 
-  const reactions: Record<Reaction, () => Promise<unknown>> = { haps, hide, yawn: () => yawn(), sleep: () => sleep(), nap };
-  async function react(reaction: Reaction) {
+  /**
+   * Czynność od jej początku `act.since` — nowa albo z pamięci (rozpoczęta wcześniej, np. na innej podstronie).
+   * Na czas trwania trafia do pamięci. „Haps”, chowanie się i sen to klatki autora według manifestów, raz; drzemka
+   * to ziewnięcie, zasypianie, sen przez `act.nap` ms (kursor go nie przerywa) i obudzenie; sen z nudów trwa, aż kursor
+   * zbliży się do kota (wakeWanted). Zwraca false, gdy przerwana.
+   */
+  async function perform(act: Act) {
+    current = act;
+    sleeping = act.name === 'sleep' || act.name === 'nap';
+    napping = act.name === 'nap';
+    wakeWanted = false;
+    if (sleeping) provocations = 0; // po śnie seria zaczepek od początku
+    remember();
+    return play(actShots(act), act.since);
+  }
+
+  /** Reakcja (nowa albo z pamięci); po śnie z nudów obudzenie. Koniec reakcji = ostatnia reakcja i interakcja. */
+  async function react(what: Reaction | Act) {
+    const act: Act = typeof what !== 'string' ? what : { name: what, since: clock.now(), ...(what === 'nap' ? { nap: random(...NAP_MS) } : {}) };
     reacting = true;
-    await reactions[reaction]();
-    reacting = false;
+    let done = await perform(act);
+    if (done && act.name === 'sleep') done = await perform({ name: 'wake', since: clock.now() });
+    reacting = sleeping = napping = wakeWanted = false;
+    if (!done) return; // przerwana: pamięć bez zmian (np. strona wróciła z pamięci podręcznej przeglądarki)
+    current = null;
     lastReaction = clock.now();
     touched();
+    remember();
   }
 
   /** Ostatnia interakcja z kotem (kursor przy kocie, reakcja) — od niej liczy się czas do zaśnięcia. */
-  let lastInteraction = 0;
-  let sleepAfter = random(...SLEEP_AFTER_MS);
   function touched() {
     lastInteraction = clock.now();
     sleepAfter = random(...SLEEP_AFTER_MS);
@@ -338,27 +336,26 @@ export function attach(root: HTMLElement) {
   /**
    * Zaczepka: każde osobne wejście kursora na kota to jedna prowokacja (następna dopiero po odsunięciu kursora
    * i ponownym wejściu). Reakcje po kolei według PROVOCATION.reactions: „Haps”, „Haps”, ucieczka za regał, ziewnięcie i drzemka — potem
-   * licznik od zera. Seria przepada po 10 s bez prowokacji od końca poprzedniej reakcji. Reakcja rusza po bieżącym
-   * ruchu (np. mrugnięciu), nigdy równolegle z nim. W trakcie reakcji i w karcie w tle wejścia się nie liczą.
+   * licznik od zera. Seria przepada po 10 s bez prowokacji od końca poprzedniej reakcji (także między podstronami).
+   * Reakcja rusza po bieżącym ruchu (np. mrugnięciu), nigdy równolegle z nim. W trakcie reakcji wejścia się nie liczą.
    */
-  let provocations = 0;
-  let lastProvocation = -Infinity;
   function provoked() {
     if (sleeping) {
       // śpiący z nudów kot się budzi — to nie jest prowokacja (licznik bez zmian); drzemki kursor nie przerywa
-      if (!napping && !wakeWanted && !clock.paused) {
+      if (!napping && !wakeWanted) {
         wakeWanted = true;
         clock.wake();
       }
       return;
     }
-    if (!alive || !jumpReady || reacting || jumpWanted || clock.paused) return;
+    if (!alive || !jumpReady || reacting || jumpWanted) return;
     const now = clock.now();
     if (now - lastProvocation < PROVOCATION.gapMs) return;
     if (now - Math.max(lastProvocation, lastReaction) > PROVOCATION.windowMs) provocations = 0;
     lastProvocation = now;
     jumpWanted = PROVOCATION.reactions[provocations]!;
     provocations = (provocations + 1) % PROVOCATION.reactions.length;
+    remember();
     if (resting) clock.wake();
   }
 
@@ -409,14 +406,20 @@ export function attach(root: HTMLElement) {
   };
 
   async function life() {
+    // stan z pamięci: czynność rozpoczęta wcześniej (np. na innej podstronie) albo sen z nudów pod nieobecność
+    const pending = recall(jumpReady);
+    remember();
     const now = clock.now();
-    touched();
     const due: Record<Action, number> = { blink: now + interval.blink(), ear: now + interval.ear(), yawn: now + interval.yawn() };
     // odstęp po każdym ruchu: nic nie nakłada się ani nie następuje tuż po sobie (także zaległe zdarzenia)
     const breather = () => {
       const after = clock.now() + random(900, 1600);
       for (const action of Object.keys(due) as Action[]) due[action] = Math.max(due[action], after);
     };
+    if (pending) {
+      await react(pending);
+      breather();
+    }
     while (alive) {
       if (jumpWanted) {
         const reaction = jumpWanted;
@@ -427,21 +430,22 @@ export function attach(root: HTMLElement) {
         continue;
       }
       const [next, when] = (Object.entries(due) as [Action, number][]).reduce((a, b) => (b[1] < a[1] ? b : a));
-      // zasypianie po SLEEP_AFTER_MS bez interakcji — tylko z arkuszem klatek (przy myszy, którą da się kota obudzić)
+      // zasypianie po sleepAfter bez interakcji — tylko z arkuszem klatek (przy myszy, którą da się kota obudzić)
       const sleepAt = jumpReady ? lastInteraction + sleepAfter : Infinity;
       if (sleepAt <= when) {
         resting = true;
-        const woken = await clock.sleep(Math.max(0, sleepAt - clock.now()));
+        const woken = await clock.until(sleepAt);
         resting = false;
         if (!alive) return;
         // przerwane albo w międzyczasie była interakcja (kursor nadal przy kocie): nie zasypia
         if (woken || inZone || clock.now() < lastInteraction + sleepAfter) continue;
-        await react('sleep');
+        // od tamtej chwili, także gdy zegar się spóźnił (karta w tle) — ale nie wcześniej, niż kot mógł zasnąć
+        await react({ name: 'sleep', since: Math.max(lastInteraction + sleepAfter, jumpReadyAt) });
         breather();
         continue;
       }
       resting = true;
-      const woken = await clock.sleep(Math.max(0, when - clock.now()));
+      const woken = await clock.until(when);
       resting = false;
       if (!alive) return;
       if (woken) continue; // przerwane — np. zaczepka kursorem
@@ -464,22 +468,49 @@ export function attach(root: HTMLElement) {
       return life();
     });
   }
-  function stop() {
+  /** Koniec bieżącego życia (pamięć bez zmian). */
+  function halt() {
     wanted = false;
     alive = false;
     jumpWanted = null;
     clock.wake();
+  }
+  function stop() {
+    halt();
     showJump(null);
+    current = null; // czynność w toku przepada — kot leży w spoczynku
+    remember();
   }
   calm.addEventListener('change', () => (calm.matches ? stop() : start()));
 
-  // Warstwy pokazujemy dopiero po wczytaniu arkusza — do tego czasu statyczny regał (wyglądają identycznie).
-  Promise.all([shelf, body, head].map((img) => img.decode()))
+  // Czas płynie także w karcie w tle; po powrocie karty kot od razu nadrabia (przeglądarka przytrzymuje wtedy zegary).
+  document.addEventListener('visibilitychange', () => (document.hidden ? remember() : clock.poke()));
+  // Przed wyjściem ze strony stan trafia do pamięci. Strona przywrócona z pamięci podręcznej przeglądarki („wstecz”):
+  // w międzyczasie kot mógł żyć na innej podstronie — życie od nowa, ze stanu w pamięci.
+  addEventListener('pagehide', remember);
+  addEventListener('pageshow', (event) => {
+    if (!event.persisted || !wanted) return;
+    halt();
+    start();
+  });
+
+  // Warstwy pokazujemy dopiero po wczytaniu arkusza — do tego czasu statyczny regał (wyglądają identycznie). Gdy kot
+  // wraca w trakcie czynności z klatek autora, także po wczytaniu ich arkusza: od razu z klatką, która wypada teraz
+  // (życie rusza w tym samym zadaniu, przed odświeżeniem obrazu).
+  const pending = recall(sheetAllowed);
+  remember();
+  const early = pending && usesSheet(pending) ? loadJump() : null;
+  Promise.all([Promise.all([shelf, body, head].map((img) => img.decode())), early])
     .then(() => {
       root.dataset.zywy = '';
+      document.documentElement.removeAttribute(WAIT);
       start();
+      if (early) return;
       if ('requestIdleCallback' in window) requestIdleCallback(loadJump, { timeout: 2000 });
       else setTimeout(loadJump, 300);
     })
-    .catch(() => scene.remove());
+    .catch(() => {
+      scene.remove();
+      document.documentElement.removeAttribute(WAIT);
+    });
 }

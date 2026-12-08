@@ -375,6 +375,14 @@ a.masthead__cover {
   visibility: hidden;
 }
 
+/*
+ * Kot wraca na stronę w trakcie czynności albo śpi (pamięć między podstronami): obraz statyczny — leżący kot — ukryty,
+ * aż moduł pokaże właściwą klatkę. Atrybut ustawia skrypt w Header.astro przed regałem, zdejmuje src/scripts/batman.ts.
+ */
+html[data-batman-czeka] .batman__static {
+  visibility: hidden;
+}
+
 .batman .batman__layer {
   position: absolute;
   display: block;

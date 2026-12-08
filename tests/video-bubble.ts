@@ -397,26 +397,29 @@ try {
     assert.ok(still.equals(await page.screenshot({ clip })), 'warstwy w spoczynku różnią się od statycznego regału');
     assert.equal(new Set(sheets).size, 1, `arkusz klatek pobrany raz (${sheets.join(', ')})`);
 
-    // Dziennik klatek w samej stronie (każda zmiana atrybutów warstw: klatka głowy, klatka skoku, widoczność, ruch).
-    await page.evaluate(() => {
-      const w = window as unknown as { __batman: string[] };
-      w.__batman = [];
-      const one = (name: string) => document.querySelector<HTMLElement>(`.batman__layer--${name}`)!;
-      const [head, jump] = [one('glowa'), one('skok')];
-      const layers = ['regal', 'cialo', 'glowa', 'skok-tlo', 'skok'].map(one);
-      const record = () =>
-        w.__batman.push(
-          `${performance.now()}|${head.style.objectPosition}|${jump.hidden ? '-' : jump.style.objectPosition}|${layers.map((el) => (el.hidden ? 'H' : 'V') + el.style.transform).join('')}`,
-        );
-      for (const el of layers) new MutationObserver(record).observe(el, { attributes: true });
-    });
-    const journal = async () => {
-      const raw = await page.evaluate(() => (window as unknown as { __batman: string[] }).__batman.splice(0));
+    /** Dziennik klatek w samej stronie (każda zmiana atrybutów warstw: klatka głowy, klatka skoku, widoczność, ruch). */
+    const record = (p: Page) =>
+      p.evaluate(() => {
+        const w = window as unknown as { __batman: string[] };
+        w.__batman = [];
+        const one = (name: string) => document.querySelector<HTMLElement>(`.batman__layer--${name}`)!;
+        const [head, jump] = [one('glowa'), one('skok')];
+        const layers = ['regal', 'cialo', 'glowa', 'skok-tlo', 'skok'].map(one);
+        const record = () =>
+          w.__batman.push(
+            `${performance.now()}|${head.style.objectPosition}|${jump.hidden ? '-' : jump.style.objectPosition}|${layers.map((el) => (el.hidden ? 'H' : 'V') + el.style.transform).join('')}`,
+          );
+        for (const el of layers) new MutationObserver(record).observe(el, { attributes: true });
+      });
+    const journalOf = async (p: Page) => {
+      const raw = await p.evaluate(() => (window as unknown as { __batman: string[] }).__batman.splice(0));
       return raw.map((line) => {
         const [at, position, jump, layers] = line.split('|');
         return { at: Number(at), frame: frameAt.get(position!), jump: jump === '-' ? null : (jumpAt.get(jump!) ?? '?'), layers: layers! };
       });
     };
+    await record(page);
+    const journal = () => journalOf(page);
     const geometry = () =>
       page.evaluate(() => ({
         masthead: document.querySelector('.masthead')!.getBoundingClientRect().height,
@@ -608,36 +611,30 @@ try {
     });
     assert.ok(navOk, 'nawigacja pod regałem klikalna');
 
-    // Nagłówek poza ekranem albo karta w tle: kot stoi (zero zmian klatek przez minutę).
-    // (IntersectionObserver działa w rytmie renderowania, nie zegara strony — stąd krótkie prawdziwe czekanie)
-    const settle = async () => {
-      await page.waitForTimeout(300);
-      await journal();
-    };
+    // Czas płynie zawsze (decyzja autora 2026-12-08): z nagłówkiem poza ekranem kot zasypia z nudów, w karcie w tle
+    // śpi dalej, po powrocie też — dopóki kursor się nie zbliży.
+    const tab = (hidden: boolean) =>
+      page.evaluate((value) => {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => value });
+        document.dispatchEvent(new Event('visibilitychange'));
+      }, hidden);
     await page.mouse.move(5, 5);
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-    await settle();
     await page.clock.runFor(60_000);
-    assert.deepEqual(await journal(), [], 'animacja poza ekranem');
+    expectAsleep(await journal(), 'poza ekranem czas płynie: zasypia z nudów');
     await page.evaluate(() => scrollTo(0, 0));
-    await page.evaluate(() => {
-      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
-      document.dispatchEvent(new Event('visibilitychange'));
-    });
-    await settle();
+    await tab(true);
     await page.clock.runFor(60_000);
-    assert.deepEqual(await journal(), [], 'animacja w karcie w tle');
-    await page.evaluate(() => {
-      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
-      document.dispatchEvent(new Event('visibilitychange'));
-    });
-    await settle();
-    await page.clock.runFor(20_000);
-    assert.ok((await journal()).length > 0, 'po powrocie do karty kot znów żyje');
+    await tab(false);
+    await page.clock.runFor(5000);
+    assert.ok((await journal()).every((e) => e.jump === 'Z6'), 'w karcie w tle i po powrocie śpi dalej');
+    await enter();
+    await page.clock.runFor(1500);
+    expectWake(await journal(), 'po powrocie do karty budzi go kursor');
     assert.deepEqual(errors, []);
     await ctx.close();
 
-    // Animacja przerwana (karta w tle): od razu oryginał.
+    // Karta w tle w trakcie animacji: czas płynie, więc animacja trwa dalej i kończy się o czasie oryginałem.
     const trial = await decidedContext({ viewport: { width: 1440, height: 900 } });
     const trialPage = await trial.newPage();
     await trialPage.addInitScript('window.__name = (fn) => fn');
@@ -658,9 +655,15 @@ try {
       Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
       document.dispatchEvent(new Event('visibilitychange'));
     });
+    assert.ok(await trialPage.locator('.batman__layer--skok').isVisible(), 'karta w tle w trakcie animacji: animacja trwa');
+    await trialPage.clock.runFor(3500);
+    await trialPage.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
     assert.ok(
       (await trialPage.locator('.batman__layer--skok').isHidden()) && (await trialPage.locator('.batman__layer--glowa').isVisible()),
-      'karta w tle w trakcie animacji: od razu oryginał',
+      'karta w tle: po czasie animacji oryginał',
     );
     await trial.close();
 
@@ -679,8 +682,148 @@ try {
     assert.ok(!calmSub.decor.some((u) => /batman-(skok-)?[12]x|\/batman\.[\w-]+\.js/.test(u)), `ograniczony ruch: pobrano ${calmSub.decor.join(', ')}`);
     assert.equal(await calmSub.page.locator('.batman[data-zywy], .batman__scene').count(), 0, 'ograniczony ruch: bez animacji');
     await still2.close();
+
+    // ---------- Pamięć między podstronami (decyzja autora 2026-12-08): czas kota płynie także pod nieobecność ----------
+    {
+      const ctx = await decidedContext({ viewport: { width: 1440, height: 900 } });
+      await ctx.addInitScript('window.__name = (fn) => fn');
+      await ctx.addInitScript(() => (Math.random = () => 0.1));
+      // Od początku każdej strony: atrybut „czeka” na <html> (obraz statyczny ukryty), wstawienie regału przez parser,
+      // ożycie kota i kadr zaraz po nim — w tym samym zadaniu, przed odświeżeniem obrazu.
+      await ctx.addInitScript(() => {
+        const w = window as unknown as { __kot: string[] };
+        w.__kot = [];
+        const pose = () => {
+          const jump = document.querySelector<HTMLElement>('.batman__layer--skok');
+          return !jump || jump.hidden ? '-' : jump.style.objectPosition;
+        };
+        new MutationObserver((records) => {
+          for (const r of records) {
+            if (r.type === 'childList') {
+              for (const node of r.addedNodes) if (node instanceof HTMLElement && node.classList.contains('batman')) w.__kot.push('regał');
+            } else if (r.attributeName === 'data-batman-czeka') {
+              w.__kot.push(r.oldValue === null ? 'czeka' : 'koniec');
+            } else if (r.attributeName === 'data-zywy') {
+              w.__kot.push('żywy');
+              queueMicrotask(() => w.__kot.push(`klatka ${pose()}`));
+            }
+          }
+        }).observe(document, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['data-batman-czeka', 'data-zywy'] });
+      });
+      const page = await ctx.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.clock.install();
+      const go = (path: string) => page.goto(new URL(path, base).href, { waitUntil: 'load' });
+      const events = async () => {
+        const raw = await page.evaluate(() => (window as unknown as { __kot: string[] }).__kot.splice(0));
+        return raw.map((e) => (e.startsWith('klatka ') ? `klatka ${e === 'klatka -' ? 'oryginał' : (jumpAt.get(e.slice(7)) ?? '?')}` : e));
+      };
+      const lives = () => page.locator('.batman[data-zywy]').waitFor();
+      const sheetDecoded = async () => {
+        await page.waitForFunction(() => document.querySelector<HTMLImageElement>('.batman__layer--skok')!.naturalWidth > 0);
+        await page.evaluate(() => Promise.all([...document.querySelectorAll<HTMLImageElement>('.batman__layer--skok, .batman__layer--skok-tlo')].map((img) => img.decode())));
+      };
+      const provoke = async () => {
+        const box = (await page.locator('.batman').boundingBox())!;
+        await page.mouse.move(box.x - 250, box.y + 120, { steps: 2 });
+        await page.clock.runFor(400);
+        await page.mouse.move(box.x + CAT.x + CAT.width / 2, box.y + CAT.y + CAT.height / 2, { steps: 4 });
+        await page.clock.runFor(400);
+      };
+      const memory = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('ultras:batman') ?? 'null'));
+      const now = () => page.evaluate(() => Date.now());
+      const clockOrigin = () => page.evaluate(() => Date.now() - performance.now());
+      const id = (frame: number) => (isJumpRest(frame) ? null : `S${JUMP_SAME[frame] ?? frame}`);
+
+      // Pierwsza wizyta: kot w spoczynku — obraz statyczny od początku, moduł jak dotąd dopiero po wczytaniu strony.
+      await go('errata/');
+      await page.clock.runFor(4000);
+      await lives();
+      assert.deepEqual(await events(), ['regał', 'żywy', 'klatka oryginał'], 'pierwsza wizyta: bez ukrywania obrazu statycznego');
+      await page.clock.runFor(2000);
+      await sheetDecoded();
+      await page.clock.pauseAt((await now()) + 1000);
+      const fresh = await memory();
+      assert.deepEqual([fresh.v, fresh.act, fresh.provocations, fresh.away], [1, null, 0, 0], 'pamięć karty: kot w spoczynku');
+
+      // 1. i 2. zaczepka: „Haps”; 3.: chowanie się za regał — w pamięci z początkiem. Po ok. 4 s przejście na inną
+      // podstronę: kot jest jeszcze za regałem (wychyla się) i od tej klatki ciągnie dalej, w czasach manifestu.
+      await provoke();
+      await page.clock.runFor(3500);
+      await provoke();
+      await page.clock.runFor(3500);
+      await provoke();
+      const hide = (await memory()).act as { name: string; since: number };
+      assert.equal(hide?.name, 'hide', 'trzecia zaczepka: chowanie się (w pamięci karty)');
+      await page.clock.runFor(4000);
+      await go('media/');
+      await lives();
+      const elapsed = (await now()) - hide.since;
+      let end = 0;
+      const current = JUMP_STEPS.find((step) => (end += step.ms) > elapsed)!;
+      assert.ok(id(current.frame)?.startsWith('S'), `po ${elapsed} ms kot jest za regałem (klatka ${current.frame})`);
+      assert.deepEqual(
+        await events(),
+        ['czeka', 'regał', 'żywy', 'koniec', `klatka ${id(current.frame)}`],
+        'powrót w trakcie chowania się: obraz statyczny ukryty, zanim parser wstawi regał, aż do ożycia kota — od razu z klatką, która wypada teraz',
+      );
+      await record(page);
+      const origin = await clockOrigin();
+      await page.clock.runFor(16_485 - elapsed + 300);
+      const rest: { id: string | null; at: number }[] = [];
+      let start = 0;
+      for (const step of JUMP_STEPS) {
+        if (start + step.ms > elapsed && rest.at(-1)?.id !== id(step.frame)) rest.push({ id: id(step.frame), at: hide.since + Math.max(start, elapsed) });
+        start += step.ms;
+      }
+      const seen = [{ id: id(current.frame), at: hide.since + elapsed }];
+      for (const e of await journalOf(page)) if (seen.at(-1)!.id !== e.jump) seen.push({ id: e.jump, at: e.at + origin });
+      assert.deepEqual(seen.map((e) => e.id), rest.map((e) => e.id), 'dalszy ciąg chowania się: klatki autora po kolei');
+      assert.ok(
+        seen.every((e, i) => i === 0 || Math.abs(e.at - rest[i]!.at) <= 25),
+        `dalszy ciąg chowania się: czasy z manifestu liczone od początku na poprzedniej stronie (${seen.map((e, i) => Math.round(e.at - rest[i]!.at)).join('/')} ms)`,
+      );
+      assert.equal(seen.at(-1)!.id, null, 'na końcu oryginał');
+      assert.equal((await memory()).act, null, 'po czynności pamięć: spoczynek');
+
+      // Pod nieobecność (strona główna, bez regału) kot zasypia z nudów: po powrocie śpi od razu, bez ponownego
+      // zasypiania i bez mignięcia obrazu statycznego; budzi go dopiero kursor.
+      await go('');
+      await page.clock.runFor(60_000);
+      await go('errata/');
+      await lives();
+      assert.deepEqual(await events(), ['czeka', 'regał', 'żywy', 'koniec', 'klatka Z6'], 'zasnął pod nieobecność: po powrocie od razu śpi');
+      await record(page);
+      await page.clock.runFor(10_000);
+      assert.deepEqual(await journalOf(page), [], 'śpi bez zapętlania');
+      await provoke();
+      await page.clock.runFor(1500);
+      expectWake(await journalOf(page), 'zasnął pod nieobecność: budzi go kursor');
+
+      // Seria zaczepek trwa między podstronami: dwa „Haps” tutaj, trzecia zaczepka na innej podstronie = chowanie się.
+      // Kot w spoczynku: obraz statyczny od początku, moduł dopiero po wczytaniu strony.
+      await provoke();
+      await page.clock.runFor(3500);
+      await provoke();
+      await page.clock.runFor(3500);
+      await go('archiwum/');
+      await page.clock.runFor(3000);
+      await lives();
+      assert.deepEqual(await events(), ['regał', 'żywy', 'klatka oryginał'], 'kot w spoczynku: bez ukrywania obrazu statycznego');
+      await page.clock.runFor(2000);
+      await sheetDecoded();
+      await record(page);
+      await provoke();
+      await page.clock.runFor(1000);
+      const third = await journalOf(page);
+      assert.ok(third.some((e) => e.jump?.startsWith('S')) && third.every((e) => !e.jump?.startsWith('H')), 'trzecia zaczepka na innej podstronie: chowanie się');
+      assert.deepEqual(errors, []);
+      await ctx.close();
+    }
   }
-  step('Batman: w spoczynku identyczny z obrazem statycznym; mruga, rusza uszami i ziewa (z odchyleniem głowy, czasy autora, 2,4 s); na 1. i 2. prowokację kursorem „Haps” (28 klatek autora), na 3. ucieka za regał (50 klatek), na 4. ziewa i od razu zasypia na ok. minutę (kursor nie budzi); zasypia też sam po 45–60 s bez interakcji, śpi bez zapętlania i innych ruchów do zbliżenia kursora, budzi się według manifestu (obudzenie to nie prowokacja); każda animacja po kolei w czasach z manifestu, raz, bez restartu w trakcie, następna dopiero po odsunięciu kursora, potem licznik od zera; przerwane w karcie w tle; potem dokładnie oryginał; bez myszy arkusz się nie pobiera; stoi poza ekranem, w karcie w tle i przy ograniczonym ruchu');
+  step('Batman: w spoczynku identyczny z obrazem statycznym; mruga, rusza uszami i ziewa (z odchyleniem głowy, czasy autora, 2,4 s); na 1. i 2. prowokację kursorem „Haps” (28 klatek autora), na 3. ucieka za regał (50 klatek), na 4. ziewa i od razu zasypia na ok. minutę (kursor nie budzi); zasypia też sam po 45–60 s bez interakcji, śpi bez zapętlania i innych ruchów do zbliżenia kursora, budzi się według manifestu (obudzenie to nie prowokacja); każda animacja po kolei w czasach z manifestu, raz, bez restartu w trakcie, następna dopiero po odsunięciu kursora, potem licznik od zera; potem dokładnie oryginał; czas płynie także poza ekranem i w karcie w tle; bez myszy arkusz się nie pobiera; przy ograniczonym ruchu statyczny');
+  step('Batman — pamięć między podstronami: powrót w trakcie chowania się = dalszy ciąg od klatki, która wypada teraz (czasy liczone od początku na poprzedniej stronie), bez mignięcia obrazu statycznego; zasypia pod nieobecność i po powrocie od razu śpi; seria zaczepek trwa między podstronami; kot w spoczynku — bez zmian w ładowaniu');
 
   // ---------- Strona główna: losowa lektura na okładce książki Ultrasa ----------
   for (const width of [1440, 1024]) {
@@ -938,8 +1081,10 @@ try {
       if (path === 'media/') await v.page.locator('[data-media-video]').evaluate((video: HTMLVideoElement) => video.play().catch(() => undefined));
       if (path === 'szukaj/') await v.page.locator('#q').fill('góra');
       await v.page.waitForTimeout(800);
-      const kept = await v.page.evaluate(() => ({ cookie: document.cookie, local: Object.keys(localStorage), session: Object.keys(sessionStorage) }));
-      const session = name === 'desktop' ? ['ultras:okladka'] : [];
+      // od 1024 px: adres lektury z okładki, a od pierwszej strony z regałem (podstrony) także stan kota
+      if (name === 'desktop' && path !== '') await v.page.locator('.batman[data-zywy]').waitFor();
+      const kept = await v.page.evaluate(() => ({ cookie: document.cookie, local: Object.keys(localStorage), session: Object.keys(sessionStorage).sort() }));
+      const session = name !== 'desktop' ? [] : path === '' ? ['ultras:okladka'] : ['ultras:batman', 'ultras:okladka'];
       assert.deepEqual(kept, { cookie: '', local, session }, `${name} /${path}: zapisy w przeglądarce`);
       const href = await v.page.locator('.footer__links a', { hasText: link.text }).getAttribute('href');
       assert.equal(new URL(href!, v.page.url()).href, new URL(link.path, base).href, `${name} /${path}: „${link.text}” w stopce`);
@@ -959,7 +1104,7 @@ try {
       assert.equal(await v.page.locator('[data-consent]').count(), 0, `${name}: bez banera`);
       await v.ctx.close();
     }
-    step('prywatność (bez statystyk): bez banera; zero ciasteczek, localStorage i połączeń z innymi serwisami (desktop i telefon, nagrania, wyszukiwarka); w sessionStorage tylko adres lektury z okładki; „Prywatność” w stopce');
+    step('prywatność (bez statystyk): bez banera; zero ciasteczek, localStorage i połączeń z innymi serwisami (desktop i telefon, nagrania, wyszukiwarka); w sessionStorage tylko adres lektury z okładki i stan kota na regale; „Prywatność” w stopce');
   } else {
     for (const { name, ...options } of devices) {
       const v = await visitor(options);
@@ -1006,7 +1151,7 @@ try {
       await tour(v, name, ['ultras:zgoda'], { text: 'Ustawienia cookies', path: 'prywatnosc/#ustawienia' });
       await v.ctx.close();
     }
-    step('zgoda — „Tylko niezbędne”: zapis wyboru z wersją i datą, baner nie wraca; na całej stronie (nagrania, wyszukiwarka, książka; desktop i telefon) zero ciasteczek i połączeń z innymi serwisami, Google Analytics się nie ładuje; w przeglądarce tylko decyzja i adres lektury z okładki');
+    step('zgoda — „Tylko niezbędne”: zapis wyboru z wersją i datą, baner nie wraca; na całej stronie (nagrania, wyszukiwarka, książka; desktop i telefon) zero ciasteczek i połączeń z innymi serwisami, Google Analytics się nie ładuje; w przeglądarce tylko decyzja, adres lektury z okładki i stan kota na regale');
 
     {
       const v = await visitor();

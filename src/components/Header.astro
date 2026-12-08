@@ -8,7 +8,7 @@ import batmanSheet2x from '../assets/brand/batman-2x.webp';
 import batmanJump1x from '../assets/brand/batman-skok-1x.webp';
 import batmanJump2x from '../assets/brand/batman-skok-2x.webp';
 import table from '../assets/brand/stolik-herbata.webp';
-import { DISPLAY_HEIGHT } from '../../core/batman.ts';
+import { DISPLAY_HEIGHT, MEMORY_KEY, MEMORY_VERSION } from '../../core/batman.ts';
 import { COVER_REGION } from '../../core/cover.ts';
 import { getSettings, href } from '../lib/site.ts';
 import VideoSpeechBubble from './VideoSpeechBubble.astro';
@@ -42,6 +42,17 @@ async function decor(src: typeof shelf, height: number) {
   return { width, height, srcset: `${one!.src} 1x, ${two!.src} 2x` };
 }
 const decorations = aside === 'decor' ? { shelf: await decor(shelf, DISPLAY_HEIGHT), table: await decor(table, 105) } : undefined;
+/**
+ * Kot wraca na stronę w trakcie czynności albo śpi (pamięć w karcie, core/batman.ts: Memory, `away` i `sleepAt`):
+ * zanim przeglądarka pokaże regał, obraz statyczny (leżący kot) chowa się do pierwszej właściwej klatki — inaczej
+ * mignąłby. Atrybut na <html> zdejmuje moduł animacji, a gdyby się nie wczytał — ten skrypt po 4 s. Zwykły skrypt
+ * w miejscu, przed regałem (moduły ruszają dopiero po przetworzeniu strony); warunki jak w starterze niżej.
+ */
+const batmanWait =
+  `try{var m=JSON.parse(sessionStorage.getItem(${JSON.stringify(MEMORY_KEY)})),t=Date.now(),h=document.documentElement;` +
+  `if(m&&m.v===${MEMORY_VERSION}&&(m.away===null||t<m.away||(m.sleepAt!==null&&t>=m.sleepAt))` +
+  `&&matchMedia(${JSON.stringify(WIDE)}).matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches)` +
+  `{h.setAttribute('data-batman-czeka','');setTimeout(function(){h.removeAttribute('data-batman-czeka')},4000)}}catch(e){}`;
 /** Napis na okładce (src/scripts/cover-title.ts): obszar okładki w % postaci, żeby skalował się razem z nią. */
 const coverBox = {
   left: `${(COVER_REGION.x / mascot.width) * 100}%`,
@@ -108,6 +119,7 @@ const nav = [
             </picture>
             {/* Regał z Batmanem: statyczny obraz z oryginału; od 1024 px, po wczytaniu strony, skrypt kładzie na nim
                 warstwy animacji (src/scripts/batman.ts) — tylko bez prefers-reduced-motion. */}
+            <script is:inline set:html={batmanWait} />
             <div
               class="masthead__decor masthead__decor--shelf batman"
               data-batman
@@ -165,7 +177,8 @@ const nav = [
   }
 
   // Batman ożywa dopiero po wczytaniu strony, od 1024 px i bez prefers-reduced-motion; inaczej zostaje statyczny
-  // regał i nic więcej się nie pobiera (ani moduł, ani arkusz klatek).
+  // regał i nic więcej się nie pobiera (ani moduł, ani arkusz klatek). Wyjątek: kot wraca na stronę w trakcie
+  // czynności albo śpi (atrybut od skryptu przed regałem) — wtedy od razu, bo do tego czasu regału nie widać.
   for (const root of document.querySelectorAll<HTMLElement>('[data-batman]')) {
     const wide = matchMedia(root.dataset.batmanMedia || 'all');
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -177,7 +190,8 @@ const nav = [
       calm.removeEventListener('change', start);
       const go = () => void import('../scripts/batman.ts').then(({ attach }) => attach(root));
       const later = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 600));
-      if (document.readyState === 'complete') later();
+      if (document.documentElement.hasAttribute('data-batman-czeka')) go();
+      else if (document.readyState === 'complete') later();
       else addEventListener('load', later, { once: true });
     };
     wide.addEventListener('change', start);

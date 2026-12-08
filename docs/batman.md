@@ -5,6 +5,7 @@ na stronie głównej jest dymek z nagraniem). Od 1024 px, po wczytaniu strony, k
 do czasu ziewa, a zaczepiany kursorem reaguje: przy pierwszym i drugim wejściu kursora na kota „Haps” (unosi zad i dwa
 razy próbuje złapać kursor łapą), przy trzecim ucieka za regał, trzy razy się wychyla i wraca na półkę, przy czwartym
 ziewa i od razu zasypia na ok. minutę (wtedy kursor go nie budzi, budzi się sam). Zasypia też sam po 45–60 s bez interakcji i śpi, dopóki kursor się do niego nie zbliży.
+Żyje dalej także wtedy, gdy go nie widać, i pamięta swój stan między podstronami (niżej: „Pamięć między podstronami”).
 
 ## Pliki
 
@@ -21,8 +22,9 @@ ziewa i od razu zasypia na ok. minutę (wtedy kursor go nie budzi, budzi się sa
 | `scripts/batman.ts` (`npm run batman:frames`) | Generator: z oryginału wycina kota, odtwarza regał pod nim, robi klatki głowy. |
 | `src/assets/brand/batman-1x.webp`, `batman-2x.webp` | Arkusze klatek w rozmiarze wyświetlania (1× i 2×), wynik generatora. |
 | `src/assets/brand/batman-skok-1x.webp`, `batman-skok-2x.webp` | Arkusze chowania się i „Haps”: tło regału bez obszaru kota i kadr każdej różnej klatki autora. |
-| `core/batman.ts` | Układ arkuszy, lista klatek, kroki chowania się (z manifestu), tempo etapów, zaczepka — wspólne dla generatora, nagłówka i skryptu. |
+| `core/batman.ts` | Układ arkuszy, lista klatek, kroki chowania się (z manifestu), tempo etapów, zaczepka, czynności kota (`actShots`, `actEnd`) i pamięć między podstronami (`Memory`, `settle`) — wspólne dla generatora, nagłówka i skryptu. |
 | `src/scripts/batman.ts` | Animacja: mały automat stanów w TypeScripcie, bez bibliotek. |
+| `src/components/Header.astro` | Regał, starter modułu i skrypt przed regałem, który ukrywa obraz statyczny, gdy kot wraca w trakcie czynności. |
 
 Podgląd warstw i klatek w pełnej rozdzielczości (PNG): `npm run batman:frames -- --podglad <katalog>`.
 Generator trzeba uruchomić ponownie po zmianie oryginału, klatek ziewnięcia lub chowania się albo wysokości regału
@@ -193,7 +195,7 @@ Pakiet autora `batman-zasypianie-dla-claude.zip` (2026-12-06; rozpakowany lokaln
   o kolejne 30–90 s. Każda animacja odtwarza się raz, w całości;
   wejścia kursora w trakcie się nie liczą i niczego nie restartują. Jeśli kot akurat mruga albo ziewa, reakcja
   zaczyna się po tym ruchu; w trakcie nie ma innych ruchów kota. Tylko precyzyjny kursor (mysz) — bez niego arkusz klatek
-  w ogóle się nie pobiera. Karta w tle albo nagłówek poza ekranem w trakcie: od razu oryginał.
+  w ogóle się nie pobiera.
 - Zasypianie: samo, po 45–60 s (losowo; `SLEEP_AFTER_MS`) bez interakcji z kotem — interakcja to kursor przy kocie
   (obszar zaczepki) i każda reakcja; z kursorem przy kocie nie zasypia. Albo jako drzemka po ziewnięciu na 4. zaczepkę (wyżej). Sen z nudów trwa bez
   zapętlania i bez innych ruchów (nie mruga, nie ziewa), także po powrocie do karty, aż kursor wejdzie na kota —
@@ -202,10 +204,45 @@ Pakiet autora `batman-zasypianie-dla-claude.zip` (2026-12-06; rozpakowany lokaln
   arkusza nie ma, a śpiącego kota nie dałoby się obudzić).
 - Zawsze jeden ruch naraz (ziewnięcie nigdy w trakcie mrugania ani ruchu ucha, „Haps” ani chowania się); po każdym
   co najmniej ok. 1 s przerwy. Poza „Haps” i chowaniem się kot się nie przesuwa — zmienia się tylko klatka głowy.
-- Czas animacji stoi, gdy karta jest w tle albo regał poza ekranem.
+- Czas płynie zawsze — także w karcie w tle, z regałem poza ekranem i na innych stronach (niżej). Do 2026-12-08
+  stał, a przerwana animacja wracała od razu do oryginału.
 - `prefers-reduced-motion: reduce`: statyczny regał, nic dodatkowego się nie pobiera; włączenie tej opcji
-  w trakcie zatrzymuje kota w spoczynku.
+  w trakcie zatrzymuje kota w spoczynku (czynność w toku przepada).
 - Poniżej 1024 px bez zmian: regału nie ma i nic się nie pobiera.
+
+## Pamięć między podstronami
+
+Prośba autora (2026-12-08): kot „schował się, ja przychodzę na główną stronę, potem wracam, on wykonał tę akcję
+w tle”. Kot żyje dalej także wtedy, gdy go nie widać.
+
+- **Pamięć w karcie przeglądarki.** sessionStorage `ultras:batman` (`Memory` w `core/batman.ts`): czynność w toku
+  z jej początkiem (ms epoki, `Date.now()`) i — przy drzemce — długością snu, seria zaczepek (ile było, ostatnia
+  prowokacja, koniec ostatniej reakcji), ostatnia interakcja i czas do zaśnięcia z nudów. Bez identyfikatorów, znika
+  po zamknięciu karty (`docs/prywatnosc.md`). Zapis przy każdej czynności i zaczepce, przy ukryciu karty i przy
+  wyjściu ze strony (`pagehide`). Uszkodzony zapis albo inna wersja (`MEMORY_VERSION`) = kot od nowa.
+- **Czynności** (`actShots`, `actEnd`) to przebiegi o stałym czasie, według manifestów autora: „Haps” 2955 ms,
+  chowanie się 16 485 ms, drzemka (ziewnięcie, zasypianie, sen 55–65 s, obudzenie), obudzenie 880 ms; sen z nudów
+  trwa do zbliżenia kursora. Klatka „na teraz” wynika z początku czynności; skrypt pomija klatki, które już minęły.
+- **Powrót na stronę** (kolejna podstrona, odświeżenie, „wstecz”) — `settle` liczy, co działo się pod nieobecność:
+  - czynność w toku trwa dalej od klatki, która wypada teraz: np. po 5 s kot jest jeszcze za regałem i za chwilę się
+    wychyli, a po pół minucie leży już na półce;
+  - po zakończonej czynności kot był w spoczynku (jej koniec to ostatnia reakcja i interakcja);
+  - po 45–60 s bez interakcji kot zasnął z nudów — po powrocie od razu śpi, bez ponownego zasypiania; budzi go kursor;
+  - seria zaczepek trwa: dwa „Haps” na jednej podstronie, trzecia zaczepka na innej = chowanie się (seria przepada
+    po 10 s bez prowokacji, jak dotąd).
+  Strona przywrócona z pamięci podręcznej przeglądarki („wstecz”, `pageshow` z `persisted`) wczytuje stan od nowa,
+  bo kot mógł w tym czasie żyć na innej podstronie.
+- **Bez mignięcia.** Gdy kot wraca w trakcie czynności albo śpi, skrypt w `Header.astro` — zwykły, tuż przed regałem,
+  więc zanim przeglądarka go pokaże — ustawia na `<html>` atrybut `data-batman-czeka` (podpowiedź w pamięci: `away`,
+  `sleepAt`). Obraz statyczny z leżącym kotem jest wtedy ukryty, moduł ładuje się od razu (nie po wczytaniu strony)
+  i razem z arkuszem klatek autora pokazuje od razu klatkę, która wypada teraz — w tym samym zadaniu, przed
+  odświeżeniem obrazu. Przez tę chwilę regału nie widać — w pomiarze lokalnym 0,05–0,1 s, mniej więcej tyle, ile
+  zwykle wczytuje się sam obrazek regału (2026-12-08: przejście linkiem w trakcie chowania się, zero klatek obrazu
+  z leżącym kotem). Gdyby moduł się nie wczytał, obraz statyczny wraca po 4 s. Kot w spoczynku: wszystko jak dotąd,
+  obraz statyczny od początku.
+- **Karta w tle.** Przeglądarka przytrzymuje wtedy zegary; po powrocie karty kot od razu nadrabia czas.
+- **Testy:** `tests/core.test.ts` (czynności, zapis, `settle`) i krok „Batman — pamięć między podstronami”
+  w `npm run test:video`.
 
 ## Wydajność
 
@@ -216,7 +253,8 @@ Pakiet autora `batman-zasypianie-dla-claude.zip` (2026-12-06; rozpakowany lokaln
   i zdekodowanym przed pierwszym ruchem — bez migotania.
 - Arkusz chowania się, „Haps” i zasypiania (225 KB przy 1×, 613 KB przy 2×; wszystkie klatki naraz) pobiera się w tle dopiero po ożyciu
   kota, w wolnej chwili przeglądarki i tylko przy precyzyjnym kursorze; animacja jest możliwa dopiero po jego
-  zdekodowaniu — bez mignięć.
+  zdekodowaniu — bez mignięć. Wyjątek: kot wraca na stronę w trakcie czynności albo śpi — wtedy moduł i oba arkusze
+  od razu (zwykle z pamięci podręcznej przeglądarki), przed pokazaniem regału.
 - Klatka to `object-position` w arkuszu; warstwy mają `contain: strict`. Nic nie zmienia układu strony ani
   wysokości nagłówka; regał nie przechwytuje kliknięć.
 
