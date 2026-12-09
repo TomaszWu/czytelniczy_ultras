@@ -14,10 +14,11 @@ tags:
   - błędywksiążkach
 publishedAt: "2024-05-01"
 createdAt: "2024-05-01T17:58:34.000Z"
-updatedAt: "2026-11-29T20:07:13.949Z"
+updatedAt: "2026-12-09T18:11:27.614Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Znak
     errataStatus: unknown
 photos:
   - file: ./foto-4c1b4dfca9c2.webp

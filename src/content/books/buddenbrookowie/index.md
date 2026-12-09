@@ -10,10 +10,11 @@ tags:
   - boodenbrookowie
 publishedAt: "2026-08-10"
 createdAt: "2026-08-10T16:40:46.000Z"
-updatedAt: "2026-12-02T18:59:02.492Z"
+updatedAt: "2026-12-09T18:11:27.463Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: W.A.B.
     errataStatus: unknown
 photos:
   - file: ./foto-699edc83caf1.webp

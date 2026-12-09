@@ -15,10 +15,11 @@ tags:
   - recenzja
 publishedAt: "2025-02-01"
 createdAt: "2025-02-01T11:15:15.000Z"
-updatedAt: "2026-11-29T20:07:13.566Z"
+updatedAt: "2026-12-09T18:11:27.562Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Znak
     errataStatus: unknown
 photos:
   - file: ./foto-720120ce1a74.webp

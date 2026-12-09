@@ -10,10 +10,11 @@ tags:
   - bledywksiazkach
 publishedAt: "2026-04-12"
 createdAt: "2026-04-12T09:06:39.000Z"
-updatedAt: "2026-11-29T20:07:14.036Z"
+updatedAt: "2026-12-09T18:11:27.626Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Filtry
     errataStatus: unknown
 photos:
   - file: ./foto-e2f5ad0d2c06.webp

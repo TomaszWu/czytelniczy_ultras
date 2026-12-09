@@ -13,10 +13,11 @@ tags:
   - americandream
 publishedAt: "2024-05-03"
 createdAt: "2024-05-03T17:05:15.000Z"
-updatedAt: "2026-11-29T20:07:13.071Z"
+updatedAt: "2026-12-09T18:11:27.460Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Rebis
     errataStatus: unknown
 photos:
   - file: ./foto-02164257c723.webp

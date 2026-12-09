@@ -18,10 +18,11 @@ tags:
   - błedywksiążkach
 publishedAt: "2024-03-17"
 createdAt: "2024-03-17T18:00:56.000Z"
-updatedAt: "2026-11-29T20:07:13.221Z"
+updatedAt: "2026-12-09T18:11:27.487Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Znak
     errataStatus: unknown
 photos:
   - file: ./foto-ff9f0aaeb0a1.webp

@@ -18,10 +18,11 @@ tags:
   - recenzjaksiazki
 publishedAt: "2023-07-01"
 createdAt: "2023-07-01T07:05:00.000Z"
-updatedAt: "2026-11-29T20:07:13.703Z"
+updatedAt: "2026-12-09T18:11:27.583Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Czarne
     errataStatus: unknown
 photos:
   - file: ./foto-6778b0aaca92.webp

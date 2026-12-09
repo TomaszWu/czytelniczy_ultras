@@ -21,10 +21,11 @@ tags:
   - biblioteka
 publishedAt: "2023-12-17"
 createdAt: "2023-12-17T11:14:28.000Z"
-updatedAt: "2026-11-29T20:07:13.750Z"
+updatedAt: "2026-12-09T18:11:27.591Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Wojciech Ganczarek (wydanie własne)
     errataStatus: unknown
 photos:
   - file: ./foto-74b9a1b277c4.webp

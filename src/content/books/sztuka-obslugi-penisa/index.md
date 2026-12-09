@@ -24,10 +24,11 @@ tags:
   - czytam
 publishedAt: "2024-10-20"
 createdAt: "2024-10-20T18:07:55.000Z"
-updatedAt: "2026-11-29T20:07:13.832Z"
+updatedAt: "2026-12-09T18:11:27.595Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Agora
     errataStatus: unknown
 photos:
   - file: ./foto-3a2bd7a0b1e5.webp

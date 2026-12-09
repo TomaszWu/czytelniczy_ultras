@@ -11,10 +11,11 @@ tags:
   - błędywksiążkach
 publishedAt: "2026-02-22"
 createdAt: "2026-02-22T08:20:09.000Z"
-updatedAt: "2026-12-02T18:59:02.510Z"
+updatedAt: "2026-12-09T18:11:27.479Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Marginesy
     errataStatus: unknown
 photos:
   - file: ./foto-04fb1cb70973.webp

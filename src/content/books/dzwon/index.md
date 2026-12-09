@@ -8,10 +8,11 @@ tags:
   - niemamwenynahasztagi
 publishedAt: "2025-07-27"
 createdAt: "2025-07-27T17:56:27.000Z"
-updatedAt: "2026-11-29T20:07:13.242Z"
+updatedAt: "2026-12-09T18:11:27.492Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Rebis
     errataStatus: unknown
 photos:
   - file: ./foto-11ac2fc548a9.webp

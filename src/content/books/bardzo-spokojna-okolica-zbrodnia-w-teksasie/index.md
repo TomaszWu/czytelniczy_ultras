@@ -28,10 +28,11 @@ tags:
   - reportarz
 publishedAt: "2023-08-15"
 createdAt: "2023-08-15T08:34:55.000Z"
-updatedAt: "2026-11-29T20:07:13.063Z"
+updatedAt: "2026-12-09T18:11:27.459Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Czarne
     errataStatus: unknown
 photos:
   - file: ./foto-bc77f7c6f2d6.webp

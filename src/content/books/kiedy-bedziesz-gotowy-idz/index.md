@@ -24,10 +24,11 @@ tags:
   - berberyspospolity
 publishedAt: "2025-11-10"
 createdAt: "2025-11-10T08:30:00.000Z"
-updatedAt: "2026-11-29T20:07:13.337Z"
+updatedAt: "2026-12-09T18:11:27.514Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Wydawnictwo IX
     errataStatus: unknown
 photos:
   - file: ./foto-28cd657ff06d.webp

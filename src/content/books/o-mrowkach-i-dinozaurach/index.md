@@ -23,10 +23,11 @@ tags:
   - recenzjaksiazki
 publishedAt: "2023-04-08"
 createdAt: "2023-04-08T09:42:17.000Z"
-updatedAt: "2026-11-29T20:07:13.517Z"
+updatedAt: "2026-12-09T18:11:27.552Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Rebis
     errataStatus: unknown
 photos:
   - file: ./foto-714233008361.webp

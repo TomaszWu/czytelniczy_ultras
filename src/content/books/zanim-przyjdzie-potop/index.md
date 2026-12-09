@@ -13,10 +13,11 @@ tags:
   - błędywksiążkach
 publishedAt: "2024-04-21"
 createdAt: "2024-04-21T14:34:45.000Z"
-updatedAt: "2026-11-29T20:07:14.052Z"
+updatedAt: "2026-12-09T18:11:27.628Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Mova
     translators:
       - Barbara Bardadyn
     errataStatus: unknown

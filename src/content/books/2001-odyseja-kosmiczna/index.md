@@ -21,10 +21,11 @@ tags:
   - recenzjaksiazki
 publishedAt: "2023-07-25"
 createdAt: "2023-07-25T17:07:13.000Z"
-updatedAt: "2026-11-29T20:07:13.006Z"
+updatedAt: "2026-12-09T18:11:27.444Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Amber
     errataStatus: unknown
 photos:
   - file: ./foto-9668fe293937.webp

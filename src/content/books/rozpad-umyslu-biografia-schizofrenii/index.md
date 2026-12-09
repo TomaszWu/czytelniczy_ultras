@@ -15,10 +15,11 @@ tags:
   - wydawnictwopoznańskie
 publishedAt: "2025-01-26"
 createdAt: "2025-01-26T10:09:23.000Z"
-updatedAt: "2026-11-29T20:07:13.690Z"
+updatedAt: "2026-12-09T18:11:27.581Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Wydawnictwo Poznańskie
     errataStatus: unknown
 photos:
   - file: ./foto-d74f786a26ad.webp

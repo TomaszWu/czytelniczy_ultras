@@ -5,10 +5,11 @@ authors:
   - Dan Simmons
 publishedAt: "2025-06-10"
 createdAt: "2025-06-10T20:11:04.000Z"
-updatedAt: "2026-11-29T20:07:13.899Z"
+updatedAt: "2026-12-09T18:11:27.604Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: MAG
     errataStatus: unknown
 photos:
   - file: ./foto-a0f7afdbf1d9.webp

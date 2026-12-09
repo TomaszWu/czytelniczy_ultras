@@ -19,10 +19,11 @@ tags:
   - peryferie
 publishedAt: "2024-10-14"
 createdAt: "2024-10-14T07:41:46.000Z"
-updatedAt: "2026-11-29T20:07:13.681Z"
+updatedAt: "2026-12-09T18:11:27.579Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Wydawnictwo Literackie
     errataStatus: unknown
 photos:
   - file: ./foto-13b38f302d07.webp

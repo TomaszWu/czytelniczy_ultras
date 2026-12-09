@@ -19,10 +19,11 @@ tags:
   - biblioteka
 publishedAt: "2024-01-07"
 createdAt: "2024-01-07T15:27:24.000Z"
-updatedAt: "2026-11-29T20:07:14.000Z"
+updatedAt: "2026-12-09T18:11:27.622Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: ArtRage
     errataStatus: unknown
 photos:
   - file: ./foto-13127e7b6d75.webp

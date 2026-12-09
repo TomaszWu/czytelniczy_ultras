@@ -21,10 +21,11 @@ tags:
   - bledywksiazkach
 publishedAt: "2025-08-25"
 createdAt: "2025-08-25T07:55:00.000Z"
-updatedAt: "2026-12-02T18:59:02.500Z"
+updatedAt: "2026-12-09T18:11:27.467Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Czytelnik
     errataStatus: unknown
 photos:
   - file: ./foto-be6cdaf750b0.webp

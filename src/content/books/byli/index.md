@@ -23,10 +23,11 @@ tags:
   - recenzjaksiazki
 publishedAt: "2023-05-09"
 createdAt: "2023-05-09T16:31:08.000Z"
-updatedAt: "2026-11-29T20:07:13.093Z"
+updatedAt: "2026-12-09T18:11:27.465Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Świat Książki
     errataStatus: unknown
 photos:
   - file: ./foto-4b909071c701.webp

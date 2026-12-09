@@ -27,10 +27,11 @@ tags:
   - róża
 publishedAt: "2025-12-01"
 createdAt: "2025-12-01T09:05:00.000Z"
-updatedAt: "2026-11-29T20:07:13.400Z"
+updatedAt: "2026-12-09T18:11:27.529Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Znak
     errataStatus: unknown
 photos:
   - file: ./foto-5083e9677b54.webp

@@ -25,10 +25,11 @@ tags:
   - snob
 publishedAt: "2023-08-19"
 createdAt: "2023-08-19T10:19:01.000Z"
-updatedAt: "2026-12-01T20:46:24.652Z"
+updatedAt: "2026-12-09T18:11:27.516Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Kultura Liberalna
     errataStatus: unknown
 photos:
   - file: ./foto-c5a76532787d.webp

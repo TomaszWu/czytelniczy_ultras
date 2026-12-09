@@ -15,10 +15,11 @@ tags:
   - bartekkieżun
 publishedAt: "2024-10-12"
 createdAt: "2024-10-12T20:11:25.000Z"
-updatedAt: "2026-11-29T20:07:13.481Z"
+updatedAt: "2026-12-09T18:11:27.545Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Buchmann
     errataStatus: unknown
 photos:
   - file: ./foto-32c6c58e6280.webp

@@ -25,10 +25,11 @@ tags:
   - recenzjaksiazki
 publishedAt: "2023-05-03"
 createdAt: "2023-05-03T14:50:24.000Z"
-updatedAt: "2026-11-29T20:07:13.391Z"
+updatedAt: "2026-12-09T18:11:27.527Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Czarne
     translators:
       - Krzysztof Jarosz
       - Magdalena Budzińska

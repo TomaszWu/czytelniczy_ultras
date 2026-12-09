@@ -18,10 +18,11 @@ tags:
   - bledywksiazkach
 publishedAt: "2024-09-15"
 createdAt: "2024-09-15T19:16:38.000Z"
-updatedAt: "2026-12-02T18:59:02.516Z"
+updatedAt: "2026-12-09T18:11:27.489Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: WarBook
     errataStatus: unknown
 photos:
   - file: ./foto-422b2d76d737.webp

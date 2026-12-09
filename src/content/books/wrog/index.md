@@ -18,10 +18,11 @@ tags:
   - beletrystyka
 publishedAt: "2025-01-08"
 createdAt: "2025-01-08T18:39:02.000Z"
-updatedAt: "2026-11-29T20:07:13.992Z"
+updatedAt: "2026-12-09T18:11:27.619Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Świat Książki
     errataStatus: unknown
 photos:
   - file: ./foto-3ad59cf525b2.webp

@@ -22,10 +22,11 @@ tags:
   - bookstagrampolska
 publishedAt: "2023-01-06"
 createdAt: "2023-01-06T13:58:58.000Z"
-updatedAt: "2026-11-29T20:07:13.786Z"
+updatedAt: "2026-12-09T18:11:27.594Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Karakter
     errataStatus: clean
 photos:
   - file: ./foto-1e44df3649cf.webp

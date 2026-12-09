@@ -15,10 +15,11 @@ tags:
   - krzywoszczeć
 publishedAt: "2025-10-27"
 createdAt: "2025-10-27T09:00:00.000Z"
-updatedAt: "2026-11-29T20:07:13.198Z"
+updatedAt: "2026-12-09T18:11:27.481Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Drzazgi
     errataStatus: unknown
 photos:
   - file: ./foto-69352be47d36.webp

@@ -20,10 +20,11 @@ tags:
   - seriareportaż
 publishedAt: "2022-10-08"
 createdAt: "2022-10-08T21:09:32.000Z"
-updatedAt: "2026-11-29T20:07:13.853Z"
+updatedAt: "2026-12-09T18:11:27.598Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Wielka Litera
     errataStatus: unknown
 photos:
   - file: ./foto-bcd14396554a.webp

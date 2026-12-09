@@ -22,10 +22,11 @@ tags:
   - recenzjaksiazki
 publishedAt: "2023-06-24"
 createdAt: "2023-06-24T15:49:50.000Z"
-updatedAt: "2026-11-29T20:07:13.313Z"
+updatedAt: "2026-12-09T18:11:27.508Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: W.A.B.
     errataStatus: unknown
 photos:
   - file: ./foto-53785be6712b.webp

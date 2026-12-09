@@ -30,10 +30,11 @@ tags:
   - opioidy
 publishedAt: "2025-07-26"
 createdAt: "2025-07-26T13:18:19.000Z"
-updatedAt: "2026-12-02T18:59:02.546Z"
+updatedAt: "2026-12-09T18:11:27.503Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Czarne
     errataStatus: unknown
 photos:
   - file: ./foto-8f6307520032.webp

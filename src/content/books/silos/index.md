@@ -17,10 +17,11 @@ tags:
   - blendywksiaszkach
 publishedAt: "2024-11-18"
 createdAt: "2024-11-18T17:04:17.000Z"
-updatedAt: "2026-11-29T20:07:13.721Z"
+updatedAt: "2026-12-09T18:11:27.586Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Altobook
     errataStatus: unknown
 photos:
   - file: ./foto-40bd28525485.webp

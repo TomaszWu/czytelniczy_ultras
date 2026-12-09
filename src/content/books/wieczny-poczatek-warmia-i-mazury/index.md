@@ -14,10 +14,11 @@ tags:
   - instaksiążka
 publishedAt: "2022-09-14"
 createdAt: "2022-09-14T08:52:50.000Z"
-updatedAt: "2026-11-29T20:07:13.961Z"
+updatedAt: "2026-12-09T18:11:27.616Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Czarne
     errataStatus: unknown
 photos:
   - file: ./foto-40f6f8f39143.webp

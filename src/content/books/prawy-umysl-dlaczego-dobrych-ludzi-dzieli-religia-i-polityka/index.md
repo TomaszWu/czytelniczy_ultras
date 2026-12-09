@@ -19,10 +19,11 @@ tags:
   - religia
 publishedAt: "2025-02-19"
 createdAt: "2025-02-19T18:05:21.000Z"
-updatedAt: "2026-11-29T20:07:13.577Z"
+updatedAt: "2026-12-09T18:11:27.564Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Zysk i S-ka
     errataStatus: unknown
 photos:
   - file: ./foto-0165bede04ba.webp

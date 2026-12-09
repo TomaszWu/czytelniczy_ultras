@@ -19,10 +19,11 @@ tags:
   - polskikomiks
 publishedAt: "2023-05-01"
 createdAt: "2023-05-01T10:30:27.000Z"
-updatedAt: "2026-11-29T20:07:13.604Z"
+updatedAt: "2026-12-09T18:11:27.568Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Lampa i Iskra Boża
     errataStatus: unknown
 photos:
   - file: ./foto-2a83efc39b26.webp

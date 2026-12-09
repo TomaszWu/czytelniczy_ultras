@@ -16,10 +16,11 @@ tags:
   - seriareportaż
 publishedAt: "2022-07-30"
 createdAt: "2022-07-30T12:33:56.000Z"
-updatedAt: "2026-11-29T20:07:13.524Z"
+updatedAt: "2026-12-09T18:11:27.553Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Czarne
     translators:
       - Dariusz Żukowski
     errataStatus: unknown

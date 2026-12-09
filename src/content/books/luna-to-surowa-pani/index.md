@@ -18,10 +18,11 @@ tags:
   - retrofantastyka
 publishedAt: "2025-02-27"
 createdAt: "2025-02-27T20:52:35.000Z"
-updatedAt: "2026-11-29T20:07:13.407Z"
+updatedAt: "2026-12-09T18:11:27.531Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: MAG
     errataStatus: unknown
 photos:
   - file: ./foto-35a0441ab9c6.webp

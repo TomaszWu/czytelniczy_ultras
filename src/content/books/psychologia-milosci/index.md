@@ -24,10 +24,11 @@ tags:
   - błędywksiążkach
 publishedAt: "2024-12-06"
 createdAt: "2024-12-06T09:32:14.000Z"
-updatedAt: "2026-11-29T20:07:13.634Z"
+updatedAt: "2026-12-09T18:11:27.569Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Gdańskie Wydawnictwo Psychologiczne
     errataStatus: unknown
 photos:
   - file: ./foto-6cf21874a985.webp

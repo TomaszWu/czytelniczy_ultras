@@ -23,10 +23,11 @@ tags:
   - czytam
 publishedAt: "2024-11-11"
 createdAt: "2024-11-11T20:46:48.000Z"
-updatedAt: "2026-11-29T20:07:13.917Z"
+updatedAt: "2026-12-09T18:11:27.607Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Otwarte
     errataStatus: unknown
 photos:
   - file: ./foto-38cacd4ccbfa.webp

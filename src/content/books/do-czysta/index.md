@@ -11,10 +11,11 @@ tags:
   - książka
 publishedAt: "2026-01-15"
 createdAt: "2026-01-15T08:20:00.000Z"
-updatedAt: "2026-12-02T18:59:02.507Z"
+updatedAt: "2026-12-09T18:11:27.478Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Czarne
     errataStatus: unknown
 photos:
   - file: ./foto-27dc4015c5f7.webp

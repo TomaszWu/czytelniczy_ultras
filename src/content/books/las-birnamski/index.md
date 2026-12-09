@@ -17,10 +17,11 @@ tags:
   - eleanorcatton
 publishedAt: "2025-03-29"
 createdAt: "2025-03-29T12:46:00.000Z"
-updatedAt: "2026-11-29T20:07:13.383Z"
+updatedAt: "2026-12-09T18:11:27.525Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Wydawnictwo Literackie
     errataStatus: unknown
 photos:
   - file: ./foto-37a2d9cbe9f5.webp

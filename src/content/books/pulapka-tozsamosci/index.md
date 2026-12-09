@@ -10,10 +10,11 @@ tags:
   - DebataPubliczna
 publishedAt: "2026-05-30"
 createdAt: "2026-05-30T07:46:20.000Z"
-updatedAt: "2026-12-02T18:59:02.559Z"
+updatedAt: "2026-12-09T18:11:27.575Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Kultura Liberalna
     errataStatus: unknown
 photos:
   - file: ./foto-0f66b3a041f0.webp

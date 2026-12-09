@@ -21,10 +21,11 @@ tags:
   - noir
 publishedAt: "2024-12-20"
 createdAt: "2024-12-20T16:40:55.000Z"
-updatedAt: "2026-11-29T20:07:13.260Z"
+updatedAt: "2026-12-09T18:11:27.496Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Znak
     errataStatus: unknown
 photos:
   - file: ./foto-2caf11267028.webp

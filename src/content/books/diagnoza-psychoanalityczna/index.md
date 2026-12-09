@@ -16,10 +16,11 @@ tags:
   - zdrowiepsychiczne
 publishedAt: "2025-05-30"
 createdAt: "2025-05-30T16:00:08.000Z"
-updatedAt: "2026-11-29T20:07:13.170Z"
+updatedAt: "2026-12-09T18:11:27.476Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Gdańskie Wydawnictwo Psychologiczne
     errataStatus: unknown
 photos:
   - file: ./foto-63ab08e58c49.webp

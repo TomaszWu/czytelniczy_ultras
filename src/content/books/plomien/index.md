@@ -18,10 +18,11 @@ tags:
   - deepspace
 publishedAt: "2024-08-12"
 createdAt: "2024-08-12T19:34:57.000Z"
-updatedAt: "2026-11-29T20:07:13.549Z"
+updatedAt: "2026-12-09T18:11:27.559Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Powergraph
     errataStatus: unknown
 photos:
   - file: ./foto-44443c988c91.webp

@@ -11,10 +11,11 @@ tags:
   - brawurowarecenzja
 publishedAt: "2026-10-28"
 createdAt: "2026-10-28T17:57:12.000Z"
-updatedAt: "2026-12-02T18:59:02.565Z"
+updatedAt: "2026-12-09T18:11:27.617Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Pauza
     errataStatus: unknown
 photos:
   - file: ./foto-d09193e8cbf2.webp

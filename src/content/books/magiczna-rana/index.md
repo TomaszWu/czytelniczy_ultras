@@ -18,10 +18,11 @@ tags:
   - beletrystyka
 publishedAt: "2024-09-22"
 createdAt: "2024-09-22T19:29:13.000Z"
-updatedAt: "2026-11-29T20:07:13.413Z"
+updatedAt: "2026-12-09T18:11:27.532Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Karakter
     errataStatus: unknown
 photos:
   - file: ./foto-bb0379bd1203.webp

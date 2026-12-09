@@ -23,10 +23,11 @@ tags:
   - błędywksiążkach
 publishedAt: "2024-08-10"
 createdAt: "2024-08-10T15:11:43.000Z"
-updatedAt: "2026-11-29T20:07:13.646Z"
+updatedAt: "2026-12-09T18:11:27.572Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Scholar
     errataStatus: unknown
 photos:
   - file: ./foto-5a977b2f6904.webp

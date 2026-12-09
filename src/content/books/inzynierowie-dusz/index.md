@@ -21,10 +21,11 @@ tags:
   - recenzjaksiazki
 publishedAt: "2023-01-22"
 createdAt: "2023-01-22T16:28:43.000Z"
-updatedAt: "2026-11-29T20:07:13.288Z"
+updatedAt: "2026-12-09T18:11:27.505Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Iskry
     errataStatus: unknown
 photos:
   - file: ./foto-0fa9c6f3756a.webp

@@ -19,10 +19,11 @@ tags:
   - błędywksiążkach
 publishedAt: "2025-03-21"
 createdAt: "2025-03-21T20:14:47.000Z"
-updatedAt: "2026-12-02T18:59:02.557Z"
+updatedAt: "2026-12-09T18:11:27.520Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Czarne
     errataStatus: unknown
 photos:
   - file: ./foto-b349fc2096e5.webp

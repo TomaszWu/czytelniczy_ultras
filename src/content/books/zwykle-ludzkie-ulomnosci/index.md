@@ -10,10 +10,11 @@ tags:
   - błędywksiążkach
 publishedAt: "2026-01-30"
 createdAt: "2026-01-30T09:15:00.000Z"
-updatedAt: "2026-11-29T20:07:14.063Z"
+updatedAt: "2026-12-09T18:11:27.631Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Filtry
     errataStatus: unknown
 photos:
   - file: ./foto-7e8c7a08a59b.webp

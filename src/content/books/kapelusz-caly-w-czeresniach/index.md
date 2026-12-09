@@ -12,10 +12,11 @@ tags:
   - recenzjaksiazki
 publishedAt: "2024-07-22"
 createdAt: "2024-07-22T19:38:43.000Z"
-updatedAt: "2026-11-29T20:07:13.323Z"
+updatedAt: "2026-12-09T18:11:27.511Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Wydawnictwo Literackie
     errataStatus: unknown
 photos:
   - file: ./foto-c6cf9277d957.webp

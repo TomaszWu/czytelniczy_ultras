@@ -13,10 +13,11 @@ tags:
   - u_jazdowski
 publishedAt: "2024-04-14"
 createdAt: "2024-04-14T17:11:05.000Z"
-updatedAt: "2026-11-29T20:07:13.435Z"
+updatedAt: "2026-12-09T18:11:27.536Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Pulp Books
     errataStatus: unknown
 photos:
   - file: ./foto-c5ec6b46bea4.webp

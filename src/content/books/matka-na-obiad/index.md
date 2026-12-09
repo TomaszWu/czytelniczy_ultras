@@ -11,10 +11,11 @@ tags:
   - wydawnictwofiltry
 publishedAt: "2025-12-22"
 createdAt: "2025-12-22T08:56:06.000Z"
-updatedAt: "2026-11-29T20:07:13.420Z"
+updatedAt: "2026-12-09T18:11:27.534Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Filtry
     errataStatus: unknown
 photos:
   - file: ./foto-d3bc5f419f06.webp

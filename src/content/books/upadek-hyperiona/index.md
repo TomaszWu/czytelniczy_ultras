@@ -21,10 +21,11 @@ tags:
   - recenzjaksiazki
 publishedAt: "2023-02-12"
 createdAt: "2023-02-12T20:26:59.000Z"
-updatedAt: "2026-11-29T20:07:13.939Z"
+updatedAt: "2026-12-09T18:11:27.610Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: MAG
     errataStatus: unknown
 photos:
   - file: ./foto-a8ae780cd6b1.webp

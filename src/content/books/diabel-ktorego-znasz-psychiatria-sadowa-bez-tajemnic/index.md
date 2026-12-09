@@ -24,10 +24,11 @@ tags:
   - psychopaci
 publishedAt: "2024-02-25"
 createdAt: "2024-02-25T17:06:37.000Z"
-updatedAt: "2026-11-29T20:07:13.159Z"
+updatedAt: "2026-12-09T18:11:27.475Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Znak
     errataStatus: unknown
 photos:
   - file: ./foto-7fee297541af.webp

@@ -17,10 +17,11 @@ tags:
   - błędy
 publishedAt: "2024-03-25"
 createdAt: "2024-03-25T20:47:32.000Z"
-updatedAt: "2026-12-02T18:59:02.504Z"
+updatedAt: "2026-12-09T18:11:27.473Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Świat Książki
     errataStatus: unknown
 photos:
   - file: ./foto-b498b5f502ed.webp

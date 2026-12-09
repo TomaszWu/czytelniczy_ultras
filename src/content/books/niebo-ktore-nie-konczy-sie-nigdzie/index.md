@@ -16,10 +16,11 @@ tags:
   - recenzjaksiazki
 publishedAt: "2024-08-30"
 createdAt: "2024-08-30T05:21:43.000Z"
-updatedAt: "2026-12-01T20:46:24.657Z"
+updatedAt: "2026-12-09T18:11:27.548Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Czytelnik
     year: 1970
     errataStatus: unknown
 photos:

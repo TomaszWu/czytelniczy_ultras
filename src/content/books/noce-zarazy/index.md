@@ -20,10 +20,11 @@ tags:
   - biblioteka
 publishedAt: "2023-12-17"
 createdAt: "2023-12-17T11:00:05.000Z"
-updatedAt: "2026-11-29T20:07:13.508Z"
+updatedAt: "2026-12-09T18:11:27.550Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Wydawnictwo Literackie
     errataStatus: unknown
 photos:
   - file: ./foto-668e67b76a7f.webp

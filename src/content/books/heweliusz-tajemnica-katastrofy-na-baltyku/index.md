@@ -28,10 +28,11 @@ tags:
   - heweliusztajemnicakatastrofynabałtyku
 publishedAt: "2025-06-29"
 createdAt: "2025-06-29T13:06:02.000Z"
-updatedAt: "2026-11-29T20:07:13.803Z"
+updatedAt: "2026-12-09T18:11:27.500Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Czarne
     errataStatus: unknown
 photos:
   - file: ./foto-7b308032bd12.webp

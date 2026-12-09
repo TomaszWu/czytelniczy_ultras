@@ -11,10 +11,11 @@ tags:
   - recenzja
 publishedAt: "2026-03-09"
 createdAt: "2026-03-09T09:05:00.000Z"
-updatedAt: "2026-11-29T20:07:13.543Z"
+updatedAt: "2026-12-09T18:11:27.557Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Czarna Owca
     errataStatus: unknown
 photos:
   - file: ./foto-3512b58f3ca9.webp

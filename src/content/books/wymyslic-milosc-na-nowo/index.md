@@ -28,10 +28,11 @@ tags:
   - reportarz
 publishedAt: "2023-12-31"
 createdAt: "2023-12-31T16:38:00.000Z"
-updatedAt: "2026-11-29T20:07:14.011Z"
+updatedAt: "2026-12-09T18:11:27.624Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Karakter
     errataStatus: unknown
 photos:
   - file: ./foto-9db5dbbf07a9.webp

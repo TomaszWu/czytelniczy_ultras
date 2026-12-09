@@ -11,10 +11,11 @@ tags:
   - wydawnictwovisavisetiuda
 publishedAt: "2026-05-11"
 createdAt: "2026-05-11T16:47:47.000Z"
-updatedAt: "2026-11-29T20:07:13.135Z"
+updatedAt: "2026-12-09T18:11:27.470Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Vis-à-vis Etiuda
     errataStatus: unknown
 photos:
   - file: ./foto-c22dc4fc7ca0.webp

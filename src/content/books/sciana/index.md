@@ -21,10 +21,11 @@ tags:
   - biblioteka
 publishedAt: "2024-03-11"
 createdAt: "2024-03-11T19:00:55.000Z"
-updatedAt: "2026-11-29T20:07:13.713Z"
+updatedAt: "2026-12-09T18:11:27.585Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: ArtRage
     translators:
       - Małgorzata Gralińska
     errataStatus: unknown

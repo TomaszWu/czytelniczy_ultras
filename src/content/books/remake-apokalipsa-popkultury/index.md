@@ -29,10 +29,11 @@ tags:
   - biblioteka
 publishedAt: "2023-09-30"
 createdAt: "2023-09-30T15:09:34.000Z"
-updatedAt: "2026-11-29T20:07:13.673Z"
+updatedAt: "2026-12-09T18:11:27.577Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Znak
     errataStatus: unknown
 photos:
   - file: ./foto-f0e96428953a.webp

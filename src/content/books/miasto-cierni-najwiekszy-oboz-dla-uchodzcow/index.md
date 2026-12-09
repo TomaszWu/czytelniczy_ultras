@@ -16,10 +16,11 @@ tags:
   - seriareportaż
 publishedAt: "2022-10-03"
 createdAt: "2022-10-03T20:49:51.000Z"
-updatedAt: "2026-11-29T20:07:13.448Z"
+updatedAt: "2026-12-09T18:11:27.539Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Czarne
     errataStatus: unknown
 photos:
   - file: ./foto-ca4d80980171.webp

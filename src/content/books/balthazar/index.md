@@ -22,10 +22,11 @@ tags:
   - baltazargąbka
 publishedAt: "2025-08-10"
 createdAt: "2025-08-10T16:29:45.000Z"
-updatedAt: "2026-11-29T20:07:13.056Z"
+updatedAt: "2026-12-09T18:11:27.456Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Zysk i S-ka
     errataStatus: unknown
 photos:
   - file: ./foto-0e02adba298b.webp

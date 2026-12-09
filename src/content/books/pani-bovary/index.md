@@ -11,10 +11,11 @@ tags:
   - błędywksiążkach
 publishedAt: "2026-01-04"
 createdAt: "2026-01-04T10:53:30.000Z"
-updatedAt: "2026-11-29T20:07:13.535Z"
+updatedAt: "2026-12-09T18:11:27.555Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Siedmioróg
     errataStatus: unknown
 photos:
   - file: ./foto-c8a6aa631530.webp

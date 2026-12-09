@@ -11,10 +11,11 @@ tags:
   - wydawnictwowab
 publishedAt: "2026-06-13"
 createdAt: "2026-06-13T07:23:27.000Z"
-updatedAt: "2026-11-29T20:07:13.776Z"
+updatedAt: "2026-12-09T18:11:27.592Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: W.A.B.
     errataStatus: unknown
 photos:
   - file: ./foto-772750aa9ed0.webp

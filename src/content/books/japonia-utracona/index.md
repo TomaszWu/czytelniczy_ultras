@@ -11,10 +11,11 @@ tags:
   - recenzja
 publishedAt: "2026-10-07"
 createdAt: "2026-10-07T16:07:33.000Z"
-updatedAt: "2026-12-02T18:59:02.554Z"
+updatedAt: "2026-12-09T18:11:27.507Z"
 urlLocked: true
 editions:
   - id: w1
+    publisher: Prószyński i S-ka
     errataStatus: unknown
 photos:
   - file: ./foto-1103a142aa49.webp
