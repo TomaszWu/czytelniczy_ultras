@@ -18,7 +18,7 @@ export default defineConfig({
   trailingSlash: 'always',
   // Podgląd redakcyjny (ze szkicami) ma osobną pamięć podręczną, żeby nie mieszać się z publicznym buildem.
   cacheDir: preview ? './.cache/astro-preview' : './node_modules/.astro',
-  integrations: [sitemap({ filter: (page) => !/\/(szukaj|404)\/?$/.test(page) })],
+  integrations: [sitemap({ filter: (page) => !/\/(szukaj|404|lektury\/karty)\/?$/.test(page) })],
   // Bez „inteligentnej” interpunkcji: tekst autora ma zostać dokładnie taki, jak został napisany.
   markdown: { processor: satteri({ features: { smartPunctuation: false } }) },
   devToolbar: { enabled: false },

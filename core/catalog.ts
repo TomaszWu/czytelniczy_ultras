@@ -1,5 +1,6 @@
 /** Czyste funkcje: sortowanie, statystyki, Errata. Używane przez stronę i panel. */
 import type { Book, BookError, Category, Edition, Photo } from './schema.ts';
+import { slugify } from './slug.ts';
 
 export interface CatalogItem<P = Photo> {
   slug: string;
@@ -20,6 +21,36 @@ export function byNewest<T extends { slug: string; data: { publishedAt?: string;
 
 export function publishersOf(book: { editions: Edition[] }): string[] {
   return [...new Set(book.editions.map((e) => e.publisher).filter((p): p is string => Boolean(p)))];
+}
+
+/** Klucz wydawnictwa w adresie (?wydawnictwo=czarne): bez wielkości liter i polskich znaków — jak w statystykach. */
+export const publisherKey = (name: string) => slugify(name) || name.toLocaleLowerCase('pl');
+
+/** Klucze wszystkich wydawnictw książki (z każdego wydania). */
+export function publisherKeys(book: { editions: Edition[] }): string[] {
+  return [...new Set(publishersOf(book).map(publisherKey))];
+}
+
+/**
+ * Wydawnictwa katalogu do filtra lektur: klucz, nazwa (najczęstsza pisownia) i liczba książek
+ * (książka liczy się raz na wydawnictwo, z któregokolwiek wydania). Alfabetycznie.
+ */
+export function publisherIndex(books: { editions: Edition[] }[]): { key: string; name: string; count: number }[] {
+  const rows = new Map<string, { count: number; names: Map<string, number> }>();
+  for (const book of books) {
+    const seen = new Set<string>();
+    for (const name of publishersOf(book)) {
+      const key = publisherKey(name);
+      const row = rows.get(key) ?? { count: 0, names: new Map<string, number>() };
+      if (!seen.has(key)) row.count++;
+      seen.add(key);
+      row.names.set(name, (row.names.get(name) ?? 0) + 1);
+      rows.set(key, row);
+    }
+  }
+  return [...rows]
+    .map(([key, row]) => ({ key, name: [...row.names].sort((a, b) => b[1] - a[1] || compareText(a[0], b[0]))[0]![0], count: row.count }))
+    .sort((a, b) => compareText(a.name, b.name));
 }
 
 export function stats(items: CatalogItem<unknown>[]) {

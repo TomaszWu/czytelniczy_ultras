@@ -962,6 +962,207 @@ html[data-batman-czeka] .batman__static {
   border-bottom: 2px solid var(--cobalt);
 }
 
+/* Filtr „Wydawnictwa”: kafelek w pasku statystyk rozwija listę (Stats.astro, PublisherFilter.astro),
+   aktywny filtr to jedna linijka obok sortowania (Catalog.astro). */
+.catalog__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  margin-block: 2px 14px;
+}
+
+.catalog__tools .sort {
+  margin-block: 0;
+}
+
+.stats__item--filter {
+  position: relative;
+  padding: 0;
+}
+
+.stats__item--filter > .pfilter {
+  display: contents;
+}
+
+.stats__toggle {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.stats__toggle:hover,
+.pfilter.is-open .stats__toggle {
+  background: rgb(131 198 157 / 0.14);
+}
+
+.stats__arrow {
+  display: inline-block;
+  margin-left: 0.45em;
+  font: 700 0.75em/1 var(--font-mono);
+  color: var(--crt-green);
+  transition: transform 120ms steps(2, end);
+}
+
+.pfilter.is-open .stats__arrow {
+  transform: rotate(180deg);
+}
+
+.pfilter__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: -2px;
+  z-index: 40;
+  width: min(360px, 100vw - 2 * var(--gutter));
+  padding: 10px;
+  border: 2px solid var(--crt-green);
+  border-radius: 6px;
+  background: var(--night);
+  color: var(--paper);
+  box-shadow: 4px 4px 0 var(--night-deep);
+  animation: pfilter-in 120ms steps(3, end);
+}
+
+@keyframes pfilter-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.pfilter__panel :focus-visible {
+  outline-color: var(--crt-green);
+}
+
+input[type='search'].pfilter__search {
+  border-color: var(--crt-green);
+  background: var(--night-deep);
+  color: var(--paper);
+}
+
+.pfilter__search::placeholder {
+  color: var(--line);
+}
+
+.pfilter__list {
+  max-height: min(50vh, 360px);
+  margin-top: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--crt-green) transparent;
+}
+
+.pfilter__option {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-left: 3px solid transparent;
+  font: 400 14px/1.4 var(--font-mono);
+  cursor: pointer;
+}
+
+.pfilter__option[hidden] {
+  display: none;
+}
+
+.pfilter__option.is-cursor {
+  background: rgb(131 198 157 / 0.14);
+}
+
+.pfilter__option[aria-selected='true'] {
+  border-left-color: var(--crt-green);
+  color: var(--crt-green);
+  font-weight: 600;
+}
+
+.pfilter__option--all {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pfilter__n {
+  color: var(--crt-green);
+  font-variant-numeric: tabular-nums;
+}
+
+.pfilter__none {
+  margin: 8px 10px 4px;
+  color: var(--line);
+  font: 400 13px/1.5 var(--font-mono);
+}
+
+.pfilter-active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  font: 400 12px/1.5 var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pfilter-active[hidden] {
+  display: none;
+}
+
+.pfilter-active strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pfilter-active__n {
+  white-space: nowrap;
+}
+
+.pfilter-active__n::before {
+  content: '· ';
+}
+
+.pfilter-active__clear {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: 600 18px/1 var(--font-mono);
+  cursor: pointer;
+}
+
+.pfilter-active__clear:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.grid[aria-busy='true'] {
+  opacity: 0.4;
+  transition: opacity 150ms;
+}
+
+[data-pfilter-czeka] [data-catalog] :is([data-grid], [data-catalog-pagination]) {
+  visibility: hidden;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2463,7 +2664,8 @@ input[type='search'] {
     font-size: 26px;
   }
 
-  .stats__item {
+  .stats__item,
+  .stats__toggle {
     gap: 10px;
   }
 }
@@ -2603,6 +2805,23 @@ input[type='search'] {
     flex-direction: column;
     gap: 6px;
     padding: 10px 2px;
+  }
+
+  .stats__item--filter {
+    padding: 0;
+  }
+
+  .stats__toggle {
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 2px;
+  }
+
+  .stats__arrow {
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    margin: 0;
   }
 
   .stats__label {

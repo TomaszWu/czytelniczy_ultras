@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import BookCard from './BookCard.astro';
 import Pagination from './Pagination.astro';
 import Stats from './Stats.astro';
-import { stats } from '../../core/catalog.ts';
+import { publisherIndex, publisherKeys, stats } from '../../core/catalog.ts';
 import { getBooks, href, PAGE_SIZE } from '../lib/site.ts';
 
 interface Props {
@@ -20,6 +20,7 @@ const root = order === 'oldest' ? 'najstarsze/' : '';
 const urlFor = (n: number) => href(n === 1 ? root : `${root}strona/${n}/`);
 const heading = order === 'oldest' ? 'Od początku' : 'Ostatnie lektury';
 const isHome = page === 1 && order === 'newest';
+const publishers = publisherIndex(all.map((book) => book.data));
 ---
 
 <Base
@@ -27,8 +28,8 @@ const isHome = page === 1 && order === 'newest';
   section="lektury"
   header={isHome ? 'home' : 'compact'}
 >
-  <Stats books={totals.books} errors={totals.errors} publishers={totals.publishers} />
-  <section class="wrap catalog" aria-labelledby="katalog">
+  <Stats books={totals.books} errors={totals.errors} publishers={totals.publishers} publisherFilter={visible.length ? publishers : undefined} />
+  <section class="wrap catalog" aria-labelledby="katalog" data-catalog data-order={order} data-src={href('lektury/karty/')}>
     <div class="section-head">
       <h1 class="section-head__title" id="katalog">{heading}</h1>
       <span class="section-head__rule" aria-hidden="true"></span>
@@ -37,20 +38,46 @@ const isHome = page === 1 && order === 'newest';
     {
       visible.length ? (
         <>
-          <ul class="sort" aria-label="Sortowanie">
-            <li><a href={href()} aria-current={order === 'newest' ? 'true' : undefined}>Od najnowszych</a></li>
-            <li><a href={href('najstarsze/')} aria-current={order === 'oldest' ? 'true' : undefined}>Od najstarszych</a></li>
-          </ul>
-          <ul class="grid">
+          <div class="catalog__tools">
+            <ul class="sort" aria-label="Sortowanie">
+              <li><a href={href()} aria-current={order === 'newest' ? 'true' : undefined}>Od najnowszych</a></li>
+              <li><a href={href('najstarsze/')} aria-current={order === 'oldest' ? 'true' : undefined}>Od najstarszych</a></li>
+            </ul>
+            <p class="pfilter-active" data-pfilter-active hidden>
+              <span>Wydawnictwo:</span> <strong data-pfilter-name /> <span class="pfilter-active__n" data-pfilter-count />
+              <button type="button" class="pfilter-active__clear" data-pfilter-clear aria-label="Wyczyść filtr wydawnictwa" title="Pokaż wszystkie wydawnictwa">×</button>
+            </p>
+            <script is:inline>
+              // Przed pierwszym malowaniem, przy wejściu z linku ?wydawnictwo=…: od razu nazwa i liczba,
+              // a siatka ukryta do podmiany kart (bez mignięcia niefiltrowanej listy). Reszta: publisher-filter.ts.
+              (function () {
+                var key = new URLSearchParams(location.search).get('wydawnictwo');
+                var option = key && document.querySelector('[data-pfilter] [role="option"][data-value="' + CSS.escape(key) + '"]');
+                if (!option) return;
+                var bar = document.currentScript.previousElementSibling;
+                bar.querySelector('[data-pfilter-name]').textContent = option.dataset.name;
+                bar.querySelector('[data-pfilter-count]').textContent = option.dataset.summary;
+                bar.hidden = false;
+                document.documentElement.setAttribute('data-pfilter-czeka', '');
+              })();
+            </script>
+          </div>
+          <ul class="grid" data-grid>
             {visible.map((book, i) => (
-              <li><BookCard book={book} eager={i < 4} /></li>
+              <li data-wydawnictwa={publisherKeys(book.data).join(' ')}><BookCard book={book} eager={i < 4} /></li>
             ))}
           </ul>
+          <p class="empty" data-pfilter-empty hidden>Brak książek tego wydawnictwa.</p>
         </>
       ) : (
         <p class="empty">Pierwsza lektura jest w przygotowaniu.</p>
       )
     }
-    <Pagination current={page} total={totalPages} urlFor={urlFor} />
+    <div data-catalog-pagination>
+      <Pagination current={page} total={totalPages} urlFor={urlFor} />
+    </div>
   </section>
+  <script>
+    import '../scripts/publisher-filter.ts';
+  </script>
 </Base>

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { Marked } from 'marked';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { errata, stats, verdict } from '../core/catalog.ts';
+import { errata, publisherIndex, publisherKeys, stats, verdict } from '../core/catalog.ts';
 import { CONSENT_DAYS, CONSENT_VERSION, analyticsCookies, cookieDomains, createConsent, readConsent } from '../core/consent.ts';
 import { parseDocument, serializeDocument } from '../core/frontmatter.ts';
 import { hasPrivateMetadata, processImage } from '../core/images.ts';
@@ -108,6 +108,22 @@ describe('drobne funkcje', () => {
     expect(() => inside('/a/b', '/etc/passwd')).toThrow();
     expect(() => inside('/a/b', '..')).toThrow();
     expect(inside('/a/b', 'c.webp')).toBe(path.resolve('/a/b/c.webp'));
+  });
+  it('liczy wydawnictwa katalogu do filtra lektur', () => {
+    const ed = (id: string, publisher?: string) => ({ id, publisher, translators: [], errataStatus: 'unknown' as const });
+    const books = [
+      { editions: [ed('w1', 'Czarne')] },
+      { editions: [ed('w1', 'Czarne'), ed('w2', 'czarne')] },
+      { editions: [ed('w1', 'Świat Książki'), ed('w2', 'Znak')] },
+      { editions: [ed('w1')] },
+    ];
+    expect(publisherIndex(books)).toEqual([
+      { key: 'czarne', name: 'Czarne', count: 2 },
+      { key: 'swiat-ksiazki', name: 'Świat Książki', count: 1 },
+      { key: 'znak', name: 'Znak', count: 1 },
+    ]);
+    expect(publisherKeys(books[2]!)).toEqual(['swiat-ksiazki', 'znak']);
+    expect(publisherKeys(books[3]!)).toEqual([]);
   });
   it('filtruje całą erratę, nie tylko stronę', () => {
     const items = Array.from({ length: 60 }, (_, i) => ({ title: `T${i}`, authors: [i % 2 ? 'A' : 'B'], publisher: 'W', category: i > 50 ? 'Skład' : 'Inne', date: '' }));

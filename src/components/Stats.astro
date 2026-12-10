@@ -2,31 +2,44 @@
 import iconBook from '../assets/brand/icon-book.webp';
 import iconError from '../assets/brand/icon-error.webp';
 import iconPublishers from '../assets/brand/icon-publishers.webp';
+import PublisherFilter from './PublisherFilter.astro';
 import { FORMS, plural } from '../../core/plural.ts';
 
 interface Props {
   books: number;
   errors: number;
   publishers: number;
+  /** Lista wydawnictw: kafelek „wydawnictw” staje się przyciskiem filtra lektur (Catalog.astro). */
+  publisherFilter?: { key: string; name: string; count: number }[];
 }
-const { books, errors, publishers } = Astro.props;
+const { books, errors, publishers, publisherFilter } = Astro.props;
 const items = [
   { icon: iconBook, n: books, label: plural(books, FORMS.lektura) },
   { icon: iconError, n: errors, label: plural(errors, FORMS.blad) },
-  { icon: iconPublishers, n: publishers, label: plural(publishers, FORMS.wydawnictwo) },
+  { icon: iconPublishers, n: publishers, label: plural(publishers, FORMS.wydawnictwo), filter: Boolean(publisherFilter?.length) },
 ];
 ---
 
 <section class="stats" aria-label="Statystyki">
   <ul class="wrap stats__list">
     {
-      items.map((item) => (
-        <li class="stats__item">
-          <img src={item.icon.src} width={item.icon.width} height={item.icon.height} alt="" />
-          <span class="stats__number" aria-hidden="true">{String(item.n).padStart(3, '0')}</span>
-          <span class="visually-hidden">{item.n}</span> <span class="stats__label">{item.label}</span>
-        </li>
-      ))
+      items.map((item) =>
+        item.filter ? (
+          <li class="stats__item stats__item--filter">
+            <PublisherFilter options={publisherFilter!} total={books} forms={FORMS.ksiazka} class="stats__toggle">
+              <img src={item.icon.src} width={item.icon.width} height={item.icon.height} alt="" />
+              <span class="stats__number" aria-hidden="true">{String(item.n).padStart(3, '0')}</span>
+              <span class="visually-hidden">{item.n}</span> <span class="stats__label">{item.label}<span class="stats__arrow" aria-hidden="true">▾</span></span>
+            </PublisherFilter>
+          </li>
+        ) : (
+          <li class="stats__item">
+            <img src={item.icon.src} width={item.icon.width} height={item.icon.height} alt="" />
+            <span class="stats__number" aria-hidden="true">{String(item.n).padStart(3, '0')}</span>
+            <span class="visually-hidden">{item.n}</span> <span class="stats__label">{item.label}</span>
+          </li>
+        ),
+      )
     }
   </ul>
 </section>

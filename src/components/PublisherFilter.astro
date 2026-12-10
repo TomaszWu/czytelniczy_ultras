@@ -1,0 +1,66 @@
+---
+/**
+ * Rozwijana lista wydawnictw z wyszukiwaniem i licznikami (jeden wybór naraz).
+ * Przyciskiem jest to, co przyjdzie w slocie — w katalogu kafelek „wydawnictw” w pasku statystyk (Stats.astro).
+ * Zachowanie: src/scripts/publisher-filter.ts. Wybór w adresie: ?<param>=<klucz>.
+ * Opcje i liczby zawsze z danych (core/catalog.ts: publisherIndex).
+ */
+import { count, type Forms } from '../../core/plural.ts';
+
+interface Props {
+  options: { key: string; name: string; count: number }[];
+  /** Ile pozycji razem (opcja „Wszystkie…”). */
+  total: number;
+  /** Odmiana liczonych pozycji, np. FORMS.ksiazka. */
+  forms: Forms;
+  param?: string;
+  label?: string;
+  all?: string;
+  class?: string;
+}
+const { options, total, forms, param = 'wydawnictwo', label = 'Wydawnictwa', all = 'Wszystkie wydawnictwa', class: className } = Astro.props;
+const id = `pfilter-${param}`;
+---
+
+<div class="pfilter" data-pfilter data-param={param}>
+  <button
+    type="button"
+    class:list={['pfilter__toggle', className]}
+    data-pfilter-toggle
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-controls={`${id}-panel`}
+    title="Filtruj lektury według wydawnictwa"
+  >
+    <slot />
+  </button>
+  <div class="pfilter__panel" id={`${id}-panel`} data-pfilter-panel hidden>
+    <input
+      type="search"
+      class="pfilter__search"
+      data-pfilter-search
+      placeholder="Szukaj wydawnictwa"
+      aria-label="Szukaj wydawnictwa"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded="true"
+      aria-controls={`${id}-list`}
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <ul class="pfilter__list" id={`${id}-list`} role="listbox" aria-label={label} data-pfilter-list>
+      <li role="option" id={`${id}--`} class="pfilter__option pfilter__option--all" data-value="" data-name="" aria-selected="true">
+        <span class="pfilter__name">{all}</span><span class="pfilter__n">{total}</span>
+      </li>
+      {
+        options.map((o) => (
+          <li role="option" id={`${id}-${o.key}`} class="pfilter__option" data-value={o.key} data-name={o.name} data-summary={count(o.count, forms)} aria-selected="false">
+            <span class="pfilter__name">{o.name}</span>
+            <span class="pfilter__n">{o.count}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="pfilter__none" data-pfilter-none hidden>Nie ma takiego wydawnictwa w katalogu.</p>
+  </div>
+</div>

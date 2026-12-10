@@ -1,0 +1,30 @@
+---
+/**
+ * Wszystkie karty katalogu (od najnowszych) jako fragment HTML — dla filtra „Wydawnictwa”
+ * (src/scripts/publisher-filter.ts). Pobierany dopiero przy użyciu filtra; poza mapą strony i robots.txt.
+ */
+import BookCard from '../../components/BookCard.astro';
+import { publisherKeys } from '../../../core/catalog.ts';
+import { getBooks } from '../../lib/site.ts';
+
+const books = await getBooks();
+---
+
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Karty lektur</title>
+  </head>
+  <body>
+<ul data-karty>
+  {
+    books.map((book) => (
+      <li data-wydawnictwa={publisherKeys(book.data).join(' ')}>
+        <BookCard book={book} />
+      </li>
+    ))
+  }
+</ul>
+  </body>
+</html>
