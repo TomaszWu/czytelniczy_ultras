@@ -23,7 +23,9 @@ import { openSource, type Source } from '../../importer/source.ts';
 import type { ImportPlan, PlanGroup } from '../../importer/types.ts';
 import { runBuild } from './build.ts';
 import { createRouter, HttpError, readBody, readJson, send, sendJson } from './http.ts';
+import { createInstagram, samePost } from './instagram.ts';
 import { createPreview } from './preview.ts';
+import { renderInstagramImage } from '../../core/instagram.ts';
 
 const MAX_ZIP = 20 * 1024 ** 3;
 
@@ -38,6 +40,7 @@ export function createEditor({ ws = workspace(), port, previewPort, client }: Ed
   const store = createStore(ws);
   const git = createGit(ws.root);
   const preview = createPreview(ws.root, previewPort, ws.demo);
+  const instagram = createInstagram(ws.root);
   const token = randomBytes(24).toString('hex');
   const cookie = `ultras_${port}`;
   const router = createRouter();
@@ -201,6 +204,58 @@ export function createEditor({ ws = workspace(), port, previewPort, client }: Ed
       filename: `${entry.slug}.md`,
       content: serializeDocument({ title: d.title, authors: d.authors, publishedAt: d.publishedAt }, entry.body),
     };
+  });
+
+  // ---------- Instagram (docs/instagram.md) ----------
+
+  router.add('GET', '/api/entries/:slug/instagram', async ({ params }) => {
+    const [entry, settings, state] = await Promise.all([store.get(params.slug!), store.settings(), gitState()]);
+    const post = instagram.post(entry, settings);
+    const published = entry.status === 'published';
+    const [live, gh, runs] = published && !ws.demo
+      ? await Promise.all([instagram.live(entry.slug, settings), instagram.ghStatus(), instagram.runs(entry.slug)])
+      : [undefined, undefined, []];
+    const unsent = state.changes.some((c) => slugOfChange(c.path) === entry.slug) || state.ahead > 0;
+    return {
+      caption: post.caption,
+      address: post.address,
+      hashtags: post.hashtags,
+      images: post.images.map((image, i) => ({ label: image.label, url: `/instagram-media/${entry.slug}/${i + 1}?r=${entry.revision}` })),
+      problems: post.problems,
+      published,
+      unsent,
+      live: live && (live.state === 'ok' ? { state: samePost(post, live.post) ? 'same' : 'different' } : live),
+      gh,
+      runs,
+    };
+  });
+
+  router.add('GET', '/instagram-media/:slug/:n', async ({ res, params }) => {
+    const [entry, settings] = await Promise.all([store.get(params.slug!), store.settings()]);
+    const image = instagram.post(entry, settings).images[Number(params.n) - 1];
+    if (!image) throw new HttpError(404, 'Nie ma takiego zdjęcia.');
+    send(res, 200, await renderInstagramImage(inside(entry.dir, image.file), image.focus), 'image/jpeg');
+  });
+
+  router.add('POST', '/api/entries/:slug/instagram', async ({ req, params }) => {
+    if (ws.demo) throw new HttpError(400, 'W trybie demonstracyjnym wysyłka jest wyłączona.');
+    const { again } = await readJson<{ again?: boolean }>(req);
+    const [entry, settings] = await Promise.all([store.get(params.slug!), store.settings()]);
+    if (entry.status !== 'published') throw new HttpError(400, 'Na Instagram można wysłać tylko opublikowany wpis.');
+    const post = instagram.post(entry, settings);
+    const blocking = post.problems.filter((p) => p.level === 'error');
+    if (blocking.length) throw new HttpError(422, blocking.map((p) => p.message).join(' '));
+    const live = await instagram.live(entry.slug, settings);
+    if (live.state !== 'ok') throw new HttpError(409, live.message);
+    if (!samePost(post, live.post)) throw new HttpError(409, 'Wersja na stronie różni się od podglądu. Wyślij zmiany na stronę, poczekaj na wdrożenie i spróbuj ponownie.');
+    const gh = await instagram.ghStatus();
+    if (!gh.ok) throw new HttpError(400, gh.message!);
+    try {
+      await instagram.dispatch(entry.slug, Boolean(again));
+    } catch (error) {
+      throw new HttpError(500, `GitHub: ${gitMessage(error)}`);
+    }
+    return { ok: true };
   });
 
   router.add('GET', '/api/isbn/:isbn', async ({ params }) => {
@@ -513,7 +568,7 @@ export function createEditor({ ws = workspace(), port, previewPort, client }: Ed
 
       const run = () => route.handler({ req, res, url, params: route.params });
       let result: unknown;
-      const slow = /^\/api\/(publish|build|preview|import\/(scan|upload)|isbn)/.test(url.pathname);
+      const slow = /^\/api\/(publish|build|preview|import\/(scan|upload)|isbn|entries\/[^/]+\/instagram)/.test(url.pathname);
       if (method === 'GET' || slow) result = await run();
       else {
         const next = queue.then(run, run);

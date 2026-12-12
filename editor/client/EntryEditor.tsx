@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Book, BookError, Edition } from '../../core/schema.ts';
 import type { IsbnResult } from '../../core/isbn-lookup.ts';
 import { api, STATUS_LABEL, type AppState, type Detail } from './api.ts';
+import { InstagramPost } from './InstagramPost.tsx';
 import { MarkdownEditor } from './MarkdownEditor.tsx';
 import { Photos, upload } from './Photos.tsx';
 import { dirtyGuard, Dropzone, Field, Issues, ListInput, move, useToast } from './ui.tsx';
@@ -46,6 +47,7 @@ export function EntryEditor({ slug, state, reload }: { slug: string; state: AppS
   const [backup, setBackup] = useState<(Draft & { at: string }) | null>(null);
   const [preview, setPreview] = useState<{ url: string; width: 'desktop' | 'mobile'; key: number } | null>(null);
   const [previewBusy, setPreviewBusy] = useState(false);
+  const [igOpen, setIgOpen] = useState(false);
   const saved = useRef('');
 
   const key = detail ? `ultras-backup-${detail.data.id}` : '';
@@ -184,11 +186,11 @@ export function EntryEditor({ slug, state, reload }: { slug: string; state: AppS
   };
   const copy = (text: string, done: string) => navigator.clipboard.writeText(text).then(() => toast(done), () => toast('Przeglądarka zablokowała schowek.', 'error'));
   const copyLink = () => (publicUrl() ? copy(publicUrl(), 'Skopiowano link.') : toast('Najpierw wpisz adres strony w Ustawieniach.', 'error'));
-  const copyExcerpt = () => {
-    const plain = form.body.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^\s{0,3}(#{1,6}|>)\s+/gm, '').replace(/(\*\*|\*|__)/g, '').replace(/\\$/gm, '').replace(/\\(.)/g, '$1').trim();
-    const short = plain.length > 600 ? `${plain.slice(0, plain.lastIndexOf(' ', 600))}…` : plain;
-    void copy([`${data.authors.join(', ')} „${data.title}”`, short, publicUrl()].filter(Boolean).join('\n\n'), 'Skopiowano skrót na Instagram.');
-  };
+  const openInstagram = () =>
+    act(async () => {
+      if (dirty && !(await save())) return;
+      setIgOpen(true);
+    });
   const exportReview = () =>
     act(async () => {
       if (dirty && !(await save())) return;
@@ -379,7 +381,7 @@ export function EntryEditor({ slug, state, reload }: { slug: string; state: AppS
       <section class="panel" aria-labelledby="s-act">
         <h2 id="s-act">Pozostałe działania</h2>
         <div class="row">
-          <button onClick={copyExcerpt}>Kopiuj skrót na Instagram</button>
+          <button onClick={() => void openInstagram()}>Post na Instagram</button>
           <button onClick={() => void copyLink()}>Kopiuj link</button>
           <button onClick={() => void exportReview()}>Eksportuj recenzję (.md)</button>
           {status === 'published' && <button onClick={() => void changeStatus('draft', 'Cofnąć do szkicu? Wpis zniknie ze strony po wysłaniu zmian.')}>Cofnij do szkicu</button>}
@@ -388,6 +390,8 @@ export function EntryEditor({ slug, state, reload }: { slug: string; state: AppS
           <button class="danger" onClick={() => void remove()}>Usuń wpis</button>
         </div>
       </section>
+
+      {igOpen && <InstagramPost slug={slug} onClose={() => setIgOpen(false)} />}
 
       {preview && (
         <div class="modal" role="dialog" aria-modal="true" aria-label="Podgląd wpisu">

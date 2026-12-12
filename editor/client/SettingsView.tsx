@@ -2,14 +2,14 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Category, Settings } from '../../core/schema.ts';
 import { slugify } from '../../core/slug.ts';
 import { api } from './api.ts';
-import { dirtyGuard, Field, move, useToast } from './ui.tsx';
+import { dirtyGuard, Field, ListInput, move, useToast } from './ui.tsx';
 
 interface Loaded {
   settings: Settings;
   categories: Category[];
 }
 
-const FIELDS: [keyof Settings, string, string?][] = [
+const FIELDS: [Exclude<keyof Settings, 'instagramHashtags'>, string, string?][] = [
   ['siteUrl', 'Adres opublikowanej strony', 'np. https://nazwa.github.io/ultras/ — potrzebny do kopiowania linków i RSS'],
   ['kicker', 'Napis nad logotypem'],
   ['tagline', 'Hasło pod logotypem'],
@@ -78,6 +78,14 @@ export function SettingsView({ reload }: { reload: () => Promise<void> }) {
               )}
             </Field>
           ))}
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Instagram</h2>
+        <div class="grid">
+          <Field label="Stałe hasztagi" hint="Dopisywane do każdego posta po tagach wpisu, rozdziel średnikiem. Instagram przyjmuje najwyżej 5 hasztagów w poście." wide>
+            <ListInput id="d-ig-tags" suggestions={[]} value={value.settings.instagramHashtags} onChange={(instagramHashtags) => change({ settings: { ...value.settings, instagramHashtags } })} />
+          </Field>
         </div>
       </section>
       <section class="panel">

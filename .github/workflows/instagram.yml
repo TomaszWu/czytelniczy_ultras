@@ -1,0 +1,47 @@
+# Wysyłka posta na Instagram — tylko na wyraźne polecenie: przycisk „Wyślij na Instagram” w panelu
+# albo „Run workflow” w zakładce Actions. Opis i zdjęcia pochodzą z opublikowanej strony (docs/instagram.md).
+name: Wysyłka na Instagram
+run-name: "Instagram: ${{ inputs.slug }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: Adres wpisu (np. inwazja-jaszczurow)
+        required: true
+        type: string
+      ponownie:
+        description: Wyślij, nawet jeśli taki post już jest na Instagramie
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: instagram
+  cancel-in-progress: false
+
+jobs:
+  wyslij:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts/instagram-send.ts
+            core/instagram.ts
+            src/data/settings.yaml
+            .nvmrc
+            package.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Wysyłka posta
+        run: node scripts/instagram-send.ts
+        env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          SLUG: ${{ inputs.slug }}
+          PONOWNIE: ${{ inputs.ponownie }}

@@ -24,7 +24,7 @@ Panel działa wyłącznie na Twoim komputerze. Nie da się go otworzyć z innego
 | Błędy | Zdjęcia, strona, kategoria, zapis w książce, poprawny zapis, komentarz. Wszystko opcjonalne, ale potrzebne jest zdjęcie albo opis. Kolejność zmieniasz przyciskami ↑/↓. |
 | Kontrola | Lista problemów z ostatniego zapisu: czerwone blokują publikację, żółte są wskazówkami. |
 
-Pozostałe działania: **Kopiuj skrót na Instagram**, **Kopiuj link** (wymaga adresu strony w Ustawieniach), **Eksportuj recenzję (.md)**, **Cofnij do szkicu**, **Archiwizuj**, **Usuń wpis**.
+Pozostałe działania: **Post na Instagram** (podgląd i wysyłka, [instagram.md](instagram.md)), **Kopiuj link** (wymaga adresu strony w Ustawieniach), **Eksportuj recenzję (.md)**, **Cofnij do szkicu**, **Archiwizuj**, **Usuń wpis**.
 
 ### Bezpieczeństwo pracy
 

@@ -114,3 +114,8 @@ legend { font-weight: 600; padding: 0 6px; }
   .md__panes { grid-template-columns: 1fr; }
   .bar { position: static; }
 }
+.igpost { overflow: auto; padding: 12px 20px 40px; max-width: 980px; width: 100%; margin: 0 auto; }
+.igpost section { margin-bottom: 22px; }
+.igpost__images img { height: 212px; object-fit: cover; }
+.igpost__text { white-space: pre-wrap; font: inherit; background: #fff; border: 1px solid #d6d3c4; padding: 12px 14px; max-width: 620px; }
+.igpost__runs { padding-left: 18px; }
