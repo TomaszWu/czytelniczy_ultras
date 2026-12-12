@@ -25,14 +25,60 @@ editions:
 photos:
   - file: ./foto-ca4d80980171.webp
     fit: auto
-  - file: ./foto-f5d1b1000107.webp
-    fit: auto
-  - file: ./foto-62fe1f93dc8f.webp
-    fit: auto
-  - file: ./foto-37fc37a736eb.webp
-    fit: auto
-  - file: ./foto-5db6117cf827.webp
-    fit: auto
+errors:
+  - id: e_mc033szcze
+    edition: w1
+    photos:
+      - file: ./blad-f5d1b1000107.webp
+        alt: Strona 33 z podkreślonym na czerwono fragmentem „s szczególnie drogi”.
+        fit: auto
+        focus:
+          left: 0.32
+          top: 0.216
+          width: 0.128
+          height: 0.004
+    page: "33"
+    wrong: s szczególnie
+    correct: szczególnie
+    addedAt: "2022-10-03"
+  - id: e_mc300parad
+    edition: w1
+    photos:
+      - file: ./blad-62fe1f93dc8f.webp
+        alt: Strona 300 z podkreślonym na czerwono fragmentem „paradowali .paradowali”.
+        fit: auto
+        focus:
+          left: 0.52
+          top: 0.744
+          width: 0.268
+          height: 0.004
+    page: "300"
+    wrong: paradowali .paradowali
+    correct: paradowali
+    addedAt: "2022-10-03"
+  - id: e_mc078osiem
+    edition: w1
+    photos:
+      - file: ./blad-37fc37a736eb.webp
+        alt: Strona wstępu z podkreślonym na czerwono fragmentem „osiem ton żywności”.
+        fit: auto
+        focus:
+          left: 0.218
+          top: 0.352
+          width: 0.52
+          height: 0.032
+      - file: ./blad-5db6117cf827.webp
+        alt: Strona 78 z podkreślonym na czerwono fragmentem „ośmiu tysięcy ton”.
+        fit: auto
+        focus:
+          left: 0.25
+          top: 0.372
+          width: 0.2
+          height: 0.004
+    page: "78"
+    wrong: osiem ton żywności
+    comment: We wstępie „osiem ton żywności” miesięcznie, na stronie 78 „ośmiu tysięcy ton”.
+    addedAt: "2022-10-03"
 sources:
   - platform: instagram
     id: ig_e935d941155537bf

@@ -33,7 +33,7 @@ urlLocked: true
 editions:
   - id: w1
     publisher: Czarne
-    errataStatus: unknown
+    errataStatus: clean
 photos:
   - file: ./foto-bc77f7c6f2d6.webp
     fit: auto

@@ -20,8 +20,21 @@ editions:
 photos:
   - file: ./foto-d09193e8cbf2.webp
     fit: auto
-  - file: ./foto-f8f83e926c88.webp
-    fit: auto
+errors:
+  - id: e_wwa1skrzyd
+    edition: w1
+    photos:
+      - file: ./blad-f8f83e926c88.webp
+        alt: "Notka o autorce na skrzydełku okładki z podkreślonym na czerwono fragmentem: „znaną w Szwecji o wiele wcześniej niż jej były mąż”."
+        fit: auto
+        focus:
+          left: 0.16
+          top: 0.355
+          width: 0.715
+          height: 0.07
+    page: skrzydełko okładki
+    wrong: znaną w Szwecji o wiele wcześniej niż jej były mąż
+    addedAt: "2026-10-28"
 sources:
   - platform: instagram
     id: ig_18d2602154f9cf40
