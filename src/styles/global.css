@@ -1590,6 +1590,22 @@ input[type='search'].pfilter__search {
   font-style: italic;
 }
 
+/* ---------- O Ultrasie (src/pages/o-ultrasie.astro) ---------- */
+
+.about {
+  padding-top: 28px;
+}
+
+.about .page__title {
+  margin-bottom: 24px;
+}
+
+.about__text p {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
 /* ---------- Prywatność (src/pages/prywatnosc.astro) ---------- */
 
 .privacy {
