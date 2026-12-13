@@ -6,7 +6,8 @@ authors:
 tags:
   - literaturaczeska
   - dwiesiostry
-  - dystopia
+  - karelčapek
+  - inwazjajaszczurów
 publishedAt: "2026-12-12"
 readAt: "2026-12-12"
 createdAt: "2026-12-12T17:04:05.249Z"
