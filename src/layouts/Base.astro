@@ -18,6 +18,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import { absolute, getAnalyticsId, getSettings, href, isPreview } from '../lib/site.ts';
+import { DEFAULT_THEME, themeInitScript, themeOf } from '../../core/theme.ts';
 
 interface Props {
   title?: string;
@@ -50,7 +51,9 @@ const canonical = absolute(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#101C20" />
+    <meta name="theme-color" content={themeOf(DEFAULT_THEME).color} />
+    {/* Motyw przed pierwszym malowaniem (core/theme.ts, docs/motywy.md): data-theme z pamięci, inaczej Klasyka. */}
+    <script is:inline set:html={themeInitScript()} />
     {noindex || isPreview ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta property="og:site_name" content={settings.siteName} />
     <meta property="og:locale" content="pl_PL" />

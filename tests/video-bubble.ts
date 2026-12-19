@@ -85,7 +85,7 @@ async function open(context: BrowserContext, ready = true, path = '') {
     const url = r.url();
     if (url.endsWith('.mp4')) media.push(url);
     if (/\/media\/|video-bubble/.test(url)) related.push(url);
-    if (/batman|stolik-herbata|okladki|cover-title/.test(url)) decor.push(url);
+    if (/batman|stolik|para-[12]x|plomien|okladki|cover-title/.test(url)) decor.push(url);
   });
   await page.goto(new URL(path, base).href, { waitUntil: 'networkidle' });
   if (ready) await page.locator(`${BUBBLE}[data-ready]`).waitFor();

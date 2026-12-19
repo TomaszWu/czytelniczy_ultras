@@ -58,6 +58,7 @@
     "test:e2e": "tsx tests/e2e.ts",
     "test:video": "tsx tests/video-bubble.ts",
     "test:filter": "tsx tests/publisher-filter.ts",
+    "test:themes": "tsx tests/themes.ts",
     "batman:frames": "tsx scripts/batman.ts"
   }
 }

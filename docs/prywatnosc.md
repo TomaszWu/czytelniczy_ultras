@@ -13,6 +13,7 @@ stopce zamiast „Ustawień cookies” jest „Prywatność”.
 | `ultras:zgoda` (localStorage) | decyzja w sprawie ciasteczek: wybór per kategoria, data, wersja konfiguracji; bez identyfikatorów; 12 miesięcy | niezbędne |
 | `ultras:okladka` (sessionStorage) | adres lektury na okładce w nagłówku, tylko od 1024 px; znika z kartą | niezbędne |
 | `ultras:batman` (sessionStorage) | stan kota na regale: czynność z jej początkiem, seria zaczepek, ostatnia interakcja (`core/batman.ts`: `Memory`); bez identyfikatorów; tylko od 1024 px bez ograniczonego ruchu; znika z kartą (od 2026-12-08) | niezbędne |
+| `cu.theme.v1` (localStorage) | wybrany motyw strony: `paper`, `night` albo `pink` (`docs/motywy.md`); zapis dopiero po wyborze w przełączniku; bez identyfikatorów; zostaje do zmiany motywu albo usunięcia danych strony (od 2026-12-19) | niezbędne (zapis na wyraźne żądanie użytkownika) |
 | `_ga`, `_ga_<identyfikator>` (ciasteczka) | Google Analytics 4, tylko po zgodzie; 12 miesięcy | **wymagana** |
 | Połączenia z Google | `www.googletagmanager.com` (gtag.js) i `region1.google-analytics.com` (trafienia), tylko po zgodzie | **wymagana** |
 | Inne ciasteczka, IndexedDB, Cache Storage, service worker | brak; serwer (GitHub Pages) nie wysyła `Set-Cookie` | — |
@@ -92,7 +93,7 @@ były przechwytywane lokalnie i nie trafiały do Google.
   prawa i skarga do Prezesa UODO.
 
 Celowo pominięte, bo prawo ich nie wymaga: zapisy niezbędne w przeglądarce (`ultras:zgoda`, `ultras:okladka`,
-`ultras:batman`),
+`ultras:batman`, `cu.theme.v1`),
 hosting w GitHub Pages i adresy IP w jego logach, kroje pisma, nagrania i wyszukiwarka, linki do innych serwisów,
 szczegóły konfiguracji Google Analytics (wyłączone reklamy i sygnały, brak zapisu IP w UE). Nie dopisywać ich bez
 decyzji autora. Wariant bez statystyk (bez `analyticsId`) opisuje stronę bez ciasteczek i nie był skracany.
@@ -136,3 +137,7 @@ Na przykład osadzone filmy, inne statystyki albo fonty z CDN. Wtedy:
   dobrowolność zgody (RODO art. 13 ust. 2 lit. e).
 - **2026-12-08.** Kot na regale pamięta swój stan między podstronami (`ultras:batman` w sessionStorage, decyzja
   autora). Ten sam rodzaj zapisu co `ultras:okladka`; w wariancie polityki bez statystyk dopisany obok niego.
+- **2026-12-19.** Motywy strony (`docs/motywy.md`): wybór motywu w localStorage `cu.theme.v1`, zapisywany tylko po
+  wyborze w przełączniku, bez identyfikatorów; bez wyboru nic się nie zapisuje. Zgoda, kategorie i `CONSENT_VERSION`
+  bez zmian, bo to nie jest nowa usługa ani kategoria. W polityce ze statystykami pominięty jak inne zapisy niezbędne
+  (decyzja autora z 2026-12-07); w wariancie bez statystyk dopisany.

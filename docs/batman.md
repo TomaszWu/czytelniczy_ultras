@@ -6,12 +6,15 @@ do czasu ziewa, a zaczepiany kursorem reaguje: przy pierwszym i drugim wejściu 
 razy próbuje złapać kursor łapą), przy trzecim ucieka za regał, trzy razy się wychyla i wraca na półkę, przy czwartym
 ziewa i od razu zasypia na ok. minutę (wtedy kursor go nie budzi, budzi się sam). Zasypia też sam po 45–60 s bez interakcji i śpi, dopóki kursor się do niego nie zbliży.
 Żyje dalej także wtedy, gdy go nie widać, i pamięta swój stan między podstronami (niżej: „Pamięć między podstronami”).
+W motywie Noir śpi (niżej: „Motyw Noir”; motywy: `docs/motywy.md`).
 
 ## Pliki
 
 | Plik | Co to jest |
 |---|---|
-| `src/assets/brand/regal-batman.webp` | Oryginał autora — **kopia zapasowa** i obraz statyczny. Nigdy nie jest zmieniany. |
+| `src/assets/brand/regal-batman.webp` | Oryginał autora — **kopia zapasowa** i wejście generatora. Nigdy nie jest zmieniany. |
+| `src/assets/brand/batman-regal-1x.webp`, `batman-regal-2x.webp` | Obraz statyczny (Klasyka, Harlequin): kot w spoczynku, złożony przez generator z arkusza `batman-1x/2x`. |
+| `src/assets/brand/batman-regal-sen-1x.webp`, `batman-regal-sen-2x.webp` | Obraz statyczny w Noir: śpiący kot (klatka autora `sleep_hold`), złożony z arkusza `batman-skok-1x/2x`. |
 | `src/assets/brand/batman-ziewanie/faza-01…06.webp` | Twarz z klatek ziewnięcia z odchyleniem głowy, złożonych z referencji autora (wycinek, niżej). |
 | `src/assets/brand/batman-skok/klatka-02…49.webp` | Obszar kota z klatek chowania się za regał (28 różnych z 50; wycinek, niżej). |
 | `src/assets/brand/batman-skok/animation.json` | Manifest autora bez zmian: kolejność klatek, czasy, etapy. Skrypt czyta go wprost. |
@@ -24,7 +27,7 @@ ziewa i od razu zasypia na ok. minutę (wtedy kursor go nie budzi, budzi się sa
 | `src/assets/brand/batman-skok-1x.webp`, `batman-skok-2x.webp` | Arkusze chowania się i „Haps”: tło regału bez obszaru kota i kadr każdej różnej klatki autora. |
 | `core/batman.ts` | Układ arkuszy, lista klatek, kroki chowania się (z manifestu), tempo etapów, zaczepka, czynności kota (`actShots`, `actEnd`) i pamięć między podstronami (`Memory`, `settle`) — wspólne dla generatora, nagłówka i skryptu. |
 | `src/scripts/batman.ts` | Animacja: mały automat stanów w TypeScripcie, bez bibliotek. |
-| `src/components/Header.astro` | Regał, starter modułu i skrypt przed regałem, który ukrywa obraz statyczny, gdy kot wraca w trakcie czynności. |
+| `src/components/Header.astro` | Regał (warianty motywów z `data-motyw`), starter modułu i skrypt przed regałem, który ukrywa obraz statyczny, gdy kot wraca w trakcie czynności albo śpi. |
 
 Podgląd warstw i klatek w pełnej rozdzielczości (PNG): `npm run batman:frames -- --podglad <katalog>`.
 Generator trzeba uruchomić ponownie po zmianie oryginału, klatek ziewnięcia lub chowania się albo wysokości regału
@@ -40,10 +43,17 @@ Wszystkie pochodzą z pikseli oryginału (i klatek autora):
    reszta przyda się, gdy kot zacznie schodzić z półki.
 2. **Kot** — ciało (stałe) i klatka głowy z uszami (zmienna, obszar 72 × 56 px).
 
-Arkusz jest wycinany dopiero po pomniejszeniu całego obrazu, tą samą drogą co obraz statyczny, więc w spoczynku
-warstwy wyglądają **co do piksela** jak statyczny regał (sprawdza to `npm run test:video`). Podmiana obrazu
+Arkusz jest wycinany dopiero po pomniejszeniu całego obrazu. Obraz statyczny (`batman-regal-*`) generator składa
+z tych samych, zdekodowanych arkuszy (bezstratny WebP), więc w spoczynku warstwy wyglądają **co do piksela** jak
+statyczny regał. Sprawdza to `npm run test:video`, a dla śpiącego kota w Noir — `npm run test:themes`. Podmiana obrazu
 statycznego na warstwy jest niewidoczna. Generator sprawdza też, że każda klatka różni się od spoczynku tylko
 w obszarze głowy.
+
+**Kontury (2026-12-19).** Oryginał i klatki autora mają wokół rysunku półprzezroczystą ciemną poświatę, resztkę tła,
+na którym powstały. Na ciemnym nagłówku była niewidoczna, ale na różowym (Harlequin) dawała brudne obwódki uszu,
+grzbietu i liści. Dlatego alfa jest zero-jedynkowa: przed pomniejszeniem i po nim piksel co najmniej w połowie kryjący
+zostaje w całości, a reszta znika. Barwy się nie zmieniają (bez progowania kolorów), a krawędzie zostają schodkowe,
+bez rozmycia. Ten sam krok przechodzi oryginał i każda klatka.
 
 ## Klatki
 
@@ -210,6 +220,25 @@ Pakiet autora `batman-zasypianie-dla-claude.zip` (2026-12-06; rozpakowany lokaln
   w trakcie zatrzymuje kota w spoczynku (czynność w toku przepada).
 - Poniżej 1024 px bez zmian: regału nie ma i nic się nie pobiera.
 
+## Motyw Noir
+
+Polecenie autora (2026-12-19): w Noir „Batman śpi albo ma półprzymknięte oczy”. Półprzymkniętych oczu nie ma
+w klatkach autora, więc kot śpi na jego klatce `sleep_hold` z pakietu zasypiania.
+
+- **Obraz statyczny** w Noir to śpiący kot (`batman-regal-sen-*`). Widać go do wczytania modułu, przy ograniczonym
+  ruchu i na ekranach dotykowych od 1024 px. Bez JavaScriptu strona jest w Klasyce.
+- **Z myszą** kot w Noir bez zapisanego stanu (pierwsze wejście w karcie albo stan wygasły) zaczyna od snu. Wraca
+  z innej podstrony obudzony albo w trakcie czynności? Wtedy ją kontynuuje, a skrypt przed regałem ukrywa obraz
+  statyczny ze śpiącym kotem do pierwszej właściwej klatki. Kursor budzi go jak zwykle (obudzenie to nie prowokacja),
+  a potem kot żyje normalnie i po 45–60 s bez interakcji znów zasypia sam. Zaczepki, drzemka i pamięć między
+  podstronami działają jak w innych motywach.
+- **Zmiana motywu:** przejście do Noir usypia czuwającego kota (klatki zasypiania autora, gdy tylko skończy bieżący
+  ruch). Przejście z Noir do Klasyki albo Harlequina budzi go (klatki obudzenia), chyba że trwa drzemka po 4. zaczepce.
+  Bez myszy (dotyk, brak arkusza klatek) w Noir kot jest po prostu obrazem statycznym, a w innych motywach żyje jak
+  dotąd. Przy ograniczonym ruchu zawsze statyczny.
+- Kod: `src/scripts/batman.ts` (`night()`, `asleep()`, `sleepWanted`, obserwator `data-theme`) i skrypt przed regałem
+  w `Header.astro` (w Noir ukrywa obraz statyczny, gdy pamięć mówi, że kot nie śpi, i jest mysz).
+
 ## Pamięć między podstronami
 
 Prośba autora (2026-12-08): kot „schował się, ja przychodzę na główną stronę, potem wracam, on wykonał tę akcję
@@ -246,12 +275,13 @@ w tle”. Kot żyje dalej także wtedy, gdy go nie widać.
 
 ## Wydajność
 
-- Do wczytania strony widać tylko dotychczasowy obraz statyczny (14 KB / 37 KB). Moduł (ok. 3 KB po kompresji,
-  z manifestem autora) i arkusz
-  (42 KB przy 1×, 115 KB przy 2×) pobierają się po zdarzeniu `load`, w wolnej chwili przeglądarki, z niskim
-  priorytetem — i tylko od 1024 px bez ograniczonego ruchu. Wszystkie klatki są w jednym arkuszu, wczytanym
+- Do wczytania strony widać tylko obraz statyczny (37 KB przy 1×, 112 KB przy 2×; do 2026-12-19 stratny,
+  14 / 36 KB — teraz bezstratny, bo musi być identyczny z warstwami co do piksela i mieć czyste krawędzie). Pobiera
+  się tylko wariant bieżącego motywu. Moduł (ok. 3 KB po kompresji, z manifestem autora) i arkusz
+  (35 KB przy 1×, 91 KB przy 2×; wcześniej 42 / 115 KB) pobierają się po zdarzeniu `load`, w wolnej chwili przeglądarki,
+  z niskim priorytetem — i tylko od 1024 px bez ograniczonego ruchu. Wszystkie klatki są w jednym arkuszu, wczytanym
   i zdekodowanym przed pierwszym ruchem — bez migotania.
-- Arkusz chowania się, „Haps” i zasypiania (225 KB przy 1×, 613 KB przy 2×; wszystkie klatki naraz) pobiera się w tle dopiero po ożyciu
+- Arkusz chowania się, „Haps” i zasypiania (182 KB przy 1×, 478 KB przy 2×, wcześniej 225 / 613 KB; wszystkie klatki naraz) pobiera się w tle dopiero po ożyciu
   kota, w wolnej chwili przeglądarki i tylko przy precyzyjnym kursorze; animacja jest możliwa dopiero po jego
   zdekodowaniu — bez mignięć. Wyjątek: kot wraca na stronę w trakcie czynności albo śpi — wtedy moduł i oba arkusze
   od razu (zwykle z pamięci podręcznej przeglądarki), przed pokazaniem regału.

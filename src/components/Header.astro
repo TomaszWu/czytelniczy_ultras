@@ -1,16 +1,32 @@
 ---
-import { getImage } from 'astro:assets';
-import logo from '../assets/brand/logo.webp';
+import logo from '../assets/brand/motywy/logo-litery.webp';
+import logoPink from '../assets/brand/motywy/logo-litery-pink.webp';
 import mascot from '../assets/brand/ultras-reading.webp';
-import shelf from '../assets/brand/regal-batman.webp';
+import mascotPink from '../assets/brand/motywy/ultras-reading-pink.webp';
+import shelf1x from '../assets/brand/batman-regal-1x.webp';
+import shelf2x from '../assets/brand/batman-regal-2x.webp';
+import shelfAsleep1x from '../assets/brand/batman-regal-sen-1x.webp';
+import shelfAsleep2x from '../assets/brand/batman-regal-sen-2x.webp';
 import batmanSheet1x from '../assets/brand/batman-1x.webp';
 import batmanSheet2x from '../assets/brand/batman-2x.webp';
 import batmanJump1x from '../assets/brand/batman-skok-1x.webp';
 import batmanJump2x from '../assets/brand/batman-skok-2x.webp';
-import table from '../assets/brand/stolik-herbata.webp';
-import { DISPLAY_HEIGHT, MEMORY_KEY, MEMORY_VERSION } from '../../core/batman.ts';
+import tablePaper1x from '../assets/brand/motywy/stolik-paper-1x.webp';
+import tablePaper2x from '../assets/brand/motywy/stolik-paper-2x.webp';
+import tableNight1x from '../assets/brand/motywy/stolik-night-1x.webp';
+import tableNight2x from '../assets/brand/motywy/stolik-night-2x.webp';
+import tablePink1x from '../assets/brand/motywy/stolik-pink-1x.webp';
+import tablePink2x from '../assets/brand/motywy/stolik-pink-2x.webp';
+import steam1x from '../assets/brand/motywy/para-1x.webp';
+import steam2x from '../assets/brand/motywy/para-2x.webp';
+import flame1x from '../assets/brand/motywy/plomien-1x.webp';
+import flame2x from '../assets/brand/motywy/plomien-2x.webp';
+import tables from '../assets/brand/motywy/stoliki.json';
+import { MEMORY_KEY, MEMORY_VERSION } from '../../core/batman.ts';
 import { COVER_REGION } from '../../core/cover.ts';
+import { VARIANT_PLACEHOLDER, themeImagesScript } from '../../core/theme.ts';
 import { getSettings, href } from '../lib/site.ts';
+import ThemeSwitch from './ThemeSwitch.astro';
 import VideoSpeechBubble from './VideoSpeechBubble.astro';
 
 interface Props {
@@ -21,36 +37,67 @@ const { variant, section } = Astro.props;
 const settings = getSettings();
 /**
  * Elementy obok postaci: strona główna — nagranie w dymku; pozostałe strony — dekoracje: regał z Batmanem
- * po prawej (od 1024 px) i stolik z herbatą po lewej (od 1200 px, wcześniej wchodziłby na logo).
+ * po prawej (od 1024 px) i stolik po lewej (od 1200 px, wcześniej wchodziłby na logo).
  * Poniżej progów nic się nie wyświetla ani nie pobiera (ten sam próg w global.css).
+ * Motywy (docs/motywy.md): warianty grafik z `data-motyw` — widoczny tylko wariant bieżącego motywu (global.css).
  */
 const aside = variant === 'home' ? 'video' : 'decor';
 const WIDE = '(min-width: 1024px)';
 const WIDER = '(min-width: 1200px)';
 /** Przezroczysty piksel zamiast grafiki na wąskich ekranach (żeby telefon nie pobierał dekoracji). */
-const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const BLANK = VARIANT_PLACEHOLDER;
+/**
+ * Adres wariantu: Klasyka (domyślna, także bez JS) — zwykłe `src`/`srcset`; Noir i Harlequin — w `data-motyw-src(set)`,
+ * przenoszony skryptem zaraz za nagłówkiem (core/theme.ts: themeImagesScript), żeby bez JS się nie pobierały.
+ */
+const variantSrc = (themes: string, src: string) =>
+  themes.split(' ').includes('paper') ? { src } : { src: BLANK, 'data-motyw-src': src };
+/**
+ * Dekoracje (stolik, regał): adresy wszystkich wariantów tylko w `data-motyw-srcset` (także Klasyki), bo skaner
+ * wstępny pobrałby ukryty wariant z `<picture>`; bez JavaScriptu Klasyka w <noscript>, a warianty dla skryptu
+ * (`motyw-js`) są ukryte (global.css).
+ */
+const scriptSrcset = (srcset: string) => ({ 'data-motyw-srcset': srcset });
 
 /**
- * Dekoracje pomniejszone przy buildzie do rozmiaru wyświetlania (1× i 2×); proporcje z pliku. `fill` = dokładnie
- * ta sama siatka pikseli co arkusz animacji Batmana (scripts/batman.ts), więc podmiana na warstwy jest niewidoczna.
+ * Dekoracje w dokładnym rozmiarze wyświetlania (1× i 2×), osobno dla każdego motywu i w tej samej siatce — warianty
+ * mają identyczne wymiary, więc zmiana motywu niczego nie przesuwa. Regał: obrazy statyczne z generatora animacji
+ * (scripts/batman.ts — złożone z arkuszy, więc warstwy = obraz co do piksela); w Noir kot śpi (klatka autora
+ * `sleep_hold`). Stoliki: content-private/warsztat/motywy/skrypty/stoliki.mts (docs/motywy.md). Warianty spoza
+ * bieżącego motywu są ukryte (display: none) i mają loading="lazy", więc się nie pobierają.
  */
-async function decor(src: typeof shelf, height: number) {
-  const width = Math.round((height * src.width) / src.height);
-  const [one, two] = await Promise.all(
-    [1, 2].map((density) => getImage({ src, width: width * density, height: height * density, fit: 'fill', format: 'webp', quality: 92 })),
-  );
-  return { width, height, srcset: `${one!.src} 1x, ${two!.src} 2x` };
-}
-const decorations = aside === 'decor' ? { shelf: await decor(shelf, DISPLAY_HEIGHT), table: await decor(table, 105) } : undefined;
+const srcset = (one: { src: string }, two: { src: string }) => `${one.src} 1x, ${two.src} 2x`;
+const decorations =
+  aside === 'decor'
+    ? {
+        shelf: [
+          { themes: 'paper pink', srcset: srcset(shelf1x, shelf2x) },
+          { themes: 'night', srcset: srcset(shelfAsleep1x, shelfAsleep2x) },
+        ],
+        table: [
+          { themes: 'paper', srcset: srcset(tablePaper1x, tablePaper2x) },
+          { themes: 'night', srcset: srcset(tableNight1x, tableNight2x) },
+          { themes: 'pink', srcset: srcset(tablePink1x, tablePink2x) },
+        ],
+      }
+    : undefined;
+const steam = { srcset: srcset(steam1x, steam2x), ...tables.steam };
+const flame = { srcset: srcset(flame1x, flame2x), ...tables.flame };
 /**
  * Kot wraca na stronę w trakcie czynności albo śpi (pamięć w karcie, core/batman.ts: Memory, `away` i `sleepAt`):
  * zanim przeglądarka pokaże regał, obraz statyczny (leżący kot) chowa się do pierwszej właściwej klatki — inaczej
  * mignąłby. Atrybut na <html> zdejmuje moduł animacji, a gdyby się nie wczytał — ten skrypt po 4 s. Zwykły skrypt
  * w miejscu, przed regałem (moduły ruszają dopiero po przetworzeniu strony); warunki jak w starterze niżej.
+ * Na nim parser czeka na arkusz stylów, a skaner wstępny przeglądarki pobiera wtedy obrazy z dalszej części strony
+ * (także ukryte, z `<picture>`) — dlatego dekoracje mają adresy tylko w `data-motyw-srcset` (niżej).
  */
 const batmanWait =
   `try{var m=JSON.parse(sessionStorage.getItem(${JSON.stringify(MEMORY_KEY)})),t=Date.now(),h=document.documentElement;` +
-  `if(m&&m.v===${MEMORY_VERSION}&&(m.away===null||t<m.away||(m.sleepAt!==null&&t>=m.sleepAt))` +
+  // w Noir obraz statyczny to śpiący kot: czekamy, gdy kot nie śpi (czynność w toku albo spoczynek z pamięci);
+  // bez myszy w Noir kot zostaje statyczny (śpi), więc nie ma na co czekać
+  `var n=h.getAttribute('data-theme')==='night',f=matchMedia('(any-pointer: fine)').matches,` +
+  `s=m&&m.v===${MEMORY_VERSION}&&(m.away===null||(m.sleepAt!==null&&t>=m.sleepAt)),b=m&&m.v===${MEMORY_VERSION}&&(t<m.away);` +
+  `if(m&&m.v===${MEMORY_VERSION}&&(n?f&&!s:(s||b))` +
   `&&matchMedia(${JSON.stringify(WIDE)}).matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches)` +
   `{h.setAttribute('data-batman-czeka','');setTimeout(function(){h.removeAttribute('data-batman-czeka')},4000)}}catch(e){}`;
 /** Napis na okładce (src/scripts/cover-title.ts): obszar okładki w % postaci, żeby skalował się razem z nią. */
@@ -71,12 +118,18 @@ const nav = [
     <div class="wrap masthead__inner">
       <p class="masthead__kicker">{settings.kicker}</p>
       <a class="masthead__ig" href={settings.instagramUrl} rel="me noopener">IG<span class="visually-hidden"> — Instagram</span> <span aria-hidden="true">↗</span></a>
+      {/* Logo: litery z oryginału (w Harlequinie w barwach makiety) i trzy paski z makiet (SVG w tle, global.css). */}
       <a class="masthead__brand" href={href()}>
-        <img src={logo.src} width={logo.width} height={logo.height} alt={settings.siteName} />
+        <span class="masthead__logo">
+          <img src={logo.src} width={logo.width} height={logo.height} alt={settings.siteName} data-motyw="paper night" />
+          <img {...variantSrc('pink', logoPink.src)} width={logoPink.width} height={logoPink.height} alt={settings.siteName} data-motyw="pink" loading="lazy" />
+        </span>
         <span class="masthead__tagline">{settings.tagline}</span>
       </a>
       <div class="masthead__mascot" data-cover-root data-cover-source={href('okladki.json')} data-cover-media={WIDE}>
-        <img class="masthead__sprite" src={mascot.src} width={mascot.width} height={mascot.height} alt="" />
+        {/* Postać: oryginał; w Harlequinie sylwetka z makiety w tej samej siatce (okładka i napis bez zmian). */}
+        <img class="masthead__sprite" src={mascot.src} width={mascot.width} height={mascot.height} alt="" data-motyw="paper night" />
+        <img class="masthead__sprite" {...variantSrc('pink', mascotPink.src)} width={mascotPink.width} height={mascotPink.height} alt="" data-motyw="pink" loading="lazy" />
         {/* Tytuł losowej lektury na okładce książki: na stronie głównej link z podpowiedzią, gdzie indziej drobny napis. */}
         {
           variant === 'home' ? (
@@ -109,15 +162,38 @@ const nav = [
           </VideoSpeechBubble>
         )
       }
-      {/* Dekoracje (pusty alt), oparte o pasek nawigacji: stolik z herbatą po lewej od postaci, regał z kotem autora po prawej. */}
+      {/* Dekoracje (pusty alt), oparte o pasek nawigacji: stolik po lewej od postaci (Klasyka — lemoniada, Noir — herbata
+          z parą, Harlequin — wino i świeca), regał z kotem autora po prawej. */}
       {
         decorations && (
           <>
-            <picture class="masthead__decor masthead__decor--table">
-              <source media={WIDER} srcset={decorations.table.srcset} width={decorations.table.width} height={decorations.table.height} />
-              <img src={BLANK} width={decorations.table.width} height={decorations.table.height} alt="" />
-            </picture>
-            {/* Regał z Batmanem: statyczny obraz z oryginału; od 1024 px, po wczytaniu strony, skrypt kładzie na nim
+            <div class="masthead__decor masthead__decor--table stolik">
+              <noscript>
+                <picture>
+                  <source media={WIDER} srcset={decorations.table[0]!.srcset} width={tables.width} height={tables.height} />
+                  <img src={BLANK} width={tables.width} height={tables.height} alt="" loading="lazy" />
+                </picture>
+              </noscript>
+              {decorations.table.map(({ themes, srcset }) => (
+                <picture class="motyw-js" data-motyw={themes}>
+                  <source media={WIDER} {...scriptSrcset(srcset)} width={tables.width} height={tables.height} />
+                  <img src={BLANK} width={tables.width} height={tables.height} alt="" loading="lazy" />
+                </picture>
+              ))}
+              {/* Para nad herbatą (Noir) i płomień świecy (Harlequin): osobne warstwy z pikseli tych samych grafik,
+                  ruch w CSS (tylko bez prefers-reduced-motion). */}
+              <picture class="stolik__para" data-motyw="night" style={{ left: `${steam.x}px`, top: `${steam.y}px` }}>
+                <source media={WIDER} {...scriptSrcset(steam.srcset)} width={steam.width} height={steam.height} />
+                <img src={BLANK} width={steam.width} height={steam.height} alt="" loading="lazy" />
+              </picture>
+              <span class="stolik__plomien" data-motyw="pink" style={{ left: `${flame.x}px`, top: `${flame.y}px`, width: `${flame.width}px`, height: `${flame.height}px` }}>
+                <picture>
+                  <source media={WIDER} {...scriptSrcset(flame.srcset)} width={flame.width * flame.frames} height={flame.height} />
+                  <img src={BLANK} width={flame.width * flame.frames} height={flame.height} alt="" loading="lazy" />
+                </picture>
+              </span>
+            </div>
+            {/* Regał z Batmanem: obraz statyczny (w Noir śpiący kot); od 1024 px, po wczytaniu strony, skrypt kładzie na nim
                 warstwy animacji (src/scripts/batman.ts) — tylko bez prefers-reduced-motion. */}
             <script is:inline set:html={batmanWait} />
             <div
@@ -129,16 +205,25 @@ const nav = [
               data-batman-jump-src={batmanJump1x.src}
               data-batman-jump={`${batmanJump1x.src} 1x, ${batmanJump2x.src} 2x`}
             >
-              <picture class="batman__static">
-                <source media={WIDE} srcset={decorations.shelf.srcset} width={decorations.shelf.width} height={decorations.shelf.height} />
-                <img src={BLANK} width={decorations.shelf.width} height={decorations.shelf.height} alt="" />
-              </picture>
+              <noscript>
+                <picture class="batman__static">
+                  <source media={WIDE} srcset={decorations.shelf[0]!.srcset} width={shelf1x.width} height={shelf1x.height} />
+                  <img src={BLANK} width={shelf1x.width} height={shelf1x.height} alt="" loading="lazy" />
+                </picture>
+              </noscript>
+              {decorations.shelf.map(({ themes, srcset }) => (
+                <picture class="batman__static motyw-js" data-motyw={themes}>
+                  <source media={WIDE} {...scriptSrcset(srcset)} width={shelf1x.width} height={shelf1x.height} />
+                  <img src={BLANK} width={shelf1x.width} height={shelf1x.height} alt="" loading="lazy" />
+                </picture>
+              ))}
             </div>
           </>
         )
       }
     </div>
   </header>
+  <script is:inline set:html={themeImagesScript(true)} />
   <nav class="mainnav" aria-label="Główna nawigacja">
     <div class="wrap mainnav__inner">
       <ul>
@@ -152,6 +237,10 @@ const nav = [
           ))
         }
       </ul>
+      {/* Przełącznik motywów tuż przed lupą; miejsce w pasku decyduje o trybie (trzy klawisze albo jeden przycisk). */}
+      <div class="mainnav__theme" data-cu-slot>
+        <ThemeSwitch />
+      </div>
       <a class="mainnav__search" href={href('szukaj/')} aria-label="Szukaj" aria-current={section === 'szukaj' ? 'page' : undefined}>
         <svg viewBox="0 0 12 12" width="26" height="26" shape-rendering="crispEdges" aria-hidden="true">
           <path fill="currentColor" d="M3 0h4v1H3zM2 1h1v1H2zM7 1h1v1H7zM1 2h1v1H1zM8 2h1v1H8zM0 3h1v4H0zM9 3h1v4H9zM1 7h1v1H1zM8 7h1v1H8zM2 8h1v1H2zM7 8h2v1H7zM3 9h4v1H3zM8 9h2v1H8zM9 10h2v1H9zM10 11h2v1h-2z"></path>

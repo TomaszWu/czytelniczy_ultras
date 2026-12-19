@@ -1,14 +1,40 @@
 ---
-import scene from '../assets/brand/footer-scene.webp';
+import sceneNight from '../assets/brand/motywy/stopka-night.webp';
+import scenePaper from '../assets/brand/motywy/stopka-paper.webp';
+import scenePink from '../assets/brand/motywy/stopka-pink.webp';
+import { VARIANT_PLACEHOLDER, themeImagesScript } from '../../core/theme.ts';
 import { getAnalyticsId, getSettings, href } from '../lib/site.ts';
 const settings = getSettings();
 // Ze statystykami: „Ustawienia cookies” (z JS otwiera panel zgody, bez JS prowadzi do polityki); bez nich: „Prywatność”.
 const consent = Boolean(getAnalyticsId());
+/**
+ * Osiedle w motywach (docs/motywy.md): Klasyka — za dnia, Noir — nocą (obecna scena footer-scene.webp, w kopii tylko
+ * oczyszczone kontury głowy nad stopką), Harlequin — o zachodzie. Wszystkie w tej samej siatce 835 × 194, surowe:
+ * przejście w barwę stopki (Klasyka, Harlequin; paczka v4) robi CSS (`.footer__scene::after` w global.css).
+ */
+const scenes = [
+  { themes: 'paper', image: scenePaper },
+  { themes: 'night', image: sceneNight },
+  { themes: 'pink', image: scenePink },
+];
 ---
 
 <footer class="footer">
   <div class="footer__scene">
-    <img src={scene.src} width={scene.width} height={scene.height} alt="" loading="lazy" />
+    {
+      scenes.map(({ themes, image }) => (
+        <img
+          {...(themes === 'paper' ? { src: image.src } : { src: VARIANT_PLACEHOLDER, 'data-motyw-src': image.src })}
+          width={image.width}
+          height={image.height}
+          alt=""
+          loading="lazy"
+          data-motyw={themes}
+        />
+      ))
+    }
+    {/* Noir i Harlequin bez JavaScriptu się nie pobierają (adres w data-motyw-src, core/theme.ts). */}
+    <script is:inline set:html={themeImagesScript(false)} />
   </div>
   <div class="footer__text">
     <p class="footer__name">{settings.siteName} <span aria-hidden="true">///</span></p>

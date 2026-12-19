@@ -2,6 +2,7 @@
 /**
  * Pikselowy telewizor z anteną i „śnieżeniem” (podstrona „Ja w mediach”).
  * W pakiecie graficznym nie ma takiej ikony; narysowana na siatce 24×21 w kolorach z tokenów, jak ikony statystyk.
+ * Barwy stałe we wszystkich motywach, poza konturem w Noir (`--tv-ink`, jasny — na ciemnym tle znikałaby antena).
  */
 interface Props {
   class?: string;
@@ -34,7 +35,7 @@ const art = [
   '.nnnnnnnnnnnnnnnnnnnnnn.',
 ];
 const colors: Record<string, string> = {
-  n: 'var(--night)',
+  n: 'var(--tv-ink, var(--night))',
   g: 'var(--crt-green)',
   d: 'var(--deep-green)',
   w: 'var(--paper)',

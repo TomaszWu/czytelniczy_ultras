@@ -26,6 +26,12 @@
  * czynność od klatki, która wypada teraz (np. jest jeszcze za regałem albo już leży na półce), albo śpi, jeśli zasnął
  * pod nieobecność. Gdy wraca w trakcie czynności, skrypt w nagłówku ukrywa obraz statyczny (`data-batman-czeka` na
  * <html>), aż moduł pokaże właściwą klatkę — inaczej mignąłby leżący kot.
+ *
+ * Motyw Noir (docs/motywy.md): noc — kot śpi. Obraz statyczny to wtedy śpiący kot (klatka autora `sleep_hold`,
+ * z generatora), a kot, którego nikt jeszcze nie obudził, śpi od dawna (bez zasypiania na oczach). Kursor budzi go
+ * jak zwykle; potem zasypia sam po 45–60 s. Przełączenie na Noir przy obudzonym kocie = zasypianie (klatki autora),
+ * powrót do Klasyki lub Harlequina = obudzenie. Bez myszy (bez klatek snu) w Noir kot leży nieruchomo na obrazie
+ * statycznym, a w pozostałych motywach żyje jak dotąd.
  */
 import {
   CAT,
@@ -58,6 +64,11 @@ const chance = (p: number) => Math.random() < p;
 
 /** Atrybut na <html>, który ustawia skrypt w nagłówku (Header.astro): obraz statyczny ukryty do właściwej klatki. */
 const WAIT = 'data-batman-czeka';
+
+/** Motyw Noir (`data-theme` na <html>, core/theme.ts): kot śpi. */
+const night = () => document.documentElement.getAttribute('data-theme') === 'night';
+/** Sen „od dawna” (początek minutę temu): od razu klatka snu, bez zasypiania — jak na obrazie statycznym w Noir. */
+const asleep = (now: number): Act => ({ name: 'sleep', since: now - 60_000 });
 
 interface Wait {
   until: number;
@@ -193,7 +204,10 @@ export function attach(root: HTMLElement) {
       // zablokowana pamięć: kot zaczyna od nowa
     }
     const now = clock.now();
-    const life = settle(stored ?? freshLife(now, random(...SLEEP_AFTER_MS)), now, sheet);
+    // w Noir kot, którego nikt jeszcze nie obudził, śpi (tylko z klatkami snu — bez nich zostaje obraz statyczny)
+    const fresh = freshLife(now, random(...SLEEP_AFTER_MS));
+    if (sheet && night()) fresh.act = asleep(now);
+    const life = settle(stored ?? fresh, now, sheet);
     ({ provocations, lastProvocation, lastReaction, lastInteraction, sleepAfter } = life);
     current = life.act;
     return life.act;
@@ -272,6 +286,8 @@ export function attach(root: HTMLElement) {
   let sleeping = false;
   let napping = false;
   let wakeWanted = false;
+  /** Przełączenie na Noir przy obudzonym kocie: zaśnie po bieżącym ruchu (gdy klatki snu są gotowe). */
+  let sleepWanted = false;
 
   /**
    * Wszystkie klatki naraz (jeden arkusz) — w tle po ożyciu kota albo od razu, gdy kot wraca na stronę w trakcie
@@ -308,7 +324,10 @@ export function attach(root: HTMLElement) {
     sleeping = act.name === 'sleep' || act.name === 'nap';
     napping = act.name === 'nap';
     wakeWanted = false;
-    if (sleeping) provocations = 0; // po śnie seria zaczepek od początku
+    if (sleeping) {
+      provocations = 0; // po śnie seria zaczepek od początku
+      sleepWanted = false;
+    }
     remember();
     return play(actShots(act), act.since);
   }
@@ -421,6 +440,14 @@ export function attach(root: HTMLElement) {
       breather();
     }
     while (alive) {
+      // Noir: zasypia (klatki autora), zaległa zaczepka przepada
+      if (sleepWanted && jumpReady) {
+        sleepWanted = false;
+        jumpWanted = null;
+        await react({ name: 'sleep', since: clock.now() });
+        breather();
+        continue;
+      }
       if (jumpWanted) {
         const reaction = jumpWanted;
         jumpWanted = null;
@@ -475,13 +502,51 @@ export function attach(root: HTMLElement) {
     jumpWanted = null;
     clock.wake();
   }
+  /**
+   * Kot nieruchomieje: warstwy znikają, widać obraz statyczny bieżącego motywu. Czynność w toku przepada — kot leży
+   * w spoczynku, a w Noir (z klatkami snu) śpi, jak na obrazie statycznym.
+   */
   function stop() {
     halt();
     showJump(null);
-    current = null; // czynność w toku przepada — kot leży w spoczynku
+    delete root.dataset.zywy;
+    current = night() && sheetAllowed ? asleep(clock.now()) : null;
     remember();
   }
-  calm.addEventListener('change', () => (calm.matches ? stop() : start()));
+  /** Warstwy gotowe (pierwsze pokazanie za nami) — od tej chwili kot reaguje na zmiany motywu i preferencji. */
+  let ready = false;
+  /** W Noir bez klatek snu (bez myszy) kot leży nieruchomo na obrazie statycznym (śpi). */
+  const still = () => night() && !sheetAllowed;
+  /** Warstwy na wierzchu i życie — w tym samym zadaniu, więc pierwsza klatka jest gotowa przed odświeżeniem obrazu. */
+  function wakeUp() {
+    if (!ready || calm.matches || still()) return;
+    root.dataset.zywy = '';
+    start();
+  }
+  calm.addEventListener('change', () => (calm.matches ? stop() : wakeUp()));
+
+  // Zmiana motywu (przełącznik, inna karta): do Noir — zasypia albo (bez myszy) nieruchomieje; z Noir — budzi się.
+  let wasNight = night();
+  new MutationObserver(() => {
+    const dark = night();
+    if (dark === wasNight) return;
+    wasNight = dark;
+    if (!ready || calm.matches) return;
+    if (!sheetAllowed) return dark ? stop() : wakeUp();
+    if (dark) {
+      if (sleeping) return;
+      sleepWanted = true;
+      void loadJump();
+      if (resting) clock.wake();
+    } else {
+      sleepWanted = false;
+      // jak przy kursorze: śpiący kot się budzi; drzemki po zaczepkach nic nie przerywa
+      if (sleeping && !napping && !wakeWanted) {
+        wakeWanted = true;
+        clock.wake();
+      }
+    }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   // Czas płynie także w karcie w tle; po powrocie karty kot od razu nadrabia (przeglądarka przytrzymuje wtedy zegary).
   document.addEventListener('visibilitychange', () => (document.hidden ? remember() : clock.poke()));
@@ -502,9 +567,10 @@ export function attach(root: HTMLElement) {
   const early = pending && usesSheet(pending) ? loadJump() : null;
   Promise.all([Promise.all([shelf, body, head].map((img) => img.decode())), early])
     .then(() => {
-      root.dataset.zywy = '';
+      ready = true;
+      wasNight = night();
+      wakeUp();
       document.documentElement.removeAttribute(WAIT);
-      start();
       if (early) return;
       if ('requestIdleCallback' in window) requestIdleCallback(loadJump, { timeout: 2000 });
       else setTimeout(loadJump, 300);

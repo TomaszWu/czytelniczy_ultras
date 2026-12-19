@@ -1,0 +1,17 @@
+{
+  "width": 91,
+  "height": 105,
+  "steam": {
+    "x": 51,
+    "y": 0,
+    "width": 25,
+    "height": 27
+  },
+  "flame": {
+    "x": 74,
+    "y": 8,
+    "width": 14,
+    "height": 18,
+    "frames": 3
+  }
+}

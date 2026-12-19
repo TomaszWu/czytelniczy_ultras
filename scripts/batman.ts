@@ -4,8 +4,17 @@
  *
  * Wejście: src/assets/brand/regal-batman.webp — oryginał autora (kopia zapasowa, nigdy nie jest zmieniany)
  * i src/assets/brand/batman-ziewanie/faza-01…06.webp — twarz z klatek ziewnięcia (z referencji autora).
- * Wyjście: src/assets/brand/batman-1x.webp i batman-2x.webp — arkusze w rozmiarze wyświetlania (układ: core/batman.ts).
+ * Wyjście: src/assets/brand/batman-1x.webp i batman-2x.webp — arkusze w rozmiarze wyświetlania (układ: core/batman.ts),
+ * oraz obrazy statyczne regału złożone z tych arkuszy (bezstratnie, więc warstwy = obraz co do piksela):
+ * batman-regal-1x/2x.webp — kot w spoczynku (motywy Klasyka i Harlequin), batman-regal-sen-1x/2x.webp — kot śpi
+ * na klatce autora `sleep_hold` (motyw Noir; docs/motywy.md).
  * Uruchomić ponownie po zmianie oryginału, klatek albo wysokości regału (DISPLAY_HEIGHT).
+ *
+ * Kontury (2026-12-19, docs/motywy.md): oryginał i klatki autora mają wokół rysunku półprzezroczystą ciemną poświatę —
+ * resztkę tła, na którym powstały (na ciemnym nagłówku niewidoczną, na różowym — brudne obwódki uszu, grzbietu, liści).
+ * Dlatego alfa jest zero-jedynkowa: przed pomniejszeniem (≥ 50% → kryjący piksel, mniej → przezroczysty; barwy bez
+ * zmian, bez progowania kolorów) i po nim (schodkowe krawędzie pixel artu zamiast rozmytych). Ten sam krok dla
+ * oryginału i każdej klatki, więc warstwy dalej zgadzają się z obrazem statycznym co do piksela.
  *
  * Warstwy (wszystko z pikseli oryginału):
  * - regał z książkami i aloesem bez kota — miejsca zasłonięte przez kota odtworzone z sąsiednich pikseli
@@ -30,6 +39,7 @@ import {
   HAPS_SAME,
   HEAD,
   SLEEP_CELLS,
+  SLEEP_HOLD,
   JUMP,
   JUMP_CELLS,
   JUMP_SAME,
@@ -48,6 +58,8 @@ import {
 const INPUT = 'src/assets/brand/regal-batman.webp';
 const OUTPUT = (density: number) => `src/assets/brand/batman-${density}x.webp`;
 const JUMP_OUTPUT = (density: number) => `src/assets/brand/batman-skok-${density}x.webp`;
+const STATIC_OUTPUT = (density: number) => `src/assets/brand/batman-regal-${density}x.webp`;
+const ASLEEP_OUTPUT = (density: number) => `src/assets/brand/batman-regal-sen-${density}x.webp`;
 const previewIndex = process.argv.indexOf('--podglad');
 const previewDir = previewIndex > 0 ? process.argv[previewIndex + 1] : undefined;
 
@@ -330,11 +342,21 @@ function sourceCells(original: Bitmap, faces: Bitmap[]) {
 async function shrink(bitmap: Bitmap, density: number) {
   const width = DISPLAY_WIDTH * density;
   const height = DISPLAY_HEIGHT * density;
-  const webp = await sharp(Buffer.from(bitmap.data), { raw: { width: bitmap.width, height: bitmap.height, channels: 4 } })
+  const webp = await sharp(Buffer.from(clean(bitmap).data), { raw: { width: bitmap.width, height: bitmap.height, channels: 4 } })
     .webp({ lossless: true })
     .toBuffer();
   const data = await sharp(webp).resize({ width, height, fit: 'fill' }).ensureAlpha().raw().toBuffer();
-  return new Bitmap(width, height, new Uint8ClampedArray(data));
+  return clean(new Bitmap(width, height, new Uint8ClampedArray(data)));
+}
+
+/**
+ * Alfa zero-jedynkowa (kopia): piksel co najmniej w połowie kryjący zostaje w całości, reszta znika. Usuwa
+ * półprzezroczystą ciemną poświatę wokół rysunku (resztkę tła oryginału), barw nie zmienia.
+ */
+function clean(bitmap: Bitmap) {
+  const out = bitmap.clone();
+  for (let i = 3; i < out.data.length; i += 4) out.data[i] = out.data[i]! >= 128 ? 255 : 0;
+  return out;
 }
 
 function blit(target: Bitmap, source: Bitmap, sx: number, sy: number, w: number, h: number, tx: number, ty: number) {
@@ -496,6 +518,56 @@ async function jumpSheet(original: Bitmap, scenes: SheetScene[], density: number
   return file;
 }
 
+// ---------------------------------------------------------------- obrazy statyczne
+
+async function decoded(file: string) {
+  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const bitmap = new Bitmap(info.width, info.height, new Uint8ClampedArray(data));
+  for (let i = 3; i < bitmap.data.length; i += 4) {
+    if (bitmap.data[i] !== 0 && bitmap.data[i] !== 255) throw new Error(`${file}: alfa ${bitmap.data[i]} — oczekiwano 0 albo 255`);
+  }
+  return bitmap;
+}
+
+/** Kryjące piksele komórki arkusza na obrazie (alfa jest zero-jedynkowa, więc to dokładnie to, co pokaże przeglądarka). */
+function overlay(target: Bitmap, sheetImage: Bitmap, sx: number, sy: number, w: number, h: number, tx: number, ty: number) {
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const pixel = sheetImage.get(sx + x, sy + y);
+      if (pixel[3] === 255) target.set(tx + x, ty + y, pixel);
+    }
+  }
+}
+
+async function writeLossless(bitmap: Bitmap, file: string) {
+  bleed(bitmap);
+  await sharp(Buffer.from(bitmap.data), { raw: { width: bitmap.width, height: bitmap.height, channels: 4 } })
+    .webp({ lossless: true, effort: 6 })
+    .toFile(file);
+  return file;
+}
+
+/**
+ * Obraz statyczny = to, co pokazują warstwy, złożone z tych samych (zdekodowanych) arkuszy: w spoczynku regał, ciało
+ * i głowa `spoczynek`; śpiący kot (Noir) — tło arkusza klatek autora i kadr `sleep_hold`. Podmiana obrazu na warstwy
+ * jest więc niewidoczna co do piksela.
+ */
+async function statics(density: number) {
+  const d = density;
+  const [W, H] = [DISPLAY_WIDTH * d, DISPLAY_HEIGHT * d];
+  const main = await decoded(OUTPUT(d));
+  const idle = new Bitmap(W, H);
+  for (const name of FULL_CELLS) overlay(idle, main, fullCell(name).x * d, fullCell(name).y * d, W, H, 0, 0);
+  const headAt = headCell('spoczynek');
+  overlay(idle, main, headAt.x * d, headAt.y * d, HEAD.width * d, HEAD.height * d, HEAD.x * d, HEAD.y * d);
+  const jump = await decoded(JUMP_OUTPUT(d));
+  const asleep = new Bitmap(W, H);
+  overlay(asleep, jump, 0, 0, W, H, 0, 0);
+  const hold = sleepCell(SLEEP_HOLD);
+  overlay(asleep, jump, hold.x * d, hold.y * d, JUMP.width * d, JUMP.height * d, JUMP.x * d, JUMP.y * d);
+  return [await writeLossless(idle, STATIC_OUTPUT(d)), await writeLossless(asleep, ASLEEP_OUTPUT(d))];
+}
+
 async function main() {
   const original = await load(INPUT);
   const { full, frames } = sourceCells(original, await yawnFaces());
@@ -509,6 +581,7 @@ async function main() {
     ...[...sleep].map(([frame, scene]) => ({ label: `snu ${frame}`, cell: sleepCell(frame), scene })),
   ];
   for (const density of [1, 2]) console.log(await jumpSheet(original, cells, density));
+  for (const density of [1, 2]) console.log((await statics(density)).join('\n'));
   if (previewDir) {
     await mkdir(previewDir, { recursive: true });
     for (const [frame, scene] of scenes) {
